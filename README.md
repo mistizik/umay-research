@@ -1,6 +1,10 @@
-# Umay ve İye — araştırma başlangıcı
+# Mistizik — Umay ve İye araştırması
 
 Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece) tokenizer adaylarının çalışma adlarıdır. Şu an veri envanteri ve deney taslağı vardır; model eğitilmiş veya makale yayımlanmış değildir. Ayrıntılar için ARASTIRMA.md dosyasına bakın.
+
+## Uzun vadeli hedef
+
+Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan açık kaynaklı araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. Umay ilk model adayıdır; Fatrocu ile entegrasyon araştırılacaktır. Model henüz eğitilmemiştir ve sistem gerçek muhasebe işlemlerinde doğrulanmış değildir.
 
 ## Çalıştırma
 

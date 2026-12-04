@@ -6,6 +6,14 @@ Umay 1.0, Türkçe ağırlıklı iki dilli, 8 GB VRAM hedefli ilk modeldir. Şu 
 
 Tokenlaştırıcı adayları için çalışma adları: Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece). İsimler yöntemlerin üstünlüğünü ifade etmez. BPE dilbilgisini bildiği varsayılmaz.
 
+## Mistizik vizyonu ve Fatrocu
+
+Amaç genel sohbet modellerini taklit etmek değil; Türkçe belgeleri inceleyip muhasebe ve diğer masa başı süreçlerde insana destek sunan, becerileri ve araçları olan açık kaynaklı bir sistem geliştirmektir. İngilizce desteği korunur. Öncelikli kullanım alanı, gerçekçi örnekler ve kullanıcı ihtiyacıyla sınanarak seçilecektir.
+
+Fatrocu, belge ve fiş işlemede olası ilk uygulama/harness adayıdır; bunun entegrasyonu henüz tasarlanmadı veya yapılmadı. Belge ve fiş verileri cihazdan çıkmamalıdır. Yapılandırılmış XML gibi girdiler mümkün olduğunda uygun ayrıştırıcılarla işlenir; PDF ve görüntüler için çıkarma/OCR ihtiyaçları ayrıca ölçülür. Çıktıların kaynak sayfası ve kanıtı, belirsiz alanları ve eksik bilgileri gösterilmelidir. Düzenlenebilir taslak ve insan onayı esas alınır; ödeme, dış sistem kaydı veya geri döndürülemez işlem otomatik yapılmaz. Bu bir ilk tasarım hedefidir, mevzuata uygunluk iddiası değildir.
+
+İki veya üç kez aynı modele sormak, aynı hatayı tekrarlayabileceği için doğruluğu garanti etmez. Kontrol; kaynakla karşılaştırma, şema ve sayısal tutarlılık gibi bağımsız ve görevle ilgili doğrulamalara dayanmalı, uyuşmazlıklar insana gösterilmelidir. Başarı alan çıkarım doğruluğu, kritik hata, kaynak kanıtı, yanıltıcı kesinlik, manuel düzeltme ve işlem süresi gibi ölçümlerle sınanır. Sistem istemleri davranışı yönlendirir; doğrulama ve izin sınırlarının yerini almaz.
+
 ## Çalışma sırası
 
 1. `data/envanter.csv` içindeki tüm kaynakları lisans, tür, içerik ve erişim yönünden gözden geçirilebilir otomatik sınıflandırma ile ele. Mevcut koleksiyon yalnızca metadata envanteri ve Wikipedia pilotudur; otomatik seçim/20 GB sınırlı büyük indirme henüz yapılmadı.
@@ -20,3 +28,7 @@ Mevcut `benchmark.py`, ilk 500 Wikipedia satırına dayanan deney düzeneği tas
 ## Daha uzun vade
 
 Kullanıcının planladığı model ailesi: Umay → Erlik → Ülgen → Kayra → Tengri. İsim sırası teknik özellik veya performans vaadi değildir. Tengri için agent becerileri hedefleniyor. Umay yeterli seviyeye ulaştığında, deney kayıtları ve eğitim işlerini tekrar çalıştırmayı kolaylaştıran bir harness geliştirilecek; kapsamı o aşamada gerçek ihtiyaçlara göre belirlenecek.
+
+## Gelecek araştırması: Mixture of Experts
+
+MoE'de yönlendirici tokenları seçilen uzman katmanlara gönderir; her token için tüm ağırlıklarla hesap yapılmaz. Bu, toplam parametrenin VRAM'e otomatik sığacağı anlamına gelmez: uzman ağırlıkları bellekte tutulur veya RAM/diskten taşınır ve bu hız maliyeti doğurabilir. Eğitim ve çıkarımın bellek ve hesap gereksinimleri ayrı ölçülmelidir. 8 GB hedefinde küçük yoğun model ve görev araçları ilk karşılaştırma noktasıdır; küçük MoE ancak güvenilir temel ölçümlerden sonra araştırılır. Uzmanların kendiliğinden muhasebe veya başka bir işe ayrışacağı varsayılmaz.
