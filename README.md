@@ -4,7 +4,7 @@ Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), 
 
 ## Uzun vadeli hedef
 
-Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan açık kaynaklı araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. Umay ilk model adayıdır; Fatrocu ile entegrasyon araştırılacaktır. Model henüz eğitilmemiştir ve sistem gerçek muhasebe işlemlerinde doğrulanmış değildir.
+Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan kaynak kodu erişilebilir araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. Umay ilk model adayıdır; Fatrocu ile entegrasyon araştırılacaktır. Model henüz eğitilmemiştir ve sistem gerçek muhasebe işlemlerinde doğrulanmış değildir.
 
 ## Çalıştırma
 
@@ -23,3 +23,7 @@ Deney aynı pilot ve 8000 sözlük sınırıyla byte-level BPE, WordPiece ve Uni
 Pilot rastgele veya çeşitli bir örneklem değildir, yakın tekrarlar ve kaynağın önceden görülmüş olması olasıdır; sonuçlar Türkçe başarısını veya model kalitesini ölçmez. Makale için farklı kaynaklardan temiz, lisansı incelenmiş dengeli veri; bağımsız test; model eğitimi ve eşit hesap bütçeli görev testleri gereklidir.
 
 Veri eleme kapsamı ve ön kaynak incelemesi için [KAYNAKLAR.md](KAYNAKLAR.md) dosyasına bakın. Sınıflandırma lisans ya da kalite onayı değildir. `sample_sources.py` küçük, yerel inceleme örnekleri alır; genel indirme hattı veya 20 GB kota uygulaması değildir.
+
+## Lisans
+
+Projenin hak sahipleri tarafından bu lisansla sunulan içerikleri [Mistizik Community License 1.0](LICENSE) kapsamındadır. [Türkçe açıklama](LISANS-ACIKLAMA.md) lisansın yerine geçmez. Lisans OSI tarafından onaylanmamıştır; üçüncü taraf veri ve bağımlılıklar kendi şartlarına tabidir.
