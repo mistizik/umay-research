@@ -24,6 +24,7 @@ def sample():
                         raw=res.read(LIMIT+1)
                 except urllib.error.HTTPError as exc:
                     if exc.code != 422: raise
+                    exc.close()
                     preview=urllib.parse.urlencode({'dataset':dataset,'config':config,'split':'train'})
                     req=urllib.request.Request('https://datasets-server.huggingface.co/first-rows?'+preview,headers={'User-Agent':'MistizikResearch/0.1'})
                     with urllib.request.urlopen(req,timeout=45) as res:
