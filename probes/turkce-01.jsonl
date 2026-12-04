@@ -1,0 +1,35 @@
+{"id":"tr-01","kind":"standard","language":"tr","text":"Dilekçeyi ilgili müdürlüğe yarın teslim edeceğim."}
+{"id":"tr-02","kind":"standard","language":"tr","text":"Belgelerinizdeki eksiklikleri ayrıntılı olarak inceleyebilir misiniz?"}
+{"id":"tr-03","kind":"standard","language":"tr","text":"Öğrencilerin çalışmalarını değerlendirirken eşit davranmalıyız."}
+{"id":"tr-04","kind":"standard","language":"tr","text":"Çalışanların raporları, yöneticilerin kararlarını değiştirmişti."}
+{"id":"tr-05","kind":"standard","language":"tr","text":"Toplantıya katılamayacağımızı önceden bildirmemiştik."}
+{"id":"tr-06","kind":"morphology","language":"tr","text":"Evlerimizden ayrıldığımızda arkadaşlarımızla vedalaştık."}
+{"id":"tr-07","kind":"morphology","language":"tr","text":"Yapabileceklerimizden hangilerini gerçekleştirebildiniz?"}
+{"id":"tr-08","kind":"morphology","language":"tr","text":"Anlamlandıramadıklarımızı araştırmalarımızda açıklayacağız."}
+{"id":"tr-09","kind":"morphology","language":"tr","text":"Güncelleştiremediklerimizden bahsediyor olmalıydınız."}
+{"id":"tr-10","kind":"morphology","language":"tr","text":"Paylaşılabileceklerimizi değerlendiremediğimiz için üzgünüz."}
+{"id":"tr-11","kind":"informal","language":"tr","text":"hocam yaziciya baglanamiyom wifi sifresini mi degistirsem"}
+{"id":"tr-12","kind":"informal","language":"tr","text":"bide faturadaki toplami kontrol edebilir misin ya"}
+{"id":"tr-13","kind":"informal","language":"tr","text":"simdi bunu kaydettim ama nereye gittigini bulamiyorum"}
+{"id":"tr-14","kind":"informal","language":"tr","text":"şu dosyayi açınca hata veriyo neden olabilir ki"}
+{"id":"tr-15","kind":"informal","language":"tr","text":"bilmiyom valla bi bakariz hallederiz belki :)"}
+{"id":"tr-16","kind":"documents","language":"tr","text":"Fiş toplamı 1.249,50 TL; KDV tutarı 208,25 TL olarak görünüyor."}
+{"id":"tr-17","kind":"documents","language":"tr","text":"Fatura tarihi: 05.10.2026. Vade tarihi: 04.11.2026."}
+{"id":"tr-18","kind":"documents","language":"tr","text":"Ekteki belgede imza alanı boş; lütfen teslimden önce kontrol edin."}
+{"id":"tr-19","kind":"documents","language":"tr","text":"Başvuru sahibi, talep edilen evrakları süresi içinde sunmuştur."}
+{"id":"tr-20","kind":"documents","language":"tr","text":"Toplam tutar ile satır kalemlerinin toplamı birbiriyle uyuşmuyor."}
+{"id":"mx-01","kind":"mixed","language":"tr","text":"Python script çalışıyor ama output dosyasını bulamıyorum."}
+{"id":"mx-02","kind":"mixed","language":"tr","text":"Git commit atmadan önce testleri run edelim mi?"}
+{"id":"mx-03","kind":"mixed","language":"tr","text":"PDF içindeki invoice numarasını JSON alanına yaz."}
+{"id":"mx-04","kind":"mixed","language":"tr","text":"Wi-Fi bağlantısı kopunca retry mekanizması devreye girsin."}
+{"id":"mx-05","kind":"mixed","language":"tr","text":"Model context window sınırına ulaştığında ne olacak?"}
+{"id":"en-01","kind":"english","language":"en","text":"Please review the document and highlight missing fields."}
+{"id":"en-02","kind":"english","language":"en","text":"The invoice total does not match the sum of its line items."}
+{"id":"en-03","kind":"english","language":"en","text":"Could you explain why this Python function returns an error?"}
+{"id":"en-04","kind":"english","language":"en","text":"We should compare the results on an independent test set."}
+{"id":"en-05","kind":"english","language":"en","text":"A lightweight model can still require careful validation."}
+{"id":"edge-01","kind":"unicode_code","language":"tr","text":"İ I ı i — ş Ş ç Ç ğ Ğ ö Ö ü Ü"}
+{"id":"edge-02","kind":"unicode_code","language":"tr","text":"İki boşluk:  burada.\nYeni satır ve\tsekme."}
+{"id":"edge-03","kind":"unicode_code","language":"tr","text":"Test: 🙂 🧾 ₺ € — sayı: 1.234,56"}
+{"id":"edge-04","kind":"unicode_code","language":"tr","text":"foo##bar / [UNK] / https://example.org/a?x=1&y=2"}
+{"id":"edge-05","kind":"unicode_code","language":"tr","text":"def topla(a, b):\n    return a + b  # toplam"}

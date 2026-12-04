@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "split": "validation",
+    "eval_sha256": "2f7fecab0bd4bec26ea169b93c2d85f81e7d57873c0c1e9efd44504aab39a153",
+    "bpe_sha256": "18e0414b7a579817fecd8b796e04abf3076b21cf1671f9c9b446fe7d648c2bfe",
+    "wordpiece_sha256": "6df07011032510f3ae078e6512f0710fb5ecea36e4068508c36f840df21622ad",
+    "interpretation": "BPE minus WordPiece tokens per UTF-8 byte; per-source IID bootstrap is exploratory, not a model-quality test."
+  },
+  "groups": {
+    "tr:encyclopedia": {
+      "documents": 91,
+      "bytes": 41186,
+      "difference_tokens_per_byte": -0.005972903413781382,
+      "bootstrap_95_interval": [
+        -0.007754171167927019,
+        -0.0043376289309762185
+      ],
+      "iterations": 500,
+      "seed": 42
+    },
+    "tr:synthetic_documents": {
+      "documents": 85,
+      "bytes": 41082,
+      "difference_tokens_per_byte": -0.004941336838518086,
+      "bootstrap_95_interval": [
+        -0.006024992561737578,
+        -0.003878237962827455
+      ],
+      "iterations": 500,
+      "seed": 42
+    },
+    "tr:synthetic_dialogue": {
+      "documents": 131,
+      "bytes": 41182,
+      "difference_tokens_per_byte": -0.0012626875819532805,
+      "bootstrap_95_interval": [
+        -0.0018897261093170673,
+        -0.0006231772066704888
+      ],
+      "iterations": 500,
+      "seed": 42
+    },
+    "en:encyclopedia": {
+      "documents": 69,
+      "bytes": 30855,
+      "difference_tokens_per_byte": -0.003176146491654513,
+      "bootstrap_95_interval": [
+        -0.005933046072257209,
+        0.0004406672961913755
+      ],
+      "iterations": 500,
+      "seed": 42
+    }
+  }
+}

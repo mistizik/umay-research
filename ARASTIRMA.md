@@ -32,3 +32,13 @@ Kullanıcının planladığı model ailesi: Umay → Erlik → Ülgen → Kayra 
 ## Gelecek araştırması: Mixture of Experts
 
 MoE'de yönlendirici tokenları seçilen uzman katmanlara gönderir; her token için tüm ağırlıklarla hesap yapılmaz. Bu, toplam parametrenin VRAM'e otomatik sığacağı anlamına gelmez: uzman ağırlıkları bellekte tutulur veya RAM/diskten taşınır ve bu hız maliyeti doğurabilir. Eğitim ve çıkarımın bellek ve hesap gereksinimleri ayrı ölçülmelidir. 8 GB hedefinde küçük yoğun model ve görev araçları ilk karşılaştırma noktasıdır; küçük MoE ancak güvenilir temel ölçümlerden sonra araştırılır. Uzmanların kendiliğinden muhasebe veya başka bir işe ayrışacağı varsayılmaz.
+
+## Oturum durumu — 4 Aralık 2026
+
+RTX 4060/8 GB WSL2 ortamında PyTorch CUDA ileri/geri yayılımı ve optimizasyon adımı doğrulandı; ayrıntılar GPU-ORTAMI.md dosyasında. Transformers, PEFT, Accelerate ve bitsandbytes içe aktarıldı. 4-bit QLoRA eğitimi henüz denenmedi: WSL SSH bağlantısı kapandı. Bu deney Umay 1.0 veya Su İyesi eğitimi değildir ve hazır modelin kendi tokenizer'ını kullanır.
+
+Kaynaklar boyunca aralıklı sayfalar ve deterministik metin pencereleri kullanan `corpus-20261204T165527Z` kümesi yerel makinede hazır, bütünlüğü kontrol edildi ve WSL'ye aktarıldı. Üç tokenizer ile doğrulama ve sentetik tanı sonuçları `reports/` altındadır. Önceki pilot test bölümünü kullandığından bu bölüm nihai bağımsız test olarak gösterilemez; yeni bağımsız değerlendirme gereklidir. Veri küçük, kısmen sentetik ve hak/mahremiyet incelemesi tamamlanmamıştır.
+
+Sonraki oturumda önce yerel ve uzak Git durumunu ve WSL SSH erişimini kontrol et. WSL erişimi sağlandığında iki adımlık 4-bit QLoRA donanım denemesini çalıştır, adaptör dosyasını ve VRAM kullanımını doğrula. Ardından daha geniş ve izinleri incelenmiş veriler, bağımsız test ve eşit hesap bütçeli model karşılaştırması üzerinde çalış. Umay 1.0 henüz eğitilmedi.
+
+Not: Uzak çalışma kopyasında bu oturumda denemek için elle kopyalanmış ve henüz Git ile eşitlenmemiş dosyalar bulunabilir. Bunları silmeden veya sıfırlamadan önce değişiklikleri GitHub'daki sürümle karşılaştır.

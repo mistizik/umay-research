@@ -23,7 +23,7 @@ nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.
 
 Envanter Hugging Face `language:tr` filtresini sayfalar; kartların doğruluğunu veya gerçek lisans uygunluğunu garanti etmez. Pilot Wikimedia Wikipedia'nın 20231101 Türkçe ve İngilizce train bölümlerinin ilk 500'er satırıdır. Satır numarası ve kaynak URL'si tutulur; Hugging Face dönüştürülmüş görüntüleyici verisinin kaynak sürümü sabitlenmemiştir. Ham veri ve üretilen tokenizerlar paylaşılmadan önce kaynak şartları ve kişisel veri gözden geçirilmelidir.
 
-Deney seçilen corpus klasöründeki train ve test bölümleriyle 8000 sözlük sınırında byte-level BPE, WordPiece ve Unigram'ı karşılaştırır. Veri doküman kimliğine göre eğitim/teste ayrılır. Token/byte, bilinmeyen token ve metin geri dönüşü ölçülür; süreler yalnızca aynı makinedeki kaba ölçümlerdir. Gerçek sözlük boyutları ve dekoder davranışı farklı olabilir. Bilinmeyen tokenı veya geri dönüş hatası olan yöntemler güvenilir sayılmamalı.
+Deney seçilen corpus klasöründeki train ve varsayılan olarak validation bölümleriyle 8000 sözlük sınırında byte-level BPE, WordPiece ve Unigram'ı karşılaştırır. Veri doküman kimliğine göre eğitim/teste ayrılır. Token/byte, bilinmeyen token ve metin geri dönüşü ölçülür; süreler yalnızca aynı makinedeki kaba ölçümlerdir. Gerçek sözlük boyutları ve dekoder davranışı farklı olabilir. Bilinmeyen tokenı veya geri dönüş hatası olan yöntemler güvenilir sayılmamalı.
 
 Pilot rastgele veya çeşitli bir örneklem değildir, yakın tekrarlar ve kaynağın önceden görülmüş olması olasıdır; sonuçlar Türkçe başarısını veya model kalitesini ölçmez. Makale için farklı kaynaklardan temiz, lisansı incelenmiş dengeli veri; bağımsız test; model eğitimi ve eşit hesap bütçeli görev testleri gereklidir.
 
@@ -33,4 +33,6 @@ Veri eleme kapsamı ve ön kaynak incelemesi için [KAYNAKLAR.md](KAYNAKLAR.md),
 
 Projenin hak sahipleri tarafından bu lisansla sunulan içerikleri [Mistizik Community License 1.0](LICENSE) kapsamındadır. [Türkçe açıklama](LISANS-ACIKLAMA.md) lisansın yerine geçmez. Lisans OSI tarafından onaylanmamıştır; üçüncü taraf veri ve bağımlılıklar kendi şartlarına tabidir.
 
-Başlangıç kümesi ilk sayfalar ve belge başına ilk 512 karakterle sınırlıdır; günlük dil ve belge verileri sentetiktir. Günlük Türkçe, teknik metin ve gerçek belge çeşitliliğini temsil etmez. Veri kaynağının kendi şartlarını incelemeden model yayımlamayın; Dataset Viewer belirli bir revizyona sabitlenmez. Model eğitimi bu komutlarda yapılmaz.
+Eski başlangıç kümesi ilk sayfalar ve belge başına ilk 512 karakterle sınırlıdır; yeni koşular sayfaları kaynak boyunca aralıklı ve metin pencerelerini deterministik seçer. günlük dil ve belge verileri sentetiktir. Günlük Türkçe, teknik metin ve gerçek belge çeşitliliğini temsil etmez. Veri kaynağının kendi şartlarını incelemeden model yayımlamayın; Dataset Viewer belirli bir revizyona sabitlenmez. Model eğitimi bu komutlarda yapılmaz.
+
+`benchmark.py` sonuçları dil ve kaynak türüne göre ayırır; eğitim ve değerlendirme dosyalarının, tokenizerların SHA-256 özetlerini ve kullanılan kütüphane sürümünü kaydeder. Varsayılan değerlendirme `validation` bölümüdür; `--split test` yalnızca yöntem seçimi bitince kullanılmalıdır. Önceki pilotta test bölümüne bakılmış olduğundan o bölüm bağımsız nihai test değildir.

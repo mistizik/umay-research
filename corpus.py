@@ -54,14 +54,21 @@ def revision(name):
     return fetch('https://huggingface.co/api/datasets/' + name)['sha']
 
 
-def cached_page(spec, section, page, sha):
-    key = json.dumps([spec['id'],spec['config'],section,page,sha],ensure_ascii=False)
+def page_offsets(total, pages):
+    if total <= 0: return []
+    count = min(pages, (total + 49) // 50)
+    if count == 1: return [0]
+    return [i * max(0, total - 50) // (count - 1) for i in range(count)]
+
+
+def cached_page(spec, section, offset, sha):
+    key = json.dumps(['offset-v2',spec['id'],spec['config'],section,offset,sha],ensure_ascii=False)
     name = hashlib.sha256(key.encode()).hexdigest()+'.json'
     directory = DATA / 'cache'; directory.mkdir(exist_ok=True)
     path=directory/name
     if path.exists():
         with path.open(encoding='utf-8') as f: return json.load(f)
-    params={'dataset':spec['id'],'config':spec['config'],'split':section,'offset':page*50,'length':50}
+    params={'dataset':spec['id'],'config':spec['config'],'split':section,'offset':offset,'length':50}
     response=fetch('https://datasets-server.huggingface.co/rows?'+urllib.parse.urlencode(params))
     rows=[]
     for entry in response.get('rows',[]):
@@ -72,13 +79,18 @@ def cached_page(spec, section, page, sha):
     return payload
 
 
-def clean(text):
-    if not isinstance(text, str): return ''
+def clean_with_offset(text):
+    if not isinstance(text, str): return '', 0
     text = unicodedata.normalize('NFC', text.replace('\x00', '')).strip()
-    if len(text) < 80: return ''
-    text = text[:MAX_TEXT]
-    if sum(c.isprintable() or c in '\n\r\t' for c in text) / len(text) < .98: return ''
-    return text
+    if len(text) < 80: return '', 0
+    offset = int.from_bytes(hashlib.sha256(text.encode()).digest()[:8], 'big') % (max(0, len(text)-MAX_TEXT)+1)
+    text = text[offset:offset+MAX_TEXT]
+    if sum(c.isprintable() or c in '\n\r\t' for c in text) / len(text) < .98: return '', 0
+    return text, offset
+
+
+def clean(text):
+    return clean_with_offset(text)[0]
 
 
 def privacy_flag(text):
@@ -117,7 +129,7 @@ def make_run(pages):
               'limit_bytes':MAX_BYTES, 'minimum_free_bytes':MIN_FREE, 'pages_per_source':pages,
               'sources':[], 'failures':[], 'status':'running', 'limitations':[
                   'Dataset Viewer rows are not revision-pinned; recorded Hub SHA is observational only.',
-                  'Only first pages and first 512 characters per document are sampled; not representative. External benchmark contamination not checked.',
+                  'Evenly spaced pages and deterministic 512-character windows are sampled; not representative. External benchmark contamination not checked.',
                   'Exact duplicates and close SimHash matches removed; other near duplicates may remain.',
                   'Email and Turkish-mobile patterns are screened in Wikipedia; this is not comprehensive personal-data detection.',
                   'Source licenses, rights and personal-data claims require further review before model publication.']}
@@ -125,22 +137,29 @@ def make_run(pages):
     bands = defaultdict(list)
     duplicates = Counter()
     privacy_skipped = Counter()
+    size_cache = {}
     try:
         for spec in SOURCES:
             src = dict(spec)
             try:
                 src['sha_before'] = revision(spec['id'])
                 src['accepted'] = 0
-                source_pages = [(section, page) for section in (('train','validation','test') if spec.get('source_splits') else ('train',)) for page in range(min(pages,10) if section in ('validation','test') else pages)]
-                for section, page in source_pages:
-                    payload = cached_page(spec,section,page,src['sha_before'])
+                if spec['id'] not in size_cache:
+                    query = urllib.parse.urlencode({'dataset':spec['id']})
+                    entries = fetch('https://datasets-server.huggingface.co/size?' + query)['size']['splits']
+                    size_cache[spec['id']] = {(r['config'],r['split']):r['num_rows'] for r in entries}
+                sections = ('train','validation','test') if spec.get('source_splits') else ('train',)
+                src['source_rows'] = {section:size_cache[spec['id']][(spec['config'],section)] for section in sections}
+                source_pages = [(section, offset) for section in sections for offset in page_offsets(src['source_rows'][section], min(pages,10) if section in ('validation','test') else pages)]
+                for section, offset in source_pages:
+                    payload = cached_page(spec,section,offset,src['sha_before'])
                     if not payload.get('rows'): continue
                     for entry in payload['rows']:
                         row = entry['row']
                         rawtext = row.get('text')
                         if spec.get('source_splits'):
                             rawtext = '\n'.join(m.get('content','') for m in row.get('messages',[]) if isinstance(m,dict) and isinstance(m.get('content'),str))
-                        text = clean(rawtext)
+                        text, crop_start = clean_with_offset(rawtext)
                         if not text: continue
                         flag = privacy_flag(text) if spec['kind'] == 'encyclopedia' else None
                         if flag:
@@ -161,13 +180,14 @@ def make_run(pages):
                         records.append({'dataset':spec['id'], 'config':spec['config'], 'split_source':section,
                           'row_idx':entry['row_idx'], 'id':identifier, 'source_url':row.get('url'),
                           'original_characters':len(rawtext), 'truncated':len(rawtext) > MAX_TEXT,
+                          'crop_start_normalized':crop_start,
                           'source_group': [row.get('topic'), row.get('source',{}).get('scenario_family')] if spec.get('source_splits') else None,
                           'language':spec['lang'], 'kind':spec['kind'], 'license':spec['license'],
                           'split_rule':'source_split' if spec.get('source_splits') else 'document_hash',
                           'split':section if spec.get('source_splits') else split_key(spec['id'] + ':' + spec['config'] + ':' + identifier),
                           'sha256_normalized':digest, 'text':text})
                         src['accepted'] += 1
-                    print(f"{spec['lang']} {spec['kind']} {section}: page {page+1}, accepted {src['accepted']}", flush=True)
+                    print(f"{spec['lang']} {spec['kind']} {section}: offset {offset}, accepted {src['accepted']}", flush=True)
                 src['sha_after'] = revision(spec['id'])
                 if src['sha_before'] != src['sha_after']: raise RuntimeError('Dataset revision changed during collection')
             except Exception as exc:
@@ -190,7 +210,8 @@ def make_run(pages):
             for items, target in [(wiki,tr_each),(documents,tr_each),(dialogue,tr_each),(en,3*tr_each/4)]:
                 count=0
                 # shortcut: greedy whole-document packing is approximate; upgrade for larger or more varied corpora.
-                for record in items:
+                ordered = sorted(items, key=lambda r: hashlib.sha256((r['dataset']+':'+r['config']+':'+r['id']).encode()).digest())
+                for record in ordered:
                     size=len(record['text'].encode())
                     if count + size <= target:
                         selected.append(record); count+=size

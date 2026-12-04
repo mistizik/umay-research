@@ -20,6 +20,12 @@ class CorpusTest(unittest.TestCase):
             self.assertEqual(target.read_text(),'1234567')
     def test_clean_fingerprint_and_split(self):
         self.assertEqual(corpus.clean('short'),'')
+        self.assertEqual(corpus.page_offsets(525,10)[0],0)
+        self.assertEqual(corpus.page_offsets(525,10)[-1],475)
+        self.assertEqual(len(set(corpus.page_offsets(525,10))),10)
+        long_text=''.join(chr(65 + i % 26) for i in range(2000))
+        crop, offset = corpus.clean_with_offset(long_text)
+        self.assertEqual(crop,long_text[offset:offset+corpus.MAX_TEXT])
         self.assertEqual(corpus.privacy_flag('email: sample@example.org'), 'email')
         self.assertEqual(corpus.privacy_flag('tel: 0532 123 45 67'), 'tr_mobile')
         self.assertIsNone(corpus.privacy_flag('Güzel bir gün.'))
@@ -55,6 +61,11 @@ class CorpusTest(unittest.TestCase):
         specs=[{'id':'wiki','config':'tr','lang':'tr','kind':'encyclopedia','license':'test'}, {'id':'wiki','config':'en','lang':'en','kind':'encyclopedia','license':'test'}, {'id':'docs','config':'default','lang':'tr','kind':'synthetic_documents','license':'test'}, {'id':'chat','config':'default','lang':'tr','kind':'synthetic_dialogue','license':'test','source_splits':True}]
         def fake_fetch(url):
             query=urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            if '/size?' in url:
+                ds=query['dataset'][0]
+                configs={'wiki':['tr','en'],'docs':['default'],'chat':['default']}[ds]
+                sections=['train','validation','test'] if ds=='chat' else ['train']
+                return {'size':{'splits':[{'config':c,'split':s,'num_rows':300} for c in configs for s in sections]}}
             config=query['config'][0]; ds=query['dataset'][0]; section=query['split'][0]
             rows=[]
             for i in range(300):

@@ -1,0 +1,209 @@
+{
+  "metadata": {
+    "probe_sha256": "bced0ff8c5d7a5628de74e710169cdbf5348efb31470a1cb609b543c25e5ba1b",
+    "tokenizers_version": "0.23.2",
+    "examples": 35,
+    "models_sha256": {
+      "bpe": "18e0414b7a579817fecd8b796e04abf3076b21cf1671f9c9b446fe7d648c2bfe",
+      "wordpiece": "6df07011032510f3ae078e6512f0710fb5ecea36e4068508c36f840df21622ad",
+      "unigram": "3cdab58b16fa9c39f704e164be2075771a648c2aeca3c2ddeaa0b9e4771df255"
+    }
+  },
+  "methods": {
+    "bpe": {
+      "tr": {
+        "documents": 30,
+        "bytes": 1747,
+        "tokens": 536,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:standard": {
+        "documents": 5,
+        "bytes": 338,
+        "tokens": 76,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:morphology": {
+        "documents": 5,
+        "bytes": 322,
+        "tokens": 84,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:informal": {
+        "documents": 5,
+        "bytes": 254,
+        "tokens": 89,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:documents": {
+        "documents": 5,
+        "bytes": 326,
+        "tokens": 90,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:mixed": {
+        "documents": 5,
+        "bytes": 286,
+        "tokens": 89,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "en": {
+        "documents": 5,
+        "bytes": 289,
+        "tokens": 100,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "en:english": {
+        "documents": 5,
+        "bytes": 289,
+        "tokens": 100,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:unicode_code": {
+        "documents": 5,
+        "bytes": 221,
+        "tokens": 108,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      }
+    },
+    "wordpiece": {
+      "tr": {
+        "documents": 30,
+        "bytes": 1747,
+        "tokens": 530,
+        "roundtrip_failures": 1,
+        "unknown_tokens": 2
+      },
+      "tr:standard": {
+        "documents": 5,
+        "bytes": 338,
+        "tokens": 74,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:morphology": {
+        "documents": 5,
+        "bytes": 322,
+        "tokens": 84,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:informal": {
+        "documents": 5,
+        "bytes": 254,
+        "tokens": 89,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:documents": {
+        "documents": 5,
+        "bytes": 326,
+        "tokens": 90,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:mixed": {
+        "documents": 5,
+        "bytes": 286,
+        "tokens": 90,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "en": {
+        "documents": 5,
+        "bytes": 289,
+        "tokens": 100,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "en:english": {
+        "documents": 5,
+        "bytes": 289,
+        "tokens": 100,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:unicode_code": {
+        "documents": 5,
+        "bytes": 221,
+        "tokens": 103,
+        "roundtrip_failures": 1,
+        "unknown_tokens": 2
+      }
+    },
+    "unigram": {
+      "tr": {
+        "documents": 30,
+        "bytes": 1747,
+        "tokens": 583,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:standard": {
+        "documents": 5,
+        "bytes": 338,
+        "tokens": 75,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:morphology": {
+        "documents": 5,
+        "bytes": 322,
+        "tokens": 89,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:informal": {
+        "documents": 5,
+        "bytes": 254,
+        "tokens": 90,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:documents": {
+        "documents": 5,
+        "bytes": 326,
+        "tokens": 104,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:mixed": {
+        "documents": 5,
+        "bytes": 286,
+        "tokens": 102,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "en": {
+        "documents": 5,
+        "bytes": 289,
+        "tokens": 94,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "en:english": {
+        "documents": 5,
+        "bytes": 289,
+        "tokens": 94,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:unicode_code": {
+        "documents": 5,
+        "bytes": 221,
+        "tokens": 123,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      }
+    }
+  }
+}

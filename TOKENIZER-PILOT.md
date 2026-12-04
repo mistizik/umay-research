@@ -1,6 +1,6 @@
 # Tokenizer pilotu — 4 Aralık 2026
 
-Bu bir **altyapı ve küçük ölçekli ön deneydir**; yöntem veya model kalitesi hakkında nihai sonuç değildir. İlk koşuda WordPiece çözücüsünde hata bulundu, düzeltildi ve bu sayfadaki ikinci koşu sonuçları alındı. Diğer koşunun sonuçları karşılaştırmaya dahil değildir.
+Bu bir **altyapı ve küçük ölçekli ön deneydir**; yöntem veya model kalitesi hakkında nihai sonuç değildir. İlk koşuda WordPiece çözücüsünde hata bulundu, düzeltildi ve bu sayfadaki ikinci koşu sonuçları alındı. Bu ön deney test bölümünü kullandığı için bu bölüm artık bağımsız nihai test olarak sunulamaz. Diğer koşunun sonuçları karşılaştırmaya dahil değildir.
 
 - Veri: `corpus-20261204T154713Z`, 2.677 eğitim, 404 test kaydı; özellikler ve uyarılar [CORPUS-RAPOR.md](CORPUS-RAPOR.md) içinde.
 - Platform: Ubuntu WSL2, Python 3.14.4, Hugging Face tokenizers 0.23.2; eğitim CPU üzerinde gerçekleşti. RTX 4060 8 GB görüldü ama tokenizer eğitimi GPU kullanmadı.
