@@ -1,0 +1,16 @@
+{
+  "dataset_count": 3231,
+  "no_license_tag": 434,
+  "gated": 189,
+  "warning": "Metadata is unverified; counts overlap. Licensing and content not validated.",
+  "pilot": {
+    "dataset": "wikimedia/wikipedia",
+    "configurations": [
+      "20231101.tr",
+      "20231101.en"
+    ],
+    "rows_per_language": 500,
+    "bytes": 19577072,
+    "sampling": "first 500 train rows, not representative"
+  }
+}
