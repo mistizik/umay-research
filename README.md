@@ -13,6 +13,7 @@ python collect.py inventory
 python collect.py pilot
 python triage.py
 python audit_cards.py
+python inspect_candidates.py data/kart-denetimi-TARIH.jsonl --limit 40
 python sample_sources.py
 python corpus.py --pages 4
 python verify_corpus.py data/corpus-YYYYMMDDTHHMMSSZ

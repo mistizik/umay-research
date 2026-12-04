@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BENCHMARK = re.compile(r'(^|[/_\-.])(benchmark|eval|evaluation|leaderboard|test|mmlu|belebele|flores|xnli|cetvel|turkbench)([/_\-.]|$)', re.I)
+BENCHMARK = re.compile(r'(^|[/_\-.])(benchmark|eval|evaluation|leaderboard|test|mmlu|belebele|flores|xnli|cetvel|turkbench|truthful|truthfulqa|yks[0-9]{0,4})([/_\-.]|$)', re.I)
 RESTRICTED = re.compile(r'(^|[-,])(nc|nd)([-,]|$)|non.?commercial', re.I)
 UNKNOWN = {'', 'unknown', 'other', 'cc', 'not-for-all-audiences'}
 
