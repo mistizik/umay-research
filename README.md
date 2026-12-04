@@ -11,6 +11,8 @@ Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan d
 ```sh
 python collect.py inventory
 python collect.py pilot
+python triage.py
+python sample_sources.py
 nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python3.withPackages (ps: [ ps.tokenizers ])' --command python benchmark.py
 ```
 
@@ -19,3 +21,5 @@ Envanter Hugging Face `language:tr` filtresini sayfalar; kartların doğruluğun
 Deney aynı pilot ve 8000 sözlük sınırıyla byte-level BPE, WordPiece ve Unigram'ı karşılaştırır. Veri doküman kimliğine göre eğitim/teste ayrılır. Token/byte, bilinmeyen token ve metin geri dönüşü ölçülür; süreler yalnızca aynı makinedeki kaba ölçümlerdir. Gerçek sözlük boyutları ve dekoder davranışı farklı olabilir. Bilinmeyen tokenı veya geri dönüş hatası olan yöntemler güvenilir sayılmamalı.
 
 Pilot rastgele veya çeşitli bir örneklem değildir, yakın tekrarlar ve kaynağın önceden görülmüş olması olasıdır; sonuçlar Türkçe başarısını veya model kalitesini ölçmez. Makale için farklı kaynaklardan temiz, lisansı incelenmiş dengeli veri; bağımsız test; model eğitimi ve eşit hesap bütçeli görev testleri gereklidir.
+
+Veri eleme kapsamı ve ön kaynak incelemesi için [KAYNAKLAR.md](KAYNAKLAR.md) dosyasına bakın. Sınıflandırma lisans ya da kalite onayı değildir. `sample_sources.py` küçük, yerel inceleme örnekleri alır; genel indirme hattı veya 20 GB kota uygulaması değildir.
