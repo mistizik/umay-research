@@ -17,3 +17,17 @@ Hugging Face Türkçe etiketli 3.231 kayıt, yalnızca eldeki metaveri üzerinde
 | [Turkish corpus 100B](https://huggingface.co/datasets/hasankursun/turkish-corpus-100b) | Büyük Türkçe derlem | Kart Apache-2.0 etiketi gösterse de önizleme FineWeb-2 kaynaklı web sayfaları gösteriyor. Üst kaynakla örtüşme ve içerik hakları araştırılmalı. |
 
 Türkçe–İngilizce dengeli, ayrı eğitim ve test metinleri henüz oluşturulmadı. Bu kaynaklar özellikle seçilmiş birkaç ön örnektir; en iyi veya tüm adayları temsil ettikleri iddia edilmez. Model eğitimi ve tokenizer deneyleri için RTX 4060 bilgisayara erişim bekleniyor.
+
+## Tokenizer için başlangıç kaynakları
+
+- [Wikimedia Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia): Türkçe ve İngilizce `20231101` sürüm konfigürasyonları. Dataset kartındaki lisans etiketleri CC BY-SA 3.0 ve GFDL; kaynak şartları ve atıflar belge düzeyinde ayrıca değerlendirilmelidir.
+- [MoganAI Turkish Synthetic Documents](https://huggingface.co/datasets/moganai/turkish-synthetic-documents): sentetik belge metinleri, kartta CC BY 4.0. Fiş ve fatura çeşitlerine ait kurgu verinin doğruluğu ve gerçek hayata benzerliği bağımsız doğrulanmamıştır.
+- [Turkish Daily Dialogues 5K](https://huggingface.co/datasets/3nesdeniz/turkish-daily-dialogues-5k): sentetik günlük diyaloglar, kartta CC BY 4.0. Üreticinin train/validation/test ayrımı korunur. Sentetik metin gerçek konuşmaların yerine temsil edici bir örneklem sayılamaz.
+
+`corpus.py` bu kaynakları kullanır. Veri ve tokenizer çıktıları `data/` altında yerel kalır. Kaynak kartlarında verilen iddialar bağımsız hukuki inceleme anlamına gelmez. Özellikle forumlar ve genel web kaynakları, kişisel veri ve kaynak hakları araştırılmadan başlangıç kümesine katılmaz. Kaynak depo SHA'ları koşu öncesi/sonrası kaydedilir; satır sunucusu sürüme sabitli olmadığı için bunlar kesin içerik sabitlemesi değildir. Satırların kaynağı, URL'si varsa, bölüm bilgisi, lisans etiketi ve normalize içerik özeti her kayıtta tutulur.
+
+## Genişletilmiş kart taraması
+
+4 Aralık 2026 tarihli sonraki taramada API 3.232 Türkçe etiketli kayıt döndürdü; önceki envanter 3.231 idi. `audit_cards.py` herkese açık kart metaverisini ve API'nin döndürdüğü, en fazla 1.500 karakterlik açıklamaları taradı. Bu kuralların son uygulamasında **1.240 aday**, **492 ek inceleme** ve **1.500 bekletilen** kayıt var. Açıklamada olası benchmark sinyali görülenler bekletilir; hassas içerik sinyali veya açıklama eksikliği bulunan adaylar ek incelemeye alınır. Sinyaller bağlamı anlamadığı için yanlış pozitif ve yanlış negatif üretebilir.
+
+Ayrıca 406 kayıtta belirtilmiş üst kaynak, 524 açıklamada sentetik/üretilmiş içerik ifadesi, 177 açıklamada hassas içeriğe ilişkin ifade, 404 açıklamada olası değerlendirme ifadesi ve 238 kayıtta boş açıklama işaretlendi. Bu sayılar birbirleriyle örtüşür. Sinyal, kaynağın gerçekten riskli veya temiz olduğunu kanıtlamaz; kartta “kişisel veri yok” yazması bile işaret oluşturabilir. Yerel ayrıntılı sonuç `data/kart-denetimi-20261204T154928Z-v2.jsonl` dosyasındadır; kaynakların tamamının satırları veya eksiksiz dataset kartları incelenmemiştir.

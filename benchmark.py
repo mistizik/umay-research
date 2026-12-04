@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Exploratory comparison, not a model-quality or publishable benchmark."""
-import hashlib, json, time
+import argparse, json, time
 from collections import defaultdict
 from pathlib import Path
 from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers
+from verify_corpus import verify
 
-ROOT = Path(__file__).resolve().parent
-rows = [json.loads(line) for line in (ROOT/'data/pilot.jsonl').open(encoding='utf-8')]
-# Deterministic document-level split; Wikipedia ordering and near duplicates remain limitations.
-def is_test(row):
-    key = f"{row['config']}:{row['id']}".encode()
-    return int(hashlib.sha256(key).hexdigest(), 16) % 5 == 0
-train = [r['text'] for r in rows if not is_test(r)]
-test = [r for r in rows if is_test(r)]
-assert train and test and {r['language'] for r in test} == {'tr','en'}
+parser = argparse.ArgumentParser(description='Train and evaluate tokenizer candidates on separate prepared splits.')
+parser.add_argument('--corpus', type=Path, required=True)
+parser.add_argument('--output', type=Path, required=True, help='New output directory; must not exist')
+args = parser.parse_args()
+verify(args.corpus)
+args.output.mkdir(parents=True, exist_ok=False)
+with (args.corpus/'train.jsonl').open(encoding='utf-8') as f:
+    train=[json.loads(line)['text'] for line in f]
+with (args.corpus/'test.jsonl').open(encoding='utf-8') as f:
+    test=[json.loads(line) for line in f]
 
 # Same byte-level preprocessing and vocabulary cap; algorithm-specific defaults differ.
 configs = {
@@ -29,7 +31,7 @@ for name, (model, trainer) in configs.items():
     start = time.perf_counter()
     tokenizer.train_from_iterator(train, trainer=trainer)
     training_seconds = time.perf_counter() - start
-    tokenizer.save(str(ROOT/f'{name}.json'))
+    tokenizer.save(str(args.output/f'{name}.json'))
     groups = defaultdict(lambda: {'documents':0, 'bytes':0, 'tokens':0, 'roundtrip_failures':0, 'unknown_tokens':0})
     start = time.perf_counter()
     for r in test:
@@ -39,4 +41,4 @@ for name, (model, trainer) in configs.items():
         g['unknown_tokens'] += enc.tokens.count('[UNK]')
     result[name] = {'vocab_size':tokenizer.get_vocab_size(), 'training_seconds':round(training_seconds,2), 'evaluation_seconds':round(time.perf_counter()-start,2), 'languages':dict(groups)}
     print(name, result[name], flush=True)
-(ROOT/'sonuclar.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+(args.output/'sonuclar.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')

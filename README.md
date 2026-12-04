@@ -12,18 +12,24 @@ Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan d
 python collect.py inventory
 python collect.py pilot
 python triage.py
+python audit_cards.py
 python sample_sources.py
-nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python3.withPackages (ps: [ ps.tokenizers ])' --command python benchmark.py
+python corpus.py --pages 4
+python verify_corpus.py data/corpus-YYYYMMDDTHHMMSSZ
+# Tokenizer eğitimini RTX 4060 bilgisayarında çalıştırın:
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python3.withPackages (ps: [ ps.tokenizers ])' --command python benchmark.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --output data/tokenizer-deneyi-1
 ```
 
 Envanter Hugging Face `language:tr` filtresini sayfalar; kartların doğruluğunu veya gerçek lisans uygunluğunu garanti etmez. Pilot Wikimedia Wikipedia'nın 20231101 Türkçe ve İngilizce train bölümlerinin ilk 500'er satırıdır. Satır numarası ve kaynak URL'si tutulur; Hugging Face dönüştürülmüş görüntüleyici verisinin kaynak sürümü sabitlenmemiştir. Ham veri ve üretilen tokenizerlar paylaşılmadan önce kaynak şartları ve kişisel veri gözden geçirilmelidir.
 
-Deney aynı pilot ve 8000 sözlük sınırıyla byte-level BPE, WordPiece ve Unigram'ı karşılaştırır. Veri doküman kimliğine göre eğitim/teste ayrılır. Token/byte, bilinmeyen token ve metin geri dönüşü ölçülür; süreler yalnızca aynı makinedeki kaba ölçümlerdir. Gerçek sözlük boyutları ve dekoder davranışı farklı olabilir. Bilinmeyen tokenı veya geri dönüş hatası olan yöntemler güvenilir sayılmamalı.
+Deney seçilen corpus klasöründeki train ve test bölümleriyle 8000 sözlük sınırında byte-level BPE, WordPiece ve Unigram'ı karşılaştırır. Veri doküman kimliğine göre eğitim/teste ayrılır. Token/byte, bilinmeyen token ve metin geri dönüşü ölçülür; süreler yalnızca aynı makinedeki kaba ölçümlerdir. Gerçek sözlük boyutları ve dekoder davranışı farklı olabilir. Bilinmeyen tokenı veya geri dönüş hatası olan yöntemler güvenilir sayılmamalı.
 
 Pilot rastgele veya çeşitli bir örneklem değildir, yakın tekrarlar ve kaynağın önceden görülmüş olması olasıdır; sonuçlar Türkçe başarısını veya model kalitesini ölçmez. Makale için farklı kaynaklardan temiz, lisansı incelenmiş dengeli veri; bağımsız test; model eğitimi ve eşit hesap bütçeli görev testleri gereklidir.
 
-Veri eleme kapsamı ve ön kaynak incelemesi için [KAYNAKLAR.md](KAYNAKLAR.md) dosyasına bakın. Sınıflandırma lisans ya da kalite onayı değildir. `sample_sources.py` küçük, yerel inceleme örnekleri alır; genel indirme hattı veya 20 GB kota uygulaması değildir.
+Veri eleme kapsamı ve ön kaynak incelemesi için [KAYNAKLAR.md](KAYNAKLAR.md), oluşturulan başlangıç kümesinin büyüklüğü ve sınırları için [CORPUS-RAPOR.md](CORPUS-RAPOR.md) dosyasına bakın. Sınıflandırma lisans ya da kalite onayı değildir. `corpus.py`, data dizini için toplam 20.000.000.000 bayt sınırı ve en az 5.000.000.000 bayt boş disk rezervi uygular; tek koşuda kaynak başına en fazla 20 sayfa alır (50 satır/sayfa; diyalog validation/test bölümlerinde en fazla 10 sayfa). Sayfaları kaynak SHA etiketli yerel önbelleğe kaydeder; kesintiden sonra yeni bir koşuda tekrar kullanır. Yeni koşu klasörü açar; eski dosyaları değiştirmez. Kaynaklardan metin bölümleri alır, birebir ve yakın SimHash tekrarlarını azaltır; ansiklopedi metninde e-posta ve Türkiye cep telefonu biçimlerini tarar; dil ve kaynak bakımından yaklaşık dengeler. Bu tarama bütün kişisel verileri tespit etmez. Sürüm ve sınırlamalar her koşunun manifest dosyasında saklanır. Önbellekte gizlilik taramasından önceki ham metinler bulunabilir ve otomatik olarak yayımlanmamalıdır. Ağ erişim hataları veya eksik kaynak halinde tamamlanmış veri kümesi üretmez. Tek işlem kullanın; harici işlemler aynı anda data dizinine yazarsa kota garantisi verilmez. `verify_corpus.py` bölmeleri ve manifesti kontrol eder.
 
 ## Lisans
 
 Projenin hak sahipleri tarafından bu lisansla sunulan içerikleri [Mistizik Community License 1.0](LICENSE) kapsamındadır. [Türkçe açıklama](LISANS-ACIKLAMA.md) lisansın yerine geçmez. Lisans OSI tarafından onaylanmamıştır; üçüncü taraf veri ve bağımlılıklar kendi şartlarına tabidir.
+
+Başlangıç kümesi ilk sayfalar ve belge başına ilk 512 karakterle sınırlıdır; günlük dil ve belge verileri sentetiktir. Günlük Türkçe, teknik metin ve gerçek belge çeşitliliğini temsil etmez. Veri kaynağının kendi şartlarını incelemeden model yayımlamayın; Dataset Viewer belirli bir revizyona sabitlenmez. Model eğitimi bu komutlarda yapılmaz.
