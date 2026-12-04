@@ -9,7 +9,8 @@ SOURCES = [('moganai/turkishfineweb2-cleaned','default'), ('moganai/turkish-synt
 LIMIT = 20_000_000
 
 def sample():
-    inventory={r['id']:r for r in csv.DictReader((ROOT/'data/envanter.csv').open(encoding='utf-8'))}
+    with (ROOT/'data/envanter.csv').open(encoding='utf-8', newline='') as f:
+        inventory={r['id']:r for r in csv.DictReader(f)}
     output=ROOT/'data'/('kaynak-ornekleri-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '.jsonl')
     # shortcut: viewer rows may reflect newer revisions; resolve/pin exact revision before training or publication.
     with output.open('x', encoding='utf-8') as f:
