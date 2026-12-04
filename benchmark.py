@@ -3,7 +3,8 @@
 import argparse, json, time
 from collections import defaultdict
 from pathlib import Path
-from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers
+from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+from tokenizer_decoders import decoder_for
 from verify_corpus import verify
 
 parser = argparse.ArgumentParser(description='Train and evaluate tokenizer candidates on separate prepared splits.')
@@ -27,7 +28,7 @@ result = {}
 for name, (model, trainer) in configs.items():
     tokenizer = Tokenizer(model)
     tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
-    tokenizer.decoder = decoders.ByteLevel() if name != 'wordpiece' else decoders.Sequence([decoders.WordPiece(), decoders.ByteLevel()])
+    tokenizer.decoder = decoder_for(name)
     start = time.perf_counter()
     tokenizer.train_from_iterator(train, trainer=trainer)
     training_seconds = time.perf_counter() - start

@@ -9,7 +9,7 @@ shutil_usage = namedtuple("usage", "total used free")
 
 class CorpusTest(unittest.TestCase):
     def test_quota_and_free_space_prevent_overwrite(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
             root=Path(tmp); target=root/'data'; target.write_text('12345')
             with self.assertRaises(RuntimeError): corpus.guarded_write(target,'6789',root,limit=8,min_free=0)
             self.assertEqual(target.read_text(),'12345')
@@ -29,7 +29,7 @@ class CorpusTest(unittest.TestCase):
     def test_page_cache_reuses_download(self):
         spec={'id':'org/source','config':'tr'}
         response={'rows':[{'row_idx':0,'row':{'id':'1','text':'hello','image':'not retained'}}]}
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
             with patch.object(corpus,'DATA',Path(tmp)),patch.object(corpus,'fetch',return_value=response) as fetch:
                 first=corpus.cached_page(spec,'train',0,'sha1')
                 second=corpus.cached_page(spec,'train',0,'sha1')
@@ -44,7 +44,7 @@ class CorpusTest(unittest.TestCase):
             self.assertTrue(corpus.fetch('https://example.org')['ok']); sleep.assert_called_once_with(11)
     def test_incomplete_source_never_releases_corpus(self):
         spec={'id':'bad/source','config':'tr','lang':'tr','kind':'encyclopedia','license':'test'}
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
             root=Path(tmp)
             with patch.object(corpus,'DATA',root),patch.object(corpus,'SOURCES',[spec]),patch.object(corpus,'revision',side_effect=OSError('offline')),contextlib.redirect_stdout(io.StringIO()):
                 with self.assertRaises(SystemExit): corpus.make_run(1)
@@ -64,7 +64,7 @@ class CorpusTest(unittest.TestCase):
                 if ds=='chat': row['messages']=[{'content':text}]
                 rows.append({'row_idx':i,'row':row})
             return {'rows':rows}
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
             root=Path(tmp)
             with patch.object(corpus,'DATA',root),patch.object(corpus,'SOURCES',specs),patch.object(corpus,'fetch',side_effect=fake_fetch),patch.object(corpus,'revision',return_value='abc'),contextlib.redirect_stdout(io.StringIO()):
                 run=corpus.make_run(1)

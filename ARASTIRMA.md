@@ -23,7 +23,7 @@ Fatrocu, belge ve fiş işlemede olası ilk uygulama/harness adayıdır; bunun e
 5. Anlamlı model karşılaştırması için aynı mimari, veri ve açıkça belirtilen eşit hesap bütçesiyle küçük modeller eğit; eğitim token sayısı ve işlenen metin hacmi farklı bütçeler olabileceğinden açık raporla. Türkçe ve İngilizce görevleri, günlük yazımı, bağlamı, VRAM kullanımını ve hızı ölç. Farklı tohumlarla belirsizliği göster.
 6. Yöntemleri, sürümleri, veri kaynaklarını, sınırlamaları ve olumsuz sonuçları raporla. Adil model deneyleri tamamlanmadan nihai tokenizer kararı verme. Seçim yeni kanıtla yeniden değerlendirilebilir.
 
-Mevcut `benchmark.py`, doğrulanmış corpus klasörünün ayrı train ve test dosyalarını kullanacak deney düzeneği taslağıdır; henüz çalıştırılmamıştır. Yayınlanabilir benchmark veya model kalite sonucu değildir. Bilinmeyen token ve metin geri dönüş hataları dahil raporlanır. Doküman hash bölmesi yakın tekrar veya kaynak sızıntısını çözmez.
+Mevcut `benchmark.py`, doğrulanmış corpus klasörünün ayrı train ve test dosyalarını kullanacak deney düzeneği taslağıdır; küçük veriyle bir ön koşuda çalıştırılmıştır; bkz. TOKENIZER-PILOT.md. Yayınlanabilir benchmark veya model kalite sonucu değildir. Bilinmeyen token ve metin geri dönüş hataları dahil raporlanır. Doküman hash bölmesi yakın tekrar veya kaynak sızıntısını çözmez.
 
 ## Daha uzun vade
 
