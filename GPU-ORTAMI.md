@@ -54,5 +54,14 @@ Tekrar çalıştırmak için her süreçte ayrı, henüz bulunmayan bir rapor ad
 ~/mistizik/ml-env/bin/python capacity_smoke.py --seq-length 1024 --output data/capacity-yeni.json
 ```
 
-Umay'ın gerçek eğitim yönü için, tokenizer karşılaştırmasının daha büyük ve bağımsız verilerle tekrarı, veri kaynaklarının lisans/mahremiyet değerlendirmesi, temel model veya sıfırdan eğitim kararının kaynak maliyetleriyle ölçülmesi gerekir. 8 GB VRAM'e sığma tek başına kabul edilebilir hız veya doğruluk göstermez.
+## Kaydetme ve devam etme denemesi
+
+Sentetik tokenlarla küçük bir GPT-2 modeli iki adım eğitildi; model, AdamW durumu, CPU/CUDA rastgele sayı durumları, sentetik batch'ler ve sonraki adım konumu yerel kontrol noktasına kaydedildi. Kesintisiz iki ek adımın ardından aynı kontrol noktası **aynı işlem içinde** yeniden yüklenip aynı iki adım tekrarlandı. Aynı makinede deterministik algoritmalar açıkken kayıplar, 53 model tensörü ve optimizer durumları birebir eşleşti. [Ölçüm raporu](reports/checkpoint-smoke-20261206.json) ham veri veya ağırlık içermez. Kontrol noktası kendi oluşturduğumuz yerel dosyadan `weights_only=True` ile okundu.
+
+```sh
+~/mistizik/ml-env/bin/python checkpoint_smoke.py --output data/checkpoint-deneyi-yeni
+```
+
+Bu kontrollü karşılaştırma gerçek bir işlem kesintisi veya disk yazımı yarıda kalması testi değildir; gerçek veri yükleyicisinin durumu, tokenizer eşleşmesi, öğrenme oranı zamanlayıcısı, çoklu GPU ve yazılım/donanım değişikliği denenmedi. Çıktı henüz üretim için dayanıklı bir eğitim sistemi değildir; özel checkpoint'leri güvenilmeyen kaynaklardan yüklemeyin. Eğitim kontrol noktaları model ve veriyle ilgili hassas bilgiler içerebilir ve otomatik yayımlanmaz.
+
 Umay'ın gerçek eğitim yönü için, tokenizer karşılaştırmasının daha büyük ve bağımsız verilerle tekrarı, veri kaynaklarının lisans/mahremiyet değerlendirmesi, temel model veya sıfırdan eğitim kararının kaynak maliyetleriyle ölçülmesi gerekir. 8 GB VRAM'e sığma tek başına kabul edilebilir hız veya doğruluk göstermez.

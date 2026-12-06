@@ -1,0 +1,21 @@
+{
+  "purpose": "same-process synthetic checkpoint-resume test; not Umay training",
+  "script_sha256": "67e4176aa69cc16d01d0106dec5dbb0e5a545302599404e600e99597cba66863",
+  "checkpoint_sha256": "7591eb5568ff393d606761cff8e48966587f450593b17fb3cd82fcb5a24c9757",
+  "checkpoint_bytes": 11262489,
+  "steps_before_checkpoint": 2,
+  "steps_after_checkpoint": 2,
+  "model_tensors_compared": 53,
+  "model_match": true,
+  "optimizer_match": true,
+  "losses_match": true,
+  "synthetic_batches_and_position_saved": true,
+  "cpu_and_cuda_rng_saved": true,
+  "deterministic_algorithms": true,
+  "cublas_workspace_config": ":4096:8",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "peak_allocated_bytes": 86810624,
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "transformers": "5.26.0"
+}
