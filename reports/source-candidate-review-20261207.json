@@ -181,7 +181,7 @@
         "fastText clean score threshold >= 0.5",
         "MinHash/LSH near-duplicate filter"
       ],
-      "assessment": "High-value scale and provenance candidate; two shard samples reviewed. The full corpus download was verified running in remote quarantine at 2026-12-06T21:43:42Z, with 6,906,619,424 bytes present. Not rights/privacy/benchmark-cleared or approved for training.",
+      "assessment": "High-value scale and provenance candidate; two shard samples reviewed. The full corpus download was verified running in remote quarantine at 2026-12-06T21:45:29Z, with 8,085,959,781 bytes present. Not rights/privacy/benchmark-cleared or approved for training.",
       "sample_review": {
         "report": "fineweb2-shard-sample-20261207.json",
         "shards": [
@@ -202,13 +202,17 @@
         "status": "running",
         "shards": 203,
         "expected_bytes": 70466784085,
-        "observed_at_utc": "2026-12-06T21:43:42Z",
-        "observed_directory_bytes": 6906619424,
-        "observed_filesystem_free_bytes": 390482485248,
+        "observed_at_utc": "2026-12-06T21:45:29Z",
+        "observed_directory_bytes": 8085959781,
+        "observed_filesystem_free_bytes": 389294276608,
         "rate_limit": null,
         "mode": "single sequential stream with resume; process confirmed alive",
-        "recent_log_speed_mb_per_second": [8.57, 12.2],
-        "destination": "private remote quarantine; server address/path omitted"
+        "recent_log_speed_mb_per_second": [
+          8.57,
+          12.2
+        ],
+        "destination": "private remote quarantine; server address/path omitted",
+        "recent_log_speed_observed_at_utc": "2026-12-06T21:43:18Z"
       }
     }
   ]
