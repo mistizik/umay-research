@@ -59,3 +59,24 @@ Bir dil modeliyle ilişkili tokenizer dosyasını ve SHA-256 özetini modelle bi
 Yeni koşuda bu örüntüler bütün kaynakların **seçilmiş pencerelerine** uygulandı; 734 pencere ilk eşleşmeye göre elendi. Eşleşme sayısı yanlış pozitifler içerebilir. [Tekrar taramasında](privacy-screened-validation-20261206.json) yeni eğitim ve doğrulama dosyalarında aynı örüntüler bulunmadı; bu, aynı kuralların tekrar uygulanmasıdır ve kişisel verilerden arınmış olma kanıtı değildir. Ham sayfa önbelleği filtre öncesi verileri hâlâ içerebilir. Adlar, adresler, kesilmiş veya farklı biçimlendirilmiş numaralar ve diğer hassas içerikler kaçabilir.
 
 Yeni `corpus-20261206T095248Z` koşusu 924 eğitim, 141 doğrulama ve 87 test parçası içerir; önceki kümenin toplam 3.596 parçasına karşılık 1.152 parçada kalındı. Üç Türkçe kaynak türünü eşit baytla dengeleme, çok sayıda sentetik belgenin elenmesiyle diğer kaynakları da küçülttü. Bu filtre belge örneklerinin çeşitliliğini azaltır; yayına veya gerçek model eğitimine hazır bir küme değildir. [Yakın tekrar incelemesi](overlap-screened-validation-20261206.json) yalnızca belirli beş-kelime dizisi eşleşmelerini kapsar. Kişisel veri ve lisans risklerine ek olarak temsil, doğruluk ve bağımsız değerlendirme hâlâ incelenmelidir.
+
+## Tokenizer başına küçük dil modeli pilotu
+
+`corpus-20261206T095248Z` eğitim bölümünde oluşturulan üç 8.000 öğeli tokenizer için ayrı, sıfırdan başlatılmış 5.469.696 parametreli GPT-2 modelleri RTX 4060'da denendi. Aynı 100 eğitim belgesi, aynı sıra, 100 tek-belgelik optimizasyon adımı, mimari, öğrenme oranı ve tek rastgele tohum kullanıldı. Her belge başında tokenizer'ın `[UNK]` ID'si yalnızca başlangıç sembolü olarak kullanıldı; gerçek içerikte bilinmeyen ID bulunan veya üç yöntemden birinde kayıpsız dönemeyen ya da 1.023 tokenden uzun belgeler ortak örneklemden çıkarılacaktı. Bu kümede eğitim veya doğrulamadan belge çıkarılmadı. Üç model aynı 141 doğrulama belgesinde ölçüldü; test bölümünde ölçüm yapılmadı.
+
+Değerler, başlangıç sembolünden itibaren belgenin tokenizer tarafından üretilen **tek token dizisinin** negatif log olasılığının UTF-8 bayt sayısına bölünüp bit cinsinden gösterimidir. İlk içerik tokenı dahildir, bitiş tokenı yoktur. Daha düşük değer bu ön ölçümde daha düşük model kaybıdır; alternatif token dizileri üzerinden olasılık toplamı, belge görevi başarısı veya kapsamlı dil modeli kalitesi değildir. Doğrulama hesabı ayrıca elle kaydırılmış çapraz entropiyle test edildi.
+
+| Doğrulama kaynağı | BPE bit/bayt | WordPiece bit/bayt | Unigram bit/bayt |
+|---|---:|---:|---:|
+| Türkçe ansiklopedi — 31 belge | 3,530 | 3,588 | 3,506 |
+| Sentetik Türkçe belgeler — 33 belge | 3,021 | 3,048 | 3,683 |
+| Sentetik Türkçe diyalog — 51 belge | 2,234 | 2,241 | 2,534 |
+| İngilizce ansiklopedi — 26 belge | 4,053 | 4,129 | 4,091 |
+
+[Makine raporu](tokenizer-model-pilot-20261206.json) kaynak türüne göre sayıları, kullanılan tokenizer ve veri özetlerini kaydeder. Bu pilot tek tohumlu, çok kısa ve çoğunlukla sentetik bir veriyle yapılmıştır. Aynı belge/adım sayısı eşit hesap bütçesi değildir: eğitim tokenları BPE, WordPiece ve Unigram için sırasıyla 10.566, 10.732 ve 12.865'ti. Süreler ilk modelin donanım ısınmasını da içerdiğinden hız karşılaştırması değildir. Sentetik ve Wikipedia temelli veri gerçek evrak kullanımını temsil etmez. Sonuçlar nihai tokenizer seçimi veya makale düzeyinde üstünlük iddiası için yeterli değildir.
+
+Tekrar çalıştırma, tam aynı veri ve tokenizer dosyalarıyla, yeni bir rapor adına yazılmalıdır:
+
+```sh
+~/mistizik/ml-env/bin/python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output data/model-pilot-yeni.json
+```

@@ -1,0 +1,42 @@
+import math, unittest
+from types import SimpleNamespace
+import torch
+from transformers import GPT2Config, GPT2LMHeadModel
+from tokenizer_lm_pilot import prepare, evaluate
+
+
+class PilotTest(unittest.TestCase):
+    def test_selects_same_complete_lossless_documents(self):
+        class FakeTokenizer:
+            def __init__(self, bad=False): self.bad=bad
+            def encode(self, text, add_special_tokens=False):
+                return SimpleNamespace(ids=[0] if self.bad and text=='bad' else list(range(1, len(text)+1)))
+            def token_to_id(self, token): return 0
+            def decode(self, ids, skip_special_tokens=False): return 'a'*len(ids)
+        rows=[{'text':text,'language':'tr','kind':'example'} for text in ('aa','bad','aaaaa')]
+        selected, excluded=prepare(rows, {'a':FakeTokenizer(), 'b':FakeTokenizer(True)},max_tokens=3)
+        self.assertEqual((len(selected),excluded),(1,2))
+        self.assertEqual(selected[0]['ids'],{'a':[1,2],'b':[1,2]})
+
+    def test_bits_per_byte_includes_all_tokens_after_bos(self):
+        class FakeModel:
+            def eval(self): return self
+            def __call__(self, input_ids, labels):
+                self.ids=input_ids.tolist()[0]
+                return SimpleNamespace(loss=torch.tensor(math.log(2)))
+        model=FakeModel()
+        rows=[{'ids':{'a':[1,2]},'bytes':2,'group':'tr:example'}]
+        result=evaluate(model,rows,'a',0,torch.device('cpu'))
+        self.assertEqual(model.ids,[0,1,2])
+        self.assertAlmostEqual(result['tr:example']['bits_per_byte'],1.0,places=6)
+
+    def test_bits_per_byte_matches_explicit_shifted_cross_entropy(self):
+        torch.manual_seed(42)
+        model=GPT2LMHeadModel(GPT2Config(vocab_size=11,n_positions=8,n_embd=16,n_layer=1,n_head=2,bos_token_id=None,eos_token_id=None)).eval()
+        ids=torch.tensor([[0,1,2,3]])
+        with torch.inference_mode():
+            logits=model(input_ids=ids).logits
+            nll=torch.nn.functional.cross_entropy(logits[:,:-1].reshape(-1,11),ids[:,1:].reshape(-1),reduction='sum')
+        row={'ids':{'a':[1,2,3]},'bytes':4,'group':'tr:example'}
+        result=evaluate(model,[row],'a',0,torch.device('cpu'))
+        self.assertAlmostEqual(result['tr:example']['bits_per_byte'],float(nll)/(4*math.log(2)),places=5)
