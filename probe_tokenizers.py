@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Diagnostic synthetic probes, not representative or a final benchmark."""
+"""Evaluate synthetic or external diagnostic probes, not a final benchmark."""
 import argparse, hashlib, json
 from pathlib import Path
 import tokenizers

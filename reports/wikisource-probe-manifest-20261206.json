@@ -1,0 +1,23 @@
+{
+  "status": "complete",
+  "dataset": "wikimedia/wikisource",
+  "config": "20231201.tr",
+  "pages": 10,
+  "source_rows": 7220,
+  "hub_sha_before": "f31a033f5f3d2107b3e864e578710df104a00baa",
+  "hub_sha_after": "f31a033f5f3d2107b3e864e578710df104a00baa",
+  "train_sha256": "6b05dbde754c83f3198da43bfad6ed81994f5ac67e0261255479aa5a4d22c357",
+  "validation_sha256": "4fd83fbb21b236f4290552d9971bce794886891bdb832cb25217f58288e84127",
+  "probe_sha256": "2507d6bfcd0df6fc75b362847041f630d584c55748f5efc31e522c027b656ac7",
+  "selected": 485,
+  "skipped": {
+    "duplicate_overlap_or_short_shingles": 15
+  },
+  "limitations": [
+    "Viewer rows are not revision-pinned.",
+    "Systematic page and 512-character window sampling is not representative.",
+    "Exact and 5-word Jaccard >= 0.7 checks against train, validation and earlier selected windows do not catch all overlap.",
+    "Privacy pattern screening is incomplete; caches retain raw rows.",
+    "Source rights and attribution require review; diagnostic not approved for publication or training."
+  ]
+}

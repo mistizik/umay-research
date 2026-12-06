@@ -95,3 +95,19 @@ Aynı üç tokenizer ve doğrulama dosyasıyla, her model için 500 farklı eği
 Üç gözlemin min–max aralığı güven aralığı değildir. Türkçe ansiklopedide BPE–Unigram sıralaması tohumlar arasında değişti; iki sentetik kaynakta BPE her koşuda Unigram'dan düşük kayıptaydı. Bu, gerçek Türkçe görev başarısını veya genel üstünlüğü göstermez. Örneğin 42 tohumunda modeller sırasıyla 54.879, 55.764 ve 65.146 içerik tokenı işledi; eşit belge ve adım sayısı eşit hesap anlamına gelmez. Daha büyük ve çeşitli veri, ayrı nihai test, daha çok tohum ve gerçek görev değerlendirmesi gereklidir.
 
 [Toplu hesap](tokenizer-model-multiseed-20261206.json) ve [42](tokenizer-model-seed-42-20261206.json), [43](tokenizer-model-seed-43-20261206.json), [44](tokenizer-model-seed-44-20261206.json) koşu raporları veri, tokenizer ve kod özetleriyle verilmiştir. Yeni koşu için yukarıdaki komuta örneğin `--steps 500 --seed 42` eklenebilir; çıktı dosyası önceden bulunmamalıdır.
+
+## Farklı kaynakta Türkçe tokenizer tanısı
+
+[Wikimedia Wikisource](https://huggingface.co/datasets/wikimedia/wikisource) `20231201.tr` yapılandırmasından, kaynağın 7.220 satırı boyunca aralıklı on sayfada 500 satır incelendi. Önceki eğitim/doğrulama pencereleri ve önceden seçilen tanı pencereleriyle normalize birebir veya beş-kelime dizisi Jaccard ≥ 0,7 eşleşmesi olanlar ve bu yöntemle ölçülemeyecek kadar kısa olanlar çıkarıldı; 485 metin penceresi kaldı. Ön tarama belirli hassas biçimlerle sınırlıdır. Kaynak SHA, korpus SHA ve seçim sayıları [manifestte](wikisource-probe-manifest-20261206.json); Viewer satırları Hub SHA'sına sabitlenmemiştir.
+
+Önceki bölümdeki modellerle kullanılan **aynı tokenizer dosyaları**, bu 485 parçada denendi. BPE 86.063, WordPiece 86.933 ve Unigram 90.864 token üretti; 231.152 UTF-8 baytta sırasıyla 0,3723, 0,3761 ve 0,3931 token/bayttır. Üç yöntem için de bu parçalarda bilinmeyen token ve geri dönüş hatası sayısı sıfırdı. [Sayısal sonuç](wikisource-tokenizer-probe-20261206.json) ham metin içermez. Aynı yerel önbellekle tekrarlanan hazırlık aynı dosya özetini verdi; bu tekrar, Viewer'ın sürüme sabitlendiğinin veya yeni indirmede aynı satırları döndüreceğinin kanıtı değildir.
+
+Bu, farklı bir kaynakta **yalnızca tokenizer tanısıdır**: model kalitesini ölçmez. Sistematik sayfa örneklemesi, 512 karakterlik pencereler ve kaynak türünün dil özellikleri genel Türkçeyi temsil etmez. Belirli tekrar filtresi tüm ortak metinleri veya harici benchmarklarla sızıntıyı yakalamaz; kişisel veri ve kaynak hakları temizliği kanıtlanmış değildir. Örnekler hem yerel hem uzak bilgisayarda yalnızca araştırma için saklanır; kaynakların kendi şartları değerlendirilmeden paylaşılmaz. Bu veriler de artık incelendiği için nihai bağımsız test sayılmamalıdır.
+
+Tanı kümesini yeni bir yerel klasörde oluşturmak ve daha sonra uzak makinede değerlendirmek için:
+
+```sh
+python external_probe.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --pages 10
+# Probe dosyasını GPU bilgisayarına güvenli biçimde aktardıktan sonra:
+~/mistizik/ml-env/bin/python probe_tokenizers.py --models data/tokenizer-deneyi --probe data/wikisource-tani/probe.jsonl --output data/wikisource-tani-sonuc.json
+```

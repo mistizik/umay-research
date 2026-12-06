@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "probe_sha256": "2507d6bfcd0df6fc75b362847041f630d584c55748f5efc31e522c027b656ac7",
+    "tokenizers_version": "0.23.3",
+    "examples": 485,
+    "models_sha256": {
+      "bpe": "3db33e641f6435736c20c4590b555c2a58d5809fec6051eaf0030118e433bb30",
+      "wordpiece": "8d4467b1bf5dc8fb85efd6a6de6132dc27457b5e8e1848680cc26ec2cc87fa77",
+      "unigram": "01ddbe2ed5ba26ecc7b2ef6fc9ff24deb0238fe07f95cf3a49ab858a29a58b9a"
+    }
+  },
+  "methods": {
+    "bpe": {
+      "tr": {
+        "documents": 485,
+        "bytes": 231152,
+        "tokens": 86063,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:wikisource": {
+        "documents": 485,
+        "bytes": 231152,
+        "tokens": 86063,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      }
+    },
+    "wordpiece": {
+      "tr": {
+        "documents": 485,
+        "bytes": 231152,
+        "tokens": 86933,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:wikisource": {
+        "documents": 485,
+        "bytes": 231152,
+        "tokens": 86933,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      }
+    },
+    "unigram": {
+      "tr": {
+        "documents": 485,
+        "bytes": 231152,
+        "tokens": 90864,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      },
+      "tr:wikisource": {
+        "documents": 485,
+        "bytes": 231152,
+        "tokens": 90864,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0
+      }
+    }
+  }
+}
