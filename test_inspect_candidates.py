@@ -20,12 +20,15 @@ class InspectTest(unittest.TestCase):
             root=Path(tmp); source=root/'candidates.jsonl'
             rows=[{'id':f'org/{i:02}','revision':'abc','licenses':'x','status':'candidate','score':1} for i in range(20)]
             source.write_text(''.join(json.dumps(row)+'\n' for row in rows))
-            def fail(row): raise urllib.error.HTTPError('https://example.org',429,'limit',Message(),None)
+            def fail(row):
+                headers=Message();headers['Retry-After']='66'
+                raise urllib.error.HTTPError('https://example.org',429,'limit',headers,None)
             with patch('inspect_candidates.DATA',root), patch('inspect_candidates.inspect',side_effect=fail) as mock, contextlib.redirect_stdout(io.StringIO()):
                 self.assertTrue(run(source,20))
             self.assertLessEqual(mock.call_count,2)
             records=[json.loads(line) for line in (root/'icerik-onizleme-v3.jsonl').read_text().splitlines()]
             self.assertEqual(records[0]['http_status'],429)
+            self.assertEqual(records[0]['retry_after'],'66');self.assertIn('observed_utc',records[0])
 
     def test_temporary_server_error_retries(self):
         import urllib.error
@@ -92,5 +95,16 @@ class InspectTest(unittest.TestCase):
                 row['score']=2;source.write_text(json.dumps(row)+'\n');run(source,1)
             rows=[json.loads(line) for line in (root/'icerik-onizleme-v3.jsonl').read_text().splitlines()]
             self.assertEqual(mock.call_count,2);self.assertNotEqual(rows[0]['audit_sha256'],rows[1]['audit_sha256'])
+
+    def test_skip_errors_continues_with_unattempted_candidates(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
+            root=Path(tmp);source=root/'candidates.jsonl'
+            rows=[{'id':f'org/{i}','revision':'abc','licenses':'x','status':'candidate','score':1} for i in range(2)]
+            source.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+            success={'id':'org/1','status':'not_approved','sampled_rows':1}
+            with patch('inspect_candidates.DATA',root), patch('inspect_candidates.inspect',side_effect=[OSError('offline'),success]) as mock, contextlib.redirect_stdout(io.StringIO()):
+                run(source,1);run(source,2,retry_errors=False)
+            saved=[json.loads(line) for line in (root/'icerik-onizleme-v3.jsonl').read_text().splitlines()]
+            self.assertEqual(mock.call_count,2);self.assertIn('error',saved[0]);self.assertEqual(saved[1]['id'],'org/1')
 
 if __name__=='__main__': unittest.main()

@@ -63,7 +63,8 @@ def inspect_safe(row, rate_limit):
     except Exception as exc:
         status=getattr(exc,'code',None)
         if status==429: rate_limit.set()
-        result={'id':row['id'],'inventory_revision':row['revision'],'status':'not_approved','error':str(exc)}
+        result={'id':row['id'],'inventory_revision':row['revision'],'status':'not_approved',
+                'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'error':str(exc)}
         if status==429:
             result['http_status']=429
             result['retry_after']=exc.headers.get('Retry-After','') if getattr(exc,'headers',None) else ''
@@ -71,7 +72,7 @@ def inspect_safe(row, rate_limit):
         return result
 
 
-def run(path,limit):
+def run(path,limit,retry_errors=True):
     if not 1 <= limit <= 2000: raise ValueError('limit must be 1..2000')
     candidates=[]
     with path.open(encoding='utf-8') as f:
@@ -87,7 +88,7 @@ def run(path,limit):
             for line in f:
                 result=json.loads(line)
                 if result.get('audit_sha256') == audit_sha: latest[result['id']]=result
-    pending=[row for row in candidates[:limit] if row['id'] not in latest or 'error' in latest[row['id']]]
+    pending=[row for row in candidates[:limit] if row['id'] not in latest or (retry_errors and 'error' in latest[row['id']])]
     rate_limit=threading.Event()
     pool=ThreadPoolExecutor(max_workers=2)
     try:
@@ -109,5 +110,6 @@ def run(path,limit):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('audit',type=Path);p.add_argument('--limit',type=int,default=40)
+    p.add_argument('--skip-errors',action='store_true',help='Only inspect candidates without a previous attempt')
     args=p.parse_args()
-    if run(args.audit,args.limit): raise SystemExit(2)
+    if run(args.audit,args.limit,retry_errors=not args.skip_errors): raise SystemExit(2)

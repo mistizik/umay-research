@@ -1,0 +1,33 @@
+{
+  "audit_sha256": "e374b0ac61f22683bc340e6f3be5e630520247ea28377d520dfa43ee1025cd0c",
+  "local_attempt_log_sha256": "fb5b5a39d515734c9a5acb1c86aad29cda0bfaf658601ddc7e2b0be44204b0fe",
+  "note": "Latest attempt per candidate; first rows only; source and privacy checks are incomplete; no raw text or identifiers included",
+  "counts": {
+    "candidate_datasets": 1238,
+    "previewed": 1238,
+    "attempt_records": 1347,
+    "not_yet_previewed": 0,
+    "successful_previews": 1148,
+    "sampled_rows": 11129,
+    "explicit_turkish_config": 97,
+    "first_train_unverified_language": 1051,
+    "inventory_revision_differs": 15,
+    "inventory_revision_missing": 0,
+    "datasets_with_text_fields_40plus": 1041,
+    "datasets_with_pattern_hits": 75,
+    "errors": 90
+  },
+  "error_categories": {
+    "http_500": 2,
+    "no_visible_train_split": 66,
+    "http_501": 21,
+    "http_429": 1
+  },
+  "schema_field_signals_overlap": {
+    "text_or_content_field": 389,
+    "messages_or_conversation_field": 157,
+    "instruction_field": 102,
+    "question_field": 68,
+    "image_or_audio_field": 82
+  }
+}
