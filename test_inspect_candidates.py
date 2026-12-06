@@ -8,19 +8,26 @@ class InspectTest(unittest.TestCase):
         self.assertEqual(text_fields({'role':'user','messages':[{'content':'hello'}],'url':'https://test'}),['hello'])
     def test_schema_summary_does_not_store_content(self):
         message='Türkçe içerik '+('örnek '*15)+' test@example.org'
-        responses=[{'splits':[{'config':'default','split':'train'}]}, {'features':[{'name':'text'}], 'rows':[{'row':{'text':message}}]}]
+        responses=[{'sha':'new'}, {'splits':[{'config':'default','split':'train'}]}, {'features':[{'name':'text'}], 'rows':[{'row':{'text':message}}]}, {'sha':'new'}]
         with patch('inspect_candidates.fetch',side_effect=responses): r=inspect({'id':'a/b','revision':'abc','licenses':'cc-by-4.0'})
         self.assertEqual(r['fields'],['text']);self.assertEqual(r['privacy_pattern_hits'],1);self.assertNotIn(message,str(r));self.assertEqual(r['status'],'not_approved')
         self.assertEqual(r['config_selection'],'first_train_unverified_language')
+        self.assertEqual(r['inventory_revision'],'abc');self.assertEqual(r['hub_sha_before'],'new');self.assertFalse(r['viewer_revision_pinned'])
 
     def test_explicit_turkish_config_is_preferred(self):
-        responses=[{'splits':[{'config':'20231201.ab','split':'train'}, {'config':'20231201.tr','split':'train'}]},
-                   {'features':[], 'rows':[]}]
+        responses=[{'sha':'new'}, {'splits':[{'config':'20231201.ab','split':'train'}, {'config':'20231201.tr','split':'train'}]},
+                   {'features':[], 'rows':[]}, {'sha':'new'}]
         with patch('inspect_candidates.fetch',side_effect=responses) as fetch:
             result=inspect({'id':'wikimedia/wikisource','revision':'abc','licenses':'test'})
         self.assertEqual(result['config'],'20231201.tr')
         self.assertEqual(result['config_selection'],'explicit_turkish_config')
-        self.assertIn('config=20231201.tr',fetch.call_args_list[1].args[0])
+        self.assertIn('config=20231201.tr',fetch.call_args_list[2].args[0])
+
+    def test_revision_change_rejects_preview(self):
+        responses=[{'sha':'old'}, {'splits':[{'config':'tr','split':'train'}]}, {'features':[], 'rows':[]}, {'sha':'new'}]
+        with patch('inspect_candidates.fetch',side_effect=responses):
+            with self.assertRaisesRegex(RuntimeError,'revision changed'):
+                inspect({'id':'a/b','revision':'old','licenses':'x'})
 
     def test_old_results_do_not_skip_corrected_scan(self):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
@@ -28,11 +35,33 @@ class InspectTest(unittest.TestCase):
             old.write_text(json.dumps({'id':'a/b'})+'\n')
             source=root/'candidates.jsonl'
             source.write_text(json.dumps({'id':'a/b','revision':'abc','licenses':'x','status':'candidate','score':1})+'\n')
-            responses=[{'splits':[{'config':'tr','split':'train'}]}, {'features':[], 'rows':[]}]
+            responses=[{'sha':'new'}, {'splits':[{'config':'tr','split':'train'}]}, {'features':[], 'rows':[]}, {'sha':'new'}]
             with patch('inspect_candidates.DATA',root), patch('inspect_candidates.fetch',side_effect=responses), contextlib.redirect_stdout(io.StringIO()):
                 run(source,1)
-            result=json.loads((root/'icerik-onizleme-v2.jsonl').read_text())
+            result=json.loads((root/'icerik-onizleme-v3.jsonl').read_text())
             self.assertEqual(result['config_selection'],'explicit_turkish_config')
             self.assertEqual(json.loads(old.read_text())['id'],'a/b')
+
+    def test_failed_preview_retries_and_success_is_reused(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
+            root=Path(tmp); source=root/'candidates.jsonl'
+            source.write_text(json.dumps({'id':'a/b','revision':'abc','licenses':'x','status':'candidate','score':1})+'\n')
+            success={'id':'a/b','status':'not_approved','sampled_rows':1}
+            with patch('inspect_candidates.DATA',root), patch('inspect_candidates.inspect',side_effect=[OSError('offline'),success]) as mock, contextlib.redirect_stdout(io.StringIO()):
+                run(source,1); run(source,1); run(source,1)
+            rows=[json.loads(line) for line in (root/'icerik-onizleme-v3.jsonl').read_text().splitlines()]
+            self.assertEqual(mock.call_count,2);self.assertIn('error',rows[0]);self.assertNotIn('error',rows[1])
+            self.assertEqual(rows[0]['audit_sha256'],rows[1]['audit_sha256'])
+
+    def test_changed_audit_is_rescanned(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
+            root=Path(tmp); source=root/'candidates.jsonl'
+            row={'id':'a/b','revision':'abc','licenses':'x','status':'candidate','score':1}
+            source.write_text(json.dumps(row)+'\n')
+            with patch('inspect_candidates.DATA',root), patch('inspect_candidates.inspect',return_value={'id':'a/b','status':'not_approved','sampled_rows':1}) as mock, contextlib.redirect_stdout(io.StringIO()):
+                run(source,1)
+                row['score']=2;source.write_text(json.dumps(row)+'\n');run(source,1)
+            rows=[json.loads(line) for line in (root/'icerik-onizleme-v3.jsonl').read_text().splitlines()]
+            self.assertEqual(mock.call_count,2);self.assertNotEqual(rows[0]['audit_sha256'],rows[1]['audit_sha256'])
 
 if __name__=='__main__': unittest.main()

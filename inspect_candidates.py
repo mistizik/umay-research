@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inspect dataset schemas and up to ten examples without saving the raw examples."""
-import argparse, collections, json, re, urllib.parse, urllib.request
+import argparse, collections, datetime, hashlib, json, re, urllib.parse, urllib.request
 from pathlib import Path
 from corpus import DATA, MAX_RESPONSE, guarded_write, privacy_flag
 
@@ -21,7 +21,11 @@ def text_fields(value):
 
 
 def inspect(row):
-    name=row['id']; info={'id':name,'revision':row['revision'],'license_tags':row['licenses'],'status':'not_approved'}
+    name=row['id']; info={'id':name,'inventory_revision':row['revision'],'license_tags':row['licenses'],
+                          'status':'not_approved','viewer_revision_pinned':False,
+                          'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    hub_url='https://huggingface.co/api/datasets/'+urllib.parse.quote(name,safe='/')
+    info['hub_sha_before']=fetch(hub_url)['sha']
     query=urllib.parse.urlencode({'dataset':name})
     splits=fetch('https://datasets-server.huggingface.co/splits?'+query).get('splits',[])
     trains=[x for x in splits if x['split']=='train']
@@ -31,6 +35,8 @@ def inspect(row):
     if not train: info['error']='No visible train split'; return info
     query=urllib.parse.urlencode({'dataset':name,'config':train['config'],'split':'train'})
     page=fetch('https://datasets-server.huggingface.co/first-rows?'+query)
+    info['hub_sha_after']=fetch(hub_url)['sha']
+    if info['hub_sha_before'] != info['hub_sha_after']: raise RuntimeError('Dataset revision changed during preview')
     examples=page.get('rows',[])[:10]
     fields=[f['name'] for f in page.get('features',[])]
     chunks=[x for r in examples for x in text_fields(r.get('row',{})) if len(x.strip()) >= 40]
@@ -49,21 +55,25 @@ def run(path,limit):
             row=json.loads(line)
             if row['status']=='candidate': candidates.append(row)
     candidates.sort(key=lambda r:(-r['score'],r['id']))
-    # A separate file prevents old first-config scans from suppressing corrected rescans.
-    dest=DATA/'icerik-onizleme-v2.jsonl'; seen=set()
+    with path.open('rb') as f: audit_sha=hashlib.file_digest(f,'sha256').hexdigest()
+    # A new format records source revisions and the exact input audit snapshot.
+    dest=DATA/'icerik-onizleme-v3.jsonl'; latest={}
     if dest.exists():
         with dest.open(encoding='utf-8') as f:
-            for line in f: seen.add(json.loads(line)['id'])
+            for line in f:
+                result=json.loads(line)
+                if result.get('audit_sha256') == audit_sha: latest[result['id']]=result
     for row in candidates[:limit]:
-        if row['id'] in seen: continue
+        if row['id'] in latest and 'error' not in latest[row['id']]: continue
         try: result=inspect(row)
-        except Exception as exc: result={'id':row['id'],'revision':row['revision'],'status':'not_approved','error':str(exc)}
+        except Exception as exc: result={'id':row['id'],'inventory_revision':row['revision'],'status':'not_approved','error':str(exc)}
+        result['audit_sha256']=audit_sha
         guarded_write(dest,json.dumps(result,ensure_ascii=False)+'\n',root=DATA)
+        latest[result['id']]=result
         print(row['id'], 'unavailable' if 'error' in result else f"{result['sampled_rows']} rows", flush=True)
     stats=collections.Counter()
-    with dest.open(encoding='utf-8') as f:
-        for line in f:
-            r=json.loads(line);stats['datasets']+=1;stats['errors']+=bool(r.get('error'));stats['text_found']+=r.get('text_fields_40plus',0)>0;stats['pattern_hits']+=r.get('privacy_pattern_hits',r.get('email_or_tr_phone_hits',0))>0
+    for r in latest.values():
+        stats['datasets']+=1;stats['errors']+=bool(r.get('error'));stats['text_found']+=r.get('text_fields_40plus',0)>0;stats['pattern_hits']+=r.get('privacy_pattern_hits',0)>0
     print(json.dumps(dict(stats),ensure_ascii=False),flush=True)
 
 if __name__=='__main__':
