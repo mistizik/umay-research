@@ -4,7 +4,7 @@ import argparse, hashlib, json, math, re
 from collections import Counter
 from pathlib import Path
 
-from corpus import privacy_flag
+from corpus import privacy_flags
 
 REQUIRED = {'text', 'id', 'url', 'date', 'language_score', 'minhash_cluster_size', 'fasttext_clean_score'}
 SCORES = ('language_score', 'fasttext_clean_score')
@@ -95,8 +95,7 @@ def main():
                     local['empty_text_rows'] += not bool(stripped)
                     local['turkish_character_rows'] += any(c in text for c in 'çğıöşüÇĞİÖŞÜ')
                     local['privacy_scanned_rows'] += 1
-                    flag = privacy_flag(text)
-                    if flag: local_privacy[flag] += 1
+                    for flag in privacy_flags(text): local_privacy[flag] += 1
                     local_text_lengths[length_bucket(len(stripped))] += 1
                     for field, value in zip(SCORES, (lang_score, clean_score)):
                         local_scores[field][score_bucket(value)] += 1
@@ -126,11 +125,11 @@ def main():
         'text_length_histogram': dict(text_lengths),
         'score_histograms': {key: dict(value) for key, value in score_counts.items()},
         'publisher_duplicate_cluster_histogram': dict(cluster_sizes),
-        'limited_privacy_first_match_counts': dict(privacy),
+        'limited_privacy_rows_by_pattern': dict(privacy),
         'files': file_results,
         'text_retained': False,
         'training_clearance': 'not_assessed; this structural and heuristic audit is not a privacy, licensing, quality, or benchmark-contamination approval',
-        'limitations': 'Privacy checks count only the first match from corpus.privacy_flag and do not detect all personal data. Score histograms and publisher duplicate-cluster metadata are screening signals, not quality proof. File sizes, Parquet readability, schema, and hashes do not establish upstream rights or benchmark independence.'
+        'limitations': 'Privacy checks count rows matching each supported corpus.privacy_flags pattern; they do not count repeated matches within a row or detect all personal data. Score histograms and publisher duplicate-cluster metadata are screening signals, not quality proof. File sizes, Parquet readability, schema, and hashes do not establish upstream rights or benchmark independence.'
     }
     if result['status'] == 'integrity_complete':
         assert result['complete_shards'] == PINNED_SHARDS and result['complete_bytes'] == PINNED_BYTES

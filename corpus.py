@@ -92,12 +92,18 @@ def clean(text):
     return clean_with_offset(text)[0]
 
 
+def privacy_flags(text):
+    flags = []
+    if re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text): flags.append('email')
+    if re.search(r"(?<!\d)(?:\+90[\s-]*)?0?5\d{2}[\s()-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)", text): flags.append('tr_mobile')
+    if re.search(r"(?i)(?:t\.?\s*c\.?\s*(?:kimlik(?:\s*(?:no|numarası|numarasi))?|no)|kimlik\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{11}(?!\d)", text): flags.append('tr_identity_label')
+    if re.search(r"(?i)\b(?:vkn|vergi\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{10}(?!\d)", text): flags.append('tax_id_label')
+    return tuple(flags)
+
+
 def privacy_flag(text):
-    if re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text): return 'email'
-    if re.search(r"(?<!\d)(?:\+90[\s-]*)?0?5\d{2}[\s()-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)",text): return 'tr_mobile'
-    if re.search(r"(?i)(?:t\.?\s*c\.?\s*(?:kimlik(?:\s*(?:no|numarası|numarasi))?|no)|kimlik\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{11}(?!\d)", text): return 'tr_identity_label'
-    if re.search(r"(?i)\b(?:vkn|vergi\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{10}(?!\d)", text): return 'tax_id_label'
-    return None
+    flags = privacy_flags(text)
+    return flags[0] if flags else None
 
 
 def fingerprint(text):

@@ -16,7 +16,7 @@ class FineWeb2AuditTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.shard = self.root / '0000.parquet'
         table = pa.table({
-            'text': ['Türkçe içerik', 'e-posta: deneme@example.org', '   '],
+            'text': ['Türkçe içerik', 'e-posta: deneme@example.org, VKN: 1234567890', '   '],
             'id': ['a', 'b', 'c'],
             'url': ['https://example.org/a', 'https://example.org/b', 'https://example.org/c'],
             'date': ['2025-01-01'] * 3,
@@ -52,7 +52,7 @@ class FineWeb2AuditTest(unittest.TestCase):
         self.assertEqual(result['status'], 'integrity_complete')
         self.assertEqual((result['complete_shards'], result['complete_bytes'], result['rows_scanned']), (1, self.size, 3))
         self.assertEqual(result['counts']['empty_text_rows'], 1)
-        self.assertEqual(result['limited_privacy_first_match_counts']['email'], 1)
+        self.assertEqual(result['limited_privacy_rows_by_pattern'], {'email': 1, 'tax_id_label': 1})
         self.assertEqual(len(result['files'][0]['sha256']), 64)
         self.assertFalse(result['text_retained'])
         self.assertNotIn('deneme@example.org', json.dumps(result))

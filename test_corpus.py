@@ -27,6 +27,7 @@ class CorpusTest(unittest.TestCase):
         crop, offset = corpus.clean_with_offset(long_text)
         self.assertEqual(crop,long_text[offset:offset+corpus.MAX_TEXT])
         self.assertEqual(corpus.privacy_flag('email: sample@example.org'), 'email')
+        self.assertEqual(corpus.privacy_flags('email: sample@example.org, VKN: 1234567890'), ('email', 'tax_id_label'))
         self.assertEqual(corpus.privacy_flag('tel: 0532 123 45 67'), 'tr_mobile')
         self.assertEqual(corpus.privacy_flag('T.C. Kimlik No: 12345678901'), 'tr_identity_label')
         self.assertEqual(corpus.privacy_flag('VKN: 1234567890'), 'tax_id_label')

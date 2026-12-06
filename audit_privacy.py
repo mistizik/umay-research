@@ -3,7 +3,7 @@
 import argparse, hashlib, json
 from collections import Counter, defaultdict
 from pathlib import Path
-from corpus import privacy_flag
+from corpus import privacy_flags
 from verify_corpus import verify
 
 
@@ -12,8 +12,7 @@ def audit(rows):
     for row in rows:
         counts = groups[row['language'] + ':' + row['kind']]
         counts['documents'] += 1
-        flag = privacy_flag(row['text'])
-        if flag: counts[flag] += 1
+        for flag in privacy_flags(row['text']): counts[flag] += 1
     return {key: dict(value) for key, value in groups.items()}
 
 
@@ -23,7 +22,7 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
     verify(args.corpus)
-    result = {'method': 'first matching email, Turkish mobile, labelled identity or tax number per document; not exhaustive', 'splits': {}}
+    result = {'method': 'rows matching each supported email, Turkish mobile, labelled identity or tax number pattern; not exhaustive', 'splits': {}}
     for split in ('train', 'validation'):
         path = args.corpus / f'{split}.jsonl'
         with path.open('rb') as f: digest = hashlib.file_digest(f, 'sha256').hexdigest()
