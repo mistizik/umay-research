@@ -16,7 +16,7 @@ Fatrocu, belge ve fiş işlemede olası ilk uygulama/harness adayıdır; bunun e
 
 ## Çalışma sırası
 
-1. `data/envanter.csv` içindeki tüm kaynakları lisans, tür, içerik ve erişim yönünden gözden geçirilebilir otomatik sınıflandırma ile ele. Metadata envanteri ve ön adaylar tarandı. `corpus.py` 20 GB üst sınırı ve 5 GB disk rezerviyle seçilmiş dört kaynak konfigürasyonundan sınırlı örnek alır; tüm adayların lisans ve içerik incelemesi değildir.
+1. `data/envanter.csv` içindeki tüm kaynakları lisans, tür, içerik ve erişim yönünden gözden geçirilebilir otomatik sınıflandırma ile ele. Metadata envanteri ve ön adaylar tarandı. `corpus.py` sabit toplam boyut sınırı olmadan, en az 5 GB gerçek boş alan rezervi koruyarak seçilmiş dört kaynak konfigürasyonundan sınırlı örnek alır; tüm adayların lisans ve içerik incelemesi değildir.
 2. İzinleri incelenmiş, Türkçe, İngilizce, günlük yazım, teknik metin ve karışık dil kapsayan kaynaklardan eğitim, doğrulama ve gizli test kümeleri oluştur. Kaynak ve lisansları koru, birebir ve yakın tekrarları, değerlendirme sızıntısını denetle.
 3. BPE, Unigram ve WordPiece adaylarını aynı metin, bölme ve karşılaştırılabilir sözlük bütçesinde eğit. İlk prototipte ortak byte-level ön işleme bulunur; WordPiece dekoderi ile kayıpsız dönüş özellikle doğrulanmalıdır.
 4. Dil ve metin türüne göre token/byte, dizide token sayısı, bilinmeyen token, tam geri dönüş, hız, sözlük ve embedding maliyetini ölç. Düşük token sayısı tek başına en iyi model anlamına gelmez.
@@ -47,3 +47,6 @@ Eski envanterde aday işaretlenen 1.238 kaynağın tamamına önizleme girişimi
 İlk Umay hedefi 12B, 4-bit QLoRA ve 128k azami bağlam olarak belirlendi. 128k, modelin desteklemesi istenen üst bağlam sınırıdır; her eğitim örneğinin 128k olması veya 128k QLoRA eğitiminin donanımda sığdığı henüz doğrulanmadı. 12B denemesinde RTX 4060/8 GB üzerinde yalnızca 128 tokenlık sentetik tek adım çalıştı ve VRAM boşluğu çok azdı. Uzun bağlam fit/hız denemesi, gerçek model/veri eğitimi, temel model seçimi ve 128k kalite değerlendirmesi açık işlerdir.
 
 Mevcut korpus `reports/corpus-quality-audit-20261207.json` ile bütünlük ve sınırlı kalite taramasından geçti; yaklaşık 0,75 MB kısa pencereden ve dört kaynak yapılandırmasından ibaret olduğundan 12B eğitim verisi değildir.
+
+
+7 Aralık 2026'da veri yazımındaki sabit 20 GB tavan kaldırıldı. Yazıcı, gerçek dosya sistemi boş alanı 5 GB rezervin altına inecekse yazmayı durdurur. Bu değişiklik mevcut `corpus.py` örnekleme hattını tam-dataset indiricisine dönüştürmez; seçilmiş sayfalardan kısa pencereler almaya devam eder.

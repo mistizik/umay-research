@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Bounded, auditable tokenizer-corpus collection. Does not train any model."""
+"""Auditable tokenizer-corpus collection with a free-space reserve. Does not train any model."""
 import argparse, datetime, hashlib, json, re, shutil, time, unicodedata, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data'
-MAX_BYTES = 20_000_000_000
 MIN_FREE = 5_000_000_000
 MAX_RESPONSE = 20_000_000
 MAX_TEXT = 512
@@ -22,10 +21,10 @@ def disk_usage(root):
     return sum(p.stat().st_size for p in root.rglob('*') if p.is_file() and not p.is_symlink())
 
 
-def guarded_write(path, content, root=DATA, limit=MAX_BYTES, min_free=MIN_FREE):
+def guarded_write(path, content, root=DATA, limit=None, min_free=MIN_FREE):
     payload = content.encode('utf-8')
-    if disk_usage(root) + len(payload) > limit or shutil.disk_usage(root).free - len(payload) < min_free:
-        raise RuntimeError('Storage limit or free-space reserve reached')
+    if (limit is not None and disk_usage(root) + len(payload) > limit) or shutil.disk_usage(root).free - len(payload) < min_free:
+        raise RuntimeError('Storage cap or free-space reserve reached')
     with path.open('ab') as file:
         file.write(payload)
 
@@ -140,7 +139,7 @@ def make_run(pages, mix='equal'):
     run.mkdir()
     records = []
     report = {'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              'limit_bytes':MAX_BYTES, 'minimum_free_bytes':MIN_FREE, 'pages_per_source':pages, 'source_mix':mix,
+              'limit_bytes':None, 'minimum_free_bytes':MIN_FREE, 'pages_per_source':pages, 'source_mix':mix,
               'sources':[], 'failures':[], 'status':'running', 'limitations':[
                   'Dataset Viewer rows are not revision-pinned; recorded Hub SHA is observational only.',
                   'Evenly spaced pages and deterministic 512-character windows are sampled; not representative. External benchmark contamination not checked.',

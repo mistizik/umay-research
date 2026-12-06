@@ -1,0 +1,228 @@
+{
+  "generated_on": "2026-12-07",
+  "dataset": "moganai/turkishfineweb2-cleaned",
+  "hub_revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+  "license_card": "ODC-By",
+  "sampling": "Downloaded converted Parquet shards 0000 and 0101; uniform reservoir of 400 rows per shard, fixed seeds. No raw text retained in this report. Shard 0202 was interrupted before completion and is excluded.",
+  "source_claims": "Dataset card reports Common Crawl/FineWeb-2, additional fastText quality filtering and MinHash/LSH near-duplicate removal.",
+  "limitations": [
+    "Two shards are only a small sample of 203; ordering may correlate with source or time.",
+    "Character heuristics are not language identification.",
+    "Limited privacy regex hits are signals, not confirmed personal-data findings; no hit is not clearance.",
+    "This does not establish rights clearance, benchmark independence, or model usefulness."
+  ],
+  "samples": [
+    {
+      "filename": "0000.parquet",
+      "bytes": 369110085,
+      "sha256": "da6cb55d6fea69dcde4eebde8bc36725da3c08bc1395b193fa8004d1603805c1",
+      "source_rows": 305560,
+      "row_groups": 1,
+      "uniform_reservoir_sample_rows": 400,
+      "sample_text_bytes": 1260708,
+      "text_utf8_bytes": {
+        "min": 408,
+        "median": 1873.0,
+        "p10": 697,
+        "p90": 6526,
+        "max": 96305
+      },
+      "rows_with_turkish_specific_characters": 400,
+      "language_score": {
+        "count": 400,
+        "min": 0.9946993589401245,
+        "median": 0.9997914433479309,
+        "p10": 0.9990742802619934,
+        "p90": 0.9999419450759888
+      },
+      "fasttext_clean_score": {
+        "count": 400,
+        "min": 0.5230371356010437,
+        "median": 1.000009834766388,
+        "p10": 0.9915658235549927,
+        "p90": 1.0000100135803223
+      },
+      "minhash_cluster_size": {
+        "count": 400,
+        "min": 1.0,
+        "median": 11.0,
+        "p10": 2.0,
+        "p90": 55.0
+      },
+      "limited_privacy_first_match_counts": {
+        "email": 7,
+        "tr_mobile": 1
+      },
+      "exact_duplicates_in_sample": 0,
+      "exact_text_matches_current_pilot": 0,
+      "top_domains": [
+        [
+          "www.sabah.com.tr",
+          8
+        ],
+        [
+          "m.sabah.com.tr",
+          4
+        ],
+        [
+          "www.istanbulhaber.com.tr",
+          3
+        ],
+        [
+          "www.aksiyonhaber.com",
+          3
+        ],
+        [
+          "www.demokrathaber.org",
+          2
+        ],
+        [
+          "www.mynet.com",
+          2
+        ],
+        [
+          "www.61saat.com",
+          2
+        ],
+        [
+          "tr.motor1.com",
+          2
+        ],
+        [
+          "www.haber46.com",
+          2
+        ],
+        [
+          "www.turkiyegazetesi.com.tr",
+          2
+        ],
+        [
+          "skor.sozcu.com.tr",
+          2
+        ],
+        [
+          "www.ensonhaber.com",
+          2
+        ],
+        [
+          "www.haberler.com",
+          2
+        ],
+        [
+          "tr.wikipedia.org",
+          2
+        ],
+        [
+          "www.bursahaber.com",
+          2
+        ]
+      ]
+    },
+    {
+      "filename": "0101.parquet",
+      "bytes": 343524112,
+      "sha256": "258fc5ca7a00921e84d7b5c80249c7da28972fc90d9d5b660f4603e2efc9ae4c",
+      "source_rows": 311540,
+      "row_groups": 1,
+      "uniform_reservoir_sample_rows": 400,
+      "sample_text_bytes": 1270968,
+      "text_utf8_bytes": {
+        "min": 421,
+        "median": 1845.5,
+        "p10": 806,
+        "p90": 7210,
+        "max": 30723
+      },
+      "rows_with_turkish_specific_characters": 400,
+      "language_score": {
+        "count": 400,
+        "min": 0.952739417552948,
+        "median": 0.9997913241386414,
+        "p10": 0.9989758729934692,
+        "p90": 0.9999469518661499
+      },
+      "fasttext_clean_score": {
+        "count": 400,
+        "min": 0.5152706503868103,
+        "median": 1.0000083446502686,
+        "p10": 0.9675840139389038,
+        "p90": 1.0000100135803223
+      },
+      "minhash_cluster_size": {
+        "count": 400,
+        "min": 1.0,
+        "median": 2.0,
+        "p10": 1.0,
+        "p90": 6.0
+      },
+      "limited_privacy_first_match_counts": {
+        "tr_mobile": 1,
+        "email": 4
+      },
+      "exact_duplicates_in_sample": 0,
+      "exact_text_matches_current_pilot": 0,
+      "top_domains": [
+        [
+          "www.hurriyet.com.tr",
+          5
+        ],
+        [
+          "www.aydinpost.com",
+          3
+        ],
+        [
+          "www.halkinsesikibris.com",
+          3
+        ],
+        [
+          "www.birgun.net",
+          3
+        ],
+        [
+          "www.dersimiz.com",
+          2
+        ],
+        [
+          "www.sabah.com.tr",
+          2
+        ],
+        [
+          "www.cnnturk.com",
+          2
+        ],
+        [
+          "www.teknolojioku.com",
+          2
+        ],
+        [
+          "www.habernediyor.com",
+          2
+        ],
+        [
+          "www.sozcu.com.tr",
+          2
+        ],
+        [
+          "www.wanhaber.com",
+          2
+        ],
+        [
+          "www.magazinhaberleri.com",
+          2
+        ],
+        [
+          "www.haber61.net",
+          2
+        ],
+        [
+          "www.sporundibi.com",
+          2
+        ],
+        [
+          "www.bursahakimiyet.com.tr",
+          2
+        ]
+      ]
+    }
+  ]
+}

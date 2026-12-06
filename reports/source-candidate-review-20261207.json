@@ -1,0 +1,211 @@
+{
+  "generated_on": "2026-12-07",
+  "method": "12 evenly spaced 100-row dataset-viewer windows per candidate; raw text not retained in this report. Sample is a screening signal, not a representative quality, privacy, license, or benchmark audit. Dataset metadata and file listing were also read for TurkishFineWeb2-Cleaned; its viewer row request failed before any text was returned.",
+  "existing_corpus": "corpus-20261206T192736Z",
+  "candidates": [
+    {
+      "dataset": "Ethosoft/Turkish_corpus",
+      "hub_revision": "c85caaa392cd5d7857c1e902f71a9910b13850c2",
+      "last_modified": "2026-04-24T17:00:32.000Z",
+      "license_card": "9.31 GB; claimed MIT for compilation; upstream licenses explicitly remain in effect",
+      "viewer_rows_reported": 6650000,
+      "viewer_bytes": 9310333786,
+      "sample_plan": {
+        "evenly_spaced_windows": 12,
+        "rows_per_window": 100,
+        "requested_offsets": [
+          0,
+          604536,
+          1209073,
+          1813609,
+          2418145,
+          3022682,
+          3627218,
+          4231755,
+          4836291,
+          5440827,
+          6045364,
+          6649900
+        ]
+      },
+      "sample_rows_received": 400,
+      "sample_text_rows": 400,
+      "request_errors": [
+        {
+          "offset": 2418145,
+          "status": 422
+        },
+        {
+          "offset": 3022682,
+          "status": 422
+        },
+        {
+          "offset": 3627218,
+          "status": 422
+        },
+        {
+          "offset": 4231755,
+          "status": 422
+        },
+        {
+          "offset": 4836291,
+          "status": 422
+        },
+        {
+          "offset": 5440827,
+          "status": 422
+        },
+        {
+          "offset": 6045364,
+          "status": 422
+        },
+        {
+          "offset": 6649900,
+          "status": 422
+        }
+      ],
+      "sample_text_bytes": 1086586,
+      "text_length_utf8_bytes": {
+        "min": 63,
+        "median": 1039.5,
+        "max": 84758
+      },
+      "unique_normalized_texts": 400,
+      "sample_exact_matches_with_current_corpus": 0,
+      "rows_with_turkish_specific_characters": 400,
+      "rows_with_turkish_specific_character_share": 1.0,
+      "limited_privacy_pattern_hits_by_first_match": {
+        "email": 6
+      },
+      "source_dataset_counts": [
+        [
+          "ytu-ce-cosmos/Cosmos-Turkish-Corpus-v1.0",
+          400
+        ]
+      ],
+      "rows_with_source_dataset_field": 400,
+      "columns_sampled": [
+        "n_chars",
+        "n_words",
+        "source_config",
+        "source_dataset",
+        "source_field",
+        "source_split",
+        "text",
+        "text_hash"
+      ]
+    },
+    {
+      "dataset": "afkfatih/turkish-cpt-dataset",
+      "hub_revision": "7f97191df415d0f4f58494ab9504052b2771bbcd",
+      "last_modified": "2026-03-02T00:05:19.000Z",
+      "license_card": "3.64 GB; claimed CC-BY-4.0 for compilation; components inherit original licenses",
+      "viewer_rows_reported": 1908378,
+      "viewer_bytes": 3635810801,
+      "sample_plan": {
+        "evenly_spaced_windows": 12,
+        "rows_per_window": 100,
+        "requested_offsets": [
+          0,
+          173480,
+          346960,
+          520439,
+          693919,
+          867399,
+          1040879,
+          1214359,
+          1387839,
+          1561318,
+          1734798,
+          1908278
+        ]
+      },
+      "sample_rows_received": 1200,
+      "sample_text_rows": 1200,
+      "request_errors": [],
+      "sample_text_bytes": 3701026,
+      "text_length_utf8_bytes": {
+        "min": 116,
+        "median": 1864.5,
+        "max": 160654
+      },
+      "unique_normalized_texts": 1200,
+      "sample_exact_matches_with_current_corpus": 0,
+      "rows_with_turkish_specific_characters": 929,
+      "rows_with_turkish_specific_character_share": 0.7742,
+      "limited_privacy_pattern_hits_by_first_match": {
+        "email": 17,
+        "tr_mobile": 5
+      },
+      "source_dataset_counts": [
+        [
+          "<no field>",
+          1200
+        ]
+      ],
+      "rows_with_source_dataset_field": 0,
+      "columns_sampled": [
+        "text"
+      ]
+    },
+    {
+      "dataset": "moganai/turkishfineweb2-cleaned",
+      "hub_revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+      "last_modified": "2026-09-24T01:53:32Z",
+      "license_card": "ODC-By; dataset card attributes upstream content to FineWeb-2/Common Crawl",
+      "viewer_rows_reported": 63260614,
+      "viewer_bytes": 70466784085,
+      "creator_reported_tokens": 37760000000,
+      "parquet_shards": {
+        "count": 203,
+        "min_bytes": 290585496,
+        "median_bytes": 348606450,
+        "max_bytes": 386858461,
+        "first_shard_bytes": 369110085
+      },
+      "sample_plan": {
+        "method": "datasets-server rows API, default/train, offset 0, length 1",
+        "sample_rows_received": 0,
+        "request_error": "HTTP 422: row-group scan attempted 1,143,286,318 bytes; API limit 300,000,000 bytes"
+      },
+      "columns_documented": [
+        "text",
+        "id",
+        "metadata.url",
+        "metadata.date",
+        "metadata.language_score",
+        "metadata.minhash_cluster_size",
+        "metadata.fasttext_clean_score"
+      ],
+      "card_claims_additional_filtering": [
+        "fastText clean score threshold >= 0.5",
+        "MinHash/LSH near-duplicate filter"
+      ],
+      "assessment": "High-value scale and provenance candidate; two shard samples reviewed, a full corpus download was launched to remote quarantine. Current process/completion state was not reverified. Not rights/privacy/benchmark-cleared or approved for training.",
+      "sample_review": {
+        "report": "fineweb2-shard-sample-20261207.json",
+        "shards": [
+          "0000.parquet",
+          "0101.parquet"
+        ],
+        "rows": 800,
+        "limited_privacy_first_match_hits": 13,
+        "hits_by_kind": {
+          "email": 11,
+          "tr_mobile": 2
+        },
+        "exact_text_matches_current_pilot": 0,
+        "text_retained": false,
+        "assessment": "Score fields are high in this small sample, but privacy patterns require a whole-corpus filter; not approved for training yet."
+      },
+      "download": {
+        "status": "started_unverified",
+        "shards": 203,
+        "expected_bytes": 70466784085,
+        "rate_limit": null,
+        "mode": "single sequential stream with resume; live state not verified in this report",
+        "destination": "private remote quarantine; server address/path omitted"
+      }
+    }
+  ]
+}
