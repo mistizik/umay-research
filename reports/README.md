@@ -110,6 +110,22 @@ Dosya özetleri, tam tekrarlar ve bölmeler `verify_corpus.py` ile doğrulandı.
 
 ## Farklı kaynakta Türkçe tokenizer tanısı
 
+### `wiki50` ve 0,7 tekrar eşiğiyle yeni tokenizer karşılaştırması
+
+`corpus-20261206T192736Z` kümesinin 1.526 eğitim parçasından üç yeni, 8.000 öğeli byte-level tokenizer üretildi; 232 doğrulama parçasında üçünde de bilinmeyen token ve metni geri döndürme hatası sıfırdı. Aynı 485 Wikisource tanı parçasında token/UTF-8 bayt BPE için 0,3671, WordPiece için 0,3698, Unigram için 0,3962 oldu; bu **yalnızca sıkıştırma ölçüsüdür**. [Eğitim ve doğrulama özeti](tokenizer-wiki50-j07-20261206.json) ve [Wikisource tanısı](tokenizer-wiki50-j07-wikisource-probe-20261206.json) tokenizer özetlerini içerir. Ham dosyalar ve tokenizer dosyaları yerel/uzak araştırma dizinlerinde tutulur.
+
+Aynı sabit tokenizer dosyalarıyla üç ayrı model tohumu (42, 43, 44) eğitildi. Her tohumda üç yöntem aynı rastgele seçilmiş 500 eğitim belgesini aynı sırada gördü; model mimarisi 4 katman, 256 gizli boyut ve 8.000 sözlük öğesiydi. Aşağıdaki sayılar doğrulama ve daha önce kullanılmış Wikisource tanısında ortalama bit/UTF-8 bayttır; parantez içi üç koşunun min–maks değeridir:
+
+| Kaynak | BPE | WordPiece | Unigram |
+|---|---:|---:|---:|
+| Türkçe ansiklopedi | 3,058 (3,045–3,075) | 3,142 (3,122–3,167) | 3,093 (3,077–3,123) |
+| Sentetik belge | 2,681 (2,586–2,736) | 2,739 (2,672–2,786) | 3,190 (3,094–3,287) |
+| Sentetik diyalog | 1,947 (1,926–1,980) | 1,964 (1,954–1,983) | 2,092 (2,086–2,097) |
+| İngilizce ansiklopedi | 3,667 (3,643–3,684) | 3,753 (3,683–3,805) | 3,687 (3,660–3,713) |
+| Wikisource Türkçe tanısı | 3,993 (3,976–4,006) | 4,098 (4,078–4,124) | 3,998 (3,971–4,044) |
+
+Tohum bazındaki [42](tokenizer-wiki50-j07-diagnostic-seed-42.json), [43](tokenizer-wiki50-j07-diagnostic-seed-43.json) ve [44](tokenizer-wiki50-j07-diagnostic-seed-44.json) raporları veri, tokenizer, kod özetleri ve her yöntemin işlediği farklı token sayılarını içerir. Örneğin 42 tohumunda BPE 56.989, WordPiece 58.134, Unigram 64.957 eğitim tokenı işledi: aynı belge/adım sayısı **aynı hesap bütçesi değildir**. Eski ve yeni korpus koşuları veri, filtre ve eğitim örneklemi bakımından farklıdır; farklar yalnızca yöntem değişikliğine bağlanamaz. Wikisource daha önce incelendiği için bağımsız nihai test değildir. Üç tohum min–maks aralığı güven aralığı değildir. Gerçek Türkçe belge görevlerinde, veri hakları ve mahremiyet kontrolünden geçmiş daha geniş örneklerde ve eşit hesap bütçesinde ölçüm yapılmadan tokenizer seçilmeyecek.
+
 [Wikimedia Wikisource](https://huggingface.co/datasets/wikimedia/wikisource) `20231201.tr` yapılandırmasından, kaynağın 7.220 satırı boyunca aralıklı on sayfada 500 satır incelendi. Önceki eğitim/doğrulama pencereleri ve önceden seçilen tanı pencereleriyle normalize birebir veya beş-kelime dizisi Jaccard ≥ 0,7 eşleşmesi olanlar ve bu yöntemle ölçülemeyecek kadar kısa olanlar çıkarıldı; 485 metin penceresi kaldı. Ön tarama belirli hassas biçimlerle sınırlıdır. Kaynak SHA, korpus SHA ve seçim sayıları [manifestte](wikisource-probe-manifest-20261206.json); Viewer satırları Hub SHA'sına sabitlenmemiştir.
 
 Önceki bölümdeki modellerle kullanılan **aynı tokenizer dosyaları**, bu 485 parçada denendi. BPE 86.063, WordPiece 86.933 ve Unigram 90.864 token üretti; 231.152 UTF-8 baytta sırasıyla 0,3723, 0,3761 ve 0,3931 token/bayttır. Üç yöntem için de bu parçalarda bilinmeyen token ve geri dönüş hatası sayısı sıfırdı. [Sayısal sonuç](wikisource-tokenizer-probe-20261206.json) ham metin içermez. Aynı yerel önbellekle tekrarlanan hazırlık aynı dosya özetini verdi; bu tekrar, Viewer'ın sürüme sabitlendiğinin veya yeni indirmede aynı satırları döndüreceğinin kanıtı değildir.
