@@ -51,3 +51,11 @@ python audit_repro.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --first data/unigram
 ```
 
 Bir dil modeliyle ilişkili tokenizer dosyasını ve SHA-256 özetini modelle birlikte saklayın ve yüklerken doğrulayın. Aynı eğitim ayarlarıyla daha sonra üretilen farklı ID eşlemesi, model embedding'leriyle uyumlu kabul edilmemelidir. Tokenizer dosyaları eğitim verisinden parçalar içerebilir; hak ve mahremiyet kontrolü yapılmadan yayımlanmaz.
+
+## Sentetik belge alanları ve sınırlı ön tarama
+
+Önceki `corpus-20261206T094310Z` kümesinin 641 sentetik belge eğitim parçasından 474'ünde; 84 doğrulama parçasından 54'ünde yeni dört örüntüden en az biri bulundu ([sayısal rapor](privacy-old-validation-20261206.json)). Her parça sadece ilk eşleştiği kategoriye sayılır; kategoriler eşzamanlı bulunabilir. Kaynak sahibi belgelerin tamamının kurgu olduğunu söylüyor; bu eşleşmelerin gerçek kişi bilgisi olduğuna dair bir tespit yapılmadı. Tarama; e-posta, Türkiye cep telefonu ve numarayla birlikte etiketlenmiş T.C. kimlik/VKN biçimlerini arar, bağlamı veya numaranın geçerliliğini doğrulamaz.
+
+Yeni koşuda bu örüntüler bütün kaynakların **seçilmiş pencerelerine** uygulandı; 734 pencere ilk eşleşmeye göre elendi. Eşleşme sayısı yanlış pozitifler içerebilir. [Tekrar taramasında](privacy-screened-validation-20261206.json) yeni eğitim ve doğrulama dosyalarında aynı örüntüler bulunmadı; bu, aynı kuralların tekrar uygulanmasıdır ve kişisel verilerden arınmış olma kanıtı değildir. Ham sayfa önbelleği filtre öncesi verileri hâlâ içerebilir. Adlar, adresler, kesilmiş veya farklı biçimlendirilmiş numaralar ve diğer hassas içerikler kaçabilir.
+
+Yeni `corpus-20261206T095248Z` koşusu 924 eğitim, 141 doğrulama ve 87 test parçası içerir; önceki kümenin toplam 3.596 parçasına karşılık 1.152 parçada kalındı. Üç Türkçe kaynak türünü eşit baytla dengeleme, çok sayıda sentetik belgenin elenmesiyle diğer kaynakları da küçülttü. Bu filtre belge örneklerinin çeşitliliğini azaltır; yayına veya gerçek model eğitimine hazır bir küme değildir. [Yakın tekrar incelemesi](overlap-screened-validation-20261206.json) yalnızca belirli beş-kelime dizisi eşleşmelerini kapsar. Kişisel veri ve lisans risklerine ek olarak temsil, doğruluk ve bağımsız değerlendirme hâlâ incelenmelidir.

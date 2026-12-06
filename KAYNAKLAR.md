@@ -16,7 +16,7 @@ Hugging Face Türkçe etiketli 3.231 kayıt, yalnızca eldeki metaveri üzerinde
 | [ForumSohbetleri](https://huggingface.co/datasets/turkish-nlp-suite/ForumSohbetleri) | Günlük Türkçe adayı | Kart ve önizlemede gerçek forum bağlantıları var. Kaynak hakları ve kişisel veri riski incelenmeden eğitime veya yayıma alınmamalı. |
 | [Turkish corpus 100B](https://huggingface.co/datasets/hasankursun/turkish-corpus-100b) | Büyük Türkçe derlem | Kart Apache-2.0 etiketi gösterse de önizleme FineWeb-2 kaynaklı web sayfaları gösteriyor. Üst kaynakla örtüşme ve içerik hakları araştırılmalı. |
 
-Türkçe–İngilizce dengeli, ayrı eğitim ve test metinleri henüz oluşturulmadı. Bu kaynaklar özellikle seçilmiş birkaç ön örnektir; en iyi veya tüm adayları temsil ettikleri iddia edilmez. Model eğitimi ve tokenizer deneyleri için RTX 4060 bilgisayara erişim bekleniyor.
+Bu bölüm 4 Aralık'taki ilk ön incelemeyi anlatır. Daha sonra küçük, dengeli pilot bölümler oluşturuldu ve tokenizer deneyleri uzak RTX 4060 bilgisayarında yapıldı. Bu kaynaklar özellikle seçilmiş birkaç ön örnektir; en iyi veya tüm adayları temsil ettikleri iddia edilmez.
 
 ## Tokenizer için başlangıç kaynakları
 
@@ -31,6 +31,15 @@ Türkçe–İngilizce dengeli, ayrı eğitim ve test metinleri henüz oluşturul
 4 Aralık 2026 tarihli sonraki taramada API 3.232 Türkçe etiketli kayıt döndürdü; önceki envanter 3.231 idi. `audit_cards.py` herkese açık kart metaverisini ve API'nin döndürdüğü, en fazla 1.500 karakterlik açıklamaları taradı. Bu kuralların son uygulamasında **1.238 aday**, **490 ek inceleme** ve **1.504 bekletilen** kayıt var. Açıklamada olası benchmark sinyali görülenler bekletilir; hassas içerik sinyali veya açıklama eksikliği bulunan adaylar ek incelemeye alınır. Sinyaller bağlamı anlamadığı için yanlış pozitif ve yanlış negatif üretebilir.
 
 Ayrıca 406 kayıtta belirtilmiş üst kaynak, 524 açıklamada sentetik/üretilmiş içerik ifadesi, 177 açıklamada hassas içeriğe ilişkin ifade, 404 açıklamada olası değerlendirme ifadesi ve 238 kayıtta boş açıklama işaretlendi. Bu sayılar birbirleriyle örtüşür. Sinyal, kaynağın gerçekten riskli veya temiz olduğunu kanıtlamaz; kartta “kişisel veri yok” yazması bile işaret oluşturabilir. Yerel ayrıntılı sonuç `data/kart-denetimi-20261204T154928Z-v3.jsonl` dosyasındadır; kaynakların tamamının satırları veya eksiksiz dataset kartları incelenmemiştir.
+
+## Kaynak beyanları ve dağıtım öncesi açıklar — 6 Aralık
+
+- [MoganAI kartı](https://huggingface.co/datasets/moganai/turkish-synthetic-documents), belgelerin ve içeriklerinin sentetik olduğunu ve gerçek kişi veya işletme kaydı içermediğini **beyan eder**; CC BY 4.0 belirtir ve MoganAI, Turkish Synthetic Documents, 2026 olarak atıf ister. Örneklerde gerçeğe benzeyen kimlik, vergi numarası ve iletişim alanları vardır; bu biçimler tek başına gerçek kişisel veri kanıtı değildir. İsim ve numaraların kazara gerçek bilgilerle örtüşmesi veya eğitimde ezberlenmesi ayrıca değerlendirilmelidir.
+- [Diyalog kartı](https://huggingface.co/datasets/3nesdeniz/turkish-daily-dialogues-5k) sentetik veriler ve CC BY 4.0 bildirir. Bu bilgiler üretici beyanıdır; kaynak hakları, kalite ve olası ezberlenme bağımsız doğrulanmış değildir.
+- [Wikipedia kümesi kartı](https://huggingface.co/datasets/wikimedia/wikipedia), CC BY-SA 3.0 ve GFDL etiketleri gösterir ve bazı metinlerin yalnızca Creative Commons altında bulunabileceğini belirtir. Maddelerin kaynak ve katkıcı atıfları ile ilgili sürüm/istisnalar ayrıca değerlendirilmelidir. Yerel satırlardaki URL tek başına tüm hak ve atıf gerekliliklerini kanıtlamaz.
+- [CC BY 4.0 lisans metni](https://creativecommons.org/licenses/by/4.0/legalcode.en), lisanslanan materyalin paylaşımında uygun atıf, lisans bağlantısı ve değişiklik bildirimi şartlarını belirtir; kişilik/mahremiyet gibi hakları tek başına lisanslamaz. [CC'nin AI eğitimine ilişkin açıklaması](https://creativecommons.org/wp-content/uploads/2025/05/Using-CC-licensed-Works-for-AI-Training.pdf), eğitim bağlamında koşulların kullanım türüne göre değerlendirilmesi gerektiğini gösterir.
+
+Kart etiketi kaynak sahibinin bütün içerik için gerekli yetkiye sahip olduğunun kanıtı değildir. Özellikle Wikipedia metinlerinden üretilen tokenizer veya ağırlıkların özel Mistizik lisansıyla dağıtımı ve kaynak atfının yeterliliği burada kesinleştirilmedi; somut dağıtım biçimiyle uzman incelemesine açıktır. Eğitim kümesi, tokenizer ve ağırlıkları ayrı eserler olarak değerlendirilmelidir. Mevcut rapor bir lisans onayı değildir.
 
 ## Sınırlı satır önizlemesi
 

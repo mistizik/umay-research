@@ -1,0 +1,39 @@
+{
+  "method": "first matching email, Turkish mobile, labelled identity or tax number per document; not exhaustive",
+  "splits": {
+    "train": {
+      "sha256": "6b05dbde754c83f3198da43bfad6ed81994f5ac67e0261255479aa5a4d22c357",
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 232
+        },
+        "tr:synthetic_documents": {
+          "documents": 214
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 316
+        },
+        "en:encyclopedia": {
+          "documents": 162
+        }
+      }
+    },
+    "validation": {
+      "sha256": "4fd83fbb21b236f4290552d9971bce794886891bdb832cb25217f58288e84127",
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 31
+        },
+        "tr:synthetic_documents": {
+          "documents": 33
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51
+        },
+        "en:encyclopedia": {
+          "documents": 26
+        }
+      }
+    }
+  }
+}

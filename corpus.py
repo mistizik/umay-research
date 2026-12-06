@@ -96,6 +96,8 @@ def clean(text):
 def privacy_flag(text):
     if re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text): return 'email'
     if re.search(r"(?<!\d)(?:\+90[\s-]*)?0?5\d{2}[\s()-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)",text): return 'tr_mobile'
+    if re.search(r"(?i)(?:t\.?\s*c\.?\s*(?:kimlik(?:\s*(?:no|numarası|numarasi))?|no)|kimlik\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{11}(?!\d)", text): return 'tr_identity_label'
+    if re.search(r"(?i)\b(?:vkn|vergi\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{10}(?!\d)", text): return 'tax_id_label'
     return None
 
 
@@ -142,7 +144,7 @@ def make_run(pages):
                   'Dataset Viewer rows are not revision-pinned; recorded Hub SHA is observational only.',
                   'Evenly spaced pages and deterministic 512-character windows are sampled; not representative. External benchmark contamination not checked.',
                   'Exact duplicates, close SimHash and 5-word shingle Jaccard >= 0.8 matches (minimum 10 shingles) removed; other near duplicates may remain. First accepted record wins.',
-                  'Email and Turkish-mobile patterns are screened in Wikipedia; this is not comprehensive personal-data detection.',
+                  'Email, Turkish-mobile, labelled identity and tax-number patterns are screened in all selected windows; this is not comprehensive personal-data detection.',
                   'Source licenses, rights and personal-data claims require further review before model publication.']}
     seen = set()
     bands = defaultdict(list)
@@ -173,7 +175,7 @@ def make_run(pages):
                             rawtext = '\n'.join(m.get('content','') for m in row.get('messages',[]) if isinstance(m,dict) and isinstance(m.get('content'),str))
                         text, crop_start = clean_with_offset(rawtext)
                         if not text: continue
-                        flag = privacy_flag(text) if spec['kind'] == 'encyclopedia' else None
+                        flag = privacy_flag(text)
                         if flag:
                             privacy_skipped[flag] += 1; continue
                         digest = fingerprint(text)
