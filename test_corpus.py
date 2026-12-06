@@ -98,6 +98,14 @@ class CorpusTest(unittest.TestCase):
                 self.assertEqual({r['kind'] for r in rows},{'encyclopedia','synthetic_documents','synthetic_dialogue'})
                 for row in rows:
                     self.assertEqual(row['split'],split); self.assertNotIn(row['sha256_normalized'],seen); seen.add(row['sha256_normalized'])
+            with patch.object(corpus,'DATA',root/'mixed'),patch.object(corpus,'SOURCES',specs),patch.object(corpus,'fetch',side_effect=fake_fetch),patch.object(corpus,'revision',return_value='abc'),contextlib.redirect_stdout(io.StringIO()):
+                mixed=corpus.make_run(1, 'wiki50')
+            self.assertEqual(json.loads((mixed/'manifest.json').read_text())['source_mix'],'wiki50')
+            verify_corpus.verify(mixed)
+            rows=[json.loads(x) for x in (mixed/'train.jsonl').read_text().splitlines()]
+            tr=[r for r in rows if r['language']=='tr']
+            wiki_bytes=sum(len(r['text'].encode()) for r in tr if r['kind']=='encyclopedia')
+            self.assertAlmostEqual(wiki_bytes/sum(len(r['text'].encode()) for r in tr), .5, delta=.03)
             train=run/'train.jsonl'; train.write_text(train.read_text() + train.read_text().splitlines()[0]+'\n')
             with self.assertRaises(ValueError): verify_corpus.verify(run)
 

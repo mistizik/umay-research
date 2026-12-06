@@ -96,6 +96,14 @@ Aynı üç tokenizer ve doğrulama dosyasıyla, her model için 500 farklı eği
 
 [Toplu hesap](tokenizer-model-multiseed-20261206.json) ve [42](tokenizer-model-seed-42-20261206.json), [43](tokenizer-model-seed-43-20261206.json), [44](tokenizer-model-seed-44-20261206.json) koşu raporları veri, tokenizer ve kod özetleriyle verilmiştir. Yeni koşu için yukarıdaki komuta örneğin `--steps 500 --seed 42` eklenebilir; çıktı dosyası önceden bulunmamalıdır.
 
+## Alternatif kaynak dengesi denemesi
+
+`corpus.py --pages 20 --mix wiki50` aynı dört kaynağa, aynı pencere, filtreleme ve bölme kurallarına dayalı ayrı bir araştırma kümesi oluşturur. Her bölümde Türkçe baytların hedefi %50 ansiklopedi, %20 sentetik belge ve %30 sentetik diyalog; İngilizce hedefi Türkçe baytların dörtte biridir. Varsayılan `equal` karışımı önceki yöntemi korur. Seçim tam pencerelerle yapıldığından oranlar yaklaşıktır; karışım manifestte kaydedilir.
+
+2026-12-06 koşusunda filtrelerden geçen aynı 4.133 pencerenin 1.901'i seçildi: 1.527 eğitim, 233 doğrulama, 141 test. Önceki eşit kaynaklı koşuda 1.152 pencere seçilmişti. Türkçe payı bölümlerde yaklaşık %80; eğitimde Türkçe kaynak payları sırasıyla %50,01, %20,00 ve %29,99 oldu. Kaynaklar ve çekilen örnekler öncekiyle aynı olduğundan bu sayı yeni bir veri kaynağı veya bağımsız değerlendirme anlamına gelmez. Oranlar bir deney tercihidir; kalite üstünlüğü kanıtlanmış değildir.
+
+Dosya özetleri, tam tekrarlar ve bölmeler `verify_corpus.py` ile doğrulandı. [Mahremiyet taraması](privacy-wiki50-validation-20261206.json), eğitim ve doğrulamada aynı dört sınırlı örüntüyü tekrar uyguladığında eşleşme bulmadı; gerçek kişisel veri bulunmadığı anlamına gelmez. [Yakın tekrar tanısı](overlap-wiki50-validation-20261206.json), eğitim ve doğrulama arasında 0,7 ve üzeri beş-kelime Jaccard benzerliği olan iki Türkçe ansiklopedi parçası buldu; sekiz Türkçe ansiklopedi doğrulama parçası bu ölçüt için çok kısaydı. Bunlar incelenmeden doğrulama tamamen bağımsız sayılmamalıdır. Test metni bu tanılarda kullanılmadı, fakat aynı kaynaklardan geldiği için bağımsız nihai görev testi değildir. Önceki kaynak hakkı, mahremiyet ve temsil sınırlamaları devam eder; küme yayıma veya gerçek model eğitimine hazır kabul edilmez.
+
 ## Farklı kaynakta Türkçe tokenizer tanısı
 
 [Wikimedia Wikisource](https://huggingface.co/datasets/wikimedia/wikisource) `20231201.tr` yapılandırmasından, kaynağın 7.220 satırı boyunca aralıklı on sayfada 500 satır incelendi. Önceki eğitim/doğrulama pencereleri ve önceden seçilen tanı pencereleriyle normalize birebir veya beş-kelime dizisi Jaccard ≥ 0,7 eşleşmesi olanlar ve bu yöntemle ölçülemeyecek kadar kısa olanlar çıkarıldı; 485 metin penceresi kaldı. Ön tarama belirli hassas biçimlerle sınırlıdır. Kaynak SHA, korpus SHA ve seçim sayıları [manifestte](wikisource-probe-manifest-20261206.json); Viewer satırları Hub SHA'sına sabitlenmemiştir.

@@ -132,14 +132,15 @@ def split_key(doc_id):
     return 'test' if n < 10 else ('validation' if n < 20 else 'train')
 
 
-def make_run(pages):
+def make_run(pages, mix='equal'):
     if not 1 <= pages <= 20: raise ValueError('pages must be between 1 and 20')
+    if mix not in ('equal', 'wiki50'): raise ValueError('unknown source mix')
     DATA.mkdir(exist_ok=True)
     run = DATA / ('corpus-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
     run.mkdir()
     records = []
     report = {'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              'limit_bytes':MAX_BYTES, 'minimum_free_bytes':MIN_FREE, 'pages_per_source':pages,
+              'limit_bytes':MAX_BYTES, 'minimum_free_bytes':MIN_FREE, 'pages_per_source':pages, 'source_mix':mix,
               'sources':[], 'failures':[], 'status':'running', 'limitations':[
                   'Dataset Viewer rows are not revision-pinned; recorded Hub SHA is observational only.',
                   'Evenly spaced pages and deterministic 512-character windows are sampled; not representative. External benchmark contamination not checked.',
@@ -226,8 +227,14 @@ def make_run(pages):
             dialogue=[r for r in tr if r['kind']=='synthetic_dialogue']
             if not wiki or not documents or not dialogue or not en: raise RuntimeError(f'Missing required source in {split}')
             total=lambda xs: sum(len(r['text'].encode()) for r in xs)
-            tr_each=min(total(wiki), total(documents), total(dialogue), 4*total(en)/3)
-            for items, target in [(wiki,tr_each),(documents,tr_each),(dialogue,tr_each),(en,3*tr_each/4)]:
+            if mix == 'equal':
+                tr_each=min(total(wiki), total(documents), total(dialogue), 4*total(en)/3)
+                targets=(tr_each, tr_each, tr_each, 3*tr_each/4)
+            else:
+                weights=(.5, .2, .3)
+                tr_total=min(*(total(items)/weight for items,weight in zip((wiki,documents,dialogue),weights)), 4*total(en))
+                targets=tuple(tr_total*weight for weight in weights) + (tr_total/4,)
+            for items, target in zip((wiki,documents,dialogue,en), targets):
                 count=0
                 # shortcut: greedy whole-document packing is approximate; upgrade for larger or more varied corpora.
                 ordered = sorted(items, key=lambda r: hashlib.sha256((r['dataset']+':'+r['config']+':'+r['id']).encode()).digest())
@@ -266,4 +273,5 @@ def make_run(pages):
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(); parser.add_argument('--pages',type=int,default=10)
-    make_run(parser.parse_args().pages)
+    parser.add_argument('--mix', choices=('equal','wiki50'), default='equal')
+    args=parser.parse_args(); make_run(args.pages, args.mix)
