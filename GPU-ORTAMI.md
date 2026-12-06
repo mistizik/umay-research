@@ -22,4 +22,18 @@ Tekrar çalıştırmak için yukarıdaki paketlerin bulunduğu CUDA ortamında, 
 
 İlk çalıştırma model dosyalarını Hugging Face'ten indirir. Çıktı yerel adaptör ve ölçüm raporudur; kendi tokenizer'ını kullanan hazır model üzerindeki bir kurulum testidir. Umay 1.0 eğitimi, Su İyesi testi veya model kalitesi değerlendirmesi değildir. Yeni tokenizer mevcut modelin içine doğrudan takılamaz; embedding uyarlaması ve ek eğitim gerektirir.
 
+## Özel tokenizer ile sıfırdan küçük eğitim testi
+
+6 Aralık'ta, belirli hassas örüntülerden geçirilmiş `corpus-20261206T095248Z` kümesinin eğitim bölümüyle bir aday BPE tokenizer eğitildi. Aynı tokenizer ile GPT-2 mimarisinde 4 katmanlı, 256 gizli boyutlu, 5.240.320 parametreli bir model sıfırdan başlatıldı. Tek belge/batch, en fazla 128 token ve 20 eğitim adımı uygulandı; 924 eğitim belgesinden yalnızca sabit tohumla karıştırılan ilk 20'si kullanıldı. Bir doğrulama parçası sadece kaydedilen modelin yeniden yüklendiğinde aynı sonlu logits üretip üretmediğini kontrol etti; doğrulama kaybı veya kalite testi yapılmadı.
+
+Eğitim sırasında kayıp ve gradyanlar sonlu, embedding ağırlıkları değişmişti. Model safetensors olarak kaydedildi, tokenizer dosyası kopyalanıp özeti kontrol edildi ve model yeniden yüklenince çıktılar eşleşti. [Özet raporda](reports/scratch-smoke-20261206.json) veri, kod, tokenizer, yapılandırma ve ağırlık özetleri bulunur. PyTorch eğitim tepesinde 131.087.872 bayt ayırdı; yeniden yükleme dahil tepe 133.395.456 bayttı. Diğer GPU bellek kullanımları bu sayıya dahil değildir. Deney bu küçük model, dizi uzunluğu ve batch ile sınırlıdır; daha büyük bir modelin 8 GB'a sığdığını veya yararlı Türkçe öğrendiğini göstermez. Ağırlıklar, tokenizer ve ham veri yerelde tutulur; lisans ve mahremiyet bakımından yayıma hazır oldukları varsayılmaz.
+
+Mevcut CUDA ortamında, daha önce bulunmayan bir çıktı klasörüyle:
+
+```sh
+~/mistizik/ml-env/bin/python scratch_smoke.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizer data/tokenizer-deneyi/bpe.json --output data/scratch-smoke-yeni
+```
+
+Bu, özel tokenizer yolunun teknik çalışırlık testidir; BPE seçimi, Umay 1.0 eğitimi veya eğitim karşılaştırması değildir. Ön tarama kapsamlı anonimleştirme değildir; [veri sınırlamaları](reports/README.md) geçerlidir. Kayıtların tekrar üretilmesi için rapordaki tokenizer dosyası ve özeti korunmalıdır.
+
 Umay'ın gerçek eğitim yönü için, tokenizer karşılaştırmasının daha büyük ve bağımsız verilerle tekrarı, veri kaynaklarının lisans/mahremiyet değerlendirmesi, temel model veya sıfırdan eğitim kararının kaynak maliyetleriyle ölçülmesi gerekir. 8 GB VRAM'e sığma tek başına kabul edilebilir hız veya doğruluk göstermez.
