@@ -75,3 +75,17 @@ Yazma, aynı dizinde geçici dosyayı tamamlayıp `fsync` sonrası mevcut hedefi
 ```
 
 Umay'ın gerçek eğitim yönü için, tokenizer karşılaştırmasının daha büyük ve bağımsız verilerle tekrarı, veri kaynaklarının lisans/mahremiyet değerlendirmesi, temel model veya sıfırdan eğitim kararının kaynak maliyetleriyle ölçülmesi gerekir. 8 GB VRAM'e sığma tek başına kabul edilebilir hız veya doğruluk göstermez.
+
+## Gerçek pilot metinleriyle süreçler arası devam testi
+
+Önceki sentetik deneye ek olarak, gizlilik örüntülerinden geçirilmiş `corpus-20261206T095248Z` eğitim bölümünden sabit tohumla seçilen, BPE ile kayıpsız kodlanabilen sekiz gerçek pilot parçasıyla test yapıldı. BPE burada mevcut bir deney dosyasıdır; nihai tokenizer seçimi değildir. GPT-2 mimarisinde 91.986.432 parametreli, 12 katmanlı bir model sıfırdan başlatıldı; batch 1, FP32 ağırlıklar/AdamW durumu ve BF16 autocast kullanıldı. Sekiz parçanın toplamı 792 içerik tokenıydı.
+
+Kesintisiz sekiz adımlık referansla, dört adım sonunda model, optimizer, CPU/CUDA rastgelelik durumu ve adım konumu kaydedildikten sonra işlemden aniden çıkılan ve ayrı süreçte dört adım devam eden koşu karşılaştırıldı. Aynı makine ve deterministik ayarlarda model tensörleri, optimizer durumu ve son dört kayıp birebir eşleşti. Kontrol noktası eğitim dosyası, tokenizer, ilgili kod ve kütüphane sürümü özetleriyle doğrulandı. Tokenizer dosyasına yalnızca satır sonu eklenerek yapılan ayrı negatif denemede devam işlemi farklı dosya özeti nedeniyle reddedildi; bu ret [sayısal rapora](reports/real-data-restart-20261206.json) otomatik olarak dahil edilmedi. Gerçek metin, tokenizer, kontrol noktası ve ağırlıklar yayımlanmadı.
+
+Devam sürecinde PyTorch tepe ayrılmış belleği 1.915.949.056 bayt, tepe rezerve bellek 2.183.135.232 bayttı; diğer süreçler ve tüm sistem kullanımı bu sayılara dahil değildir. Bu yalnızca **sekiz kısa belgeyle yapılmış altyapı deneyidir**. Uzun koşu, çoklu epoch, gerçek veri yükleyicisinin işçi/sampler durumu, öğrenme oranı zamanlayıcısı, farklı donanım, yazma sırasında kesinti ve model kalitesi denenmedi. Kod, genel veya üretime hazır eğitim sistemi değildir. Kaynak ve mahremiyet incelemesi yapılmamış pilot, model yayımı için veri onayı sayılmaz.
+
+```sh
+~/mistizik/ml-env/bin/python real_data_restart.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizer /yerel/tokenizer.json --output data/gercek-veri-restart-yeni
+```
+
+Komut iki büyük yerel kontrol noktası oluşturur; boş alanı kontrol edin ve yalnızca güvenilir, kendi oluşturduğunuz kontrol noktalarını kullanın.
