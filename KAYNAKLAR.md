@@ -100,3 +100,17 @@ v4 envanterindeki açık `kurum/depo` biçimli kaynak beyanları yönlü bir gra
 Bağlantının yönü önemlidir: bir karma veri kümesi hem Wikipedia'yı hem bir değerlendirme kümesini kaynak olarak gösterebilir; bu durum Wikipedia'nın değerlendirme kümesinden türediği anlamına gelmez. Yalnızca kendi **yönlü üst kaynak zincirinde** olası benchmark sinyali bulunan yedi aday, otomatik olarak ek incelemeye alındı. Böylece v5 envanteri 1.211 aday, 517 inceleme ve 1.504 bekletilen kayıttan oluşuyor; [değişim özeti](reports/source-lineage-review-20261206.json). Bu yedi kayıt için gerçek sızıntı kanıtlanmadı, geri kalanların da sızıntısız olduğu doğrulanmadı. v3 önizlemeleri v5 envanterine yeniden yapılmış gibi bağlanmamalıdır.
 
 Önceki önizleme ve tokenizer pilotları bu güncellemeden önce oluşturuldu; bu işlem eğitim kümesini geriye dönük değiştirmez. Nihai veri seçimi için kaynak ve değerlendirme verilerini belge düzeyinde karşılaştırmak, üst kaynak koşullarını ve eksik beyanları ayrıca incelemek gerekir.
+
+## Türkçe sözcük biçimleri içeren kaynak incelemesi
+
+[Turkish Sentences](https://huggingface.co/datasets/NumanKaanKaratas/turkish-sentences) kartı Türkçe cümleler, kısa sözlük girdileri ve biçimbilim odaklı sözcükler ile MIT lisansı beyan ediyor. Kart ve `metadata.json` incelenen sürümde girdilerin özgün kaynaklarını veya üretim yöntemini açıklamıyor; beyan edilen lisans içeriğin tüm haklarını bağımsız olarak doğrulamaz. Doğal insan metni, sentetik metin veya ikisinin karışımı olduğu bu incelemede saptanmadı.
+
+`64f01804b6dd6952fed6e19030bb63401397a742` depo sürümündeki 102.255.694 baytlık Parquet dosyası 20 GB sınırı ve 5 GB boş alan payı korunarak yerel karantinaya indirildi; boyutu ve sağlayıcının bildirdiği SHA-256 özeti doğrulandı. Eğitim havuzuna veya Git'e eklenmedi. Dosyada 1.978.236 satır var. Aralıklı her 989. satır alınarak 2.001 kayıt incelendi: 110'u 80 karakterden kısa, 2.000'i Türkçeye özgü karakterlerden en az birini içeriyor. Son sayı dil tespiti değildir. Dört sınırlı mahremiyet örüntüsünde veya örnek içi tam tekrar kontrolünde eşleşme bulunmadı; bu kişisel veri veya başka tekrar yok demek değildir.
+
+Mevcut `corpus-20261206T192736Z` eğitim ve doğrulama pencereleriyle aynı normalize metin veya en az 0,7 Jaccard benzerliği olan karşılaştırılabilir beş-kelime dizisi bulunmadı. 110 kısa kayıt pencere oluşturmadı ve oluşturulan pencerelerden 347'si 10 farklı diziden kısa olduğu için yakın tekrar hesabına girmedi. Bu örneklem tüm dosyayı temsil etmez; test bölümü, harici benchmarklar, farklı ifadeli tekrarlar ve kaynak hakları denetlenmedi. Metin içermeyen [sayısal rapor](reports/turkish-sentences-review-20261206.json) sürüm ve dosya özetlerini kaydeder. Kaynak, köken ve haklar netleşene kadar eğitim ve yayın için onaylı değildir.
+
+PyArrow kurulu bir ortamda kontrol, karantinadaki doğrulanmış dosya ve yerel korpusla tekrar çalıştırılabilir:
+
+```sh
+python audit_parquet_candidate.py data/quarantine-turkish-sentences-64f01804 data/corpus-20261206T192736Z --output data/turkish-sentences-review-yeni.json
+```

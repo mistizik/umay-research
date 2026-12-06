@@ -1,0 +1,19 @@
+{
+  "dataset": "NumanKaanKaratas/turkish-sentences",
+  "revision": "64f01804b6dd6952fed6e19030bb63401397a742",
+  "parquet_sha256": "a4ff72cba2b48ec35b01b1fc90642b2c2072ffefad2f121762da80ad8a8d2a0d",
+  "source_rows": 1978236,
+  "sample_stride": 989,
+  "reference_sha256": {
+    "train": "3a07bef2bae46837e5166218453b88ce4832c1c039cb8692dd29f73dd45fb391",
+    "validation": "2b94651b50701c05e8568530fefbe057e28deb081cd47309263c078e21f0b5e1"
+  },
+  "counts": {
+    "sampled_rows": 2001,
+    "under_80_characters": 110,
+    "turkish_specific_character": 2000,
+    "no_comparable_window": 110,
+    "too_few_shingles": 347
+  },
+  "limitations": "Systematic sample, not representative; language, source rights, privacy and benchmark contamination not established. Near overlap checks only 512-character windows against train/validation and misses short or paraphrased text."
+}
