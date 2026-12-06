@@ -1,0 +1,21 @@
+{
+  "purpose": "two-step hardware smoke test; not a model quality measurement",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "base_license": "Apache-2.0",
+  "tokenizer": "base model tokenizer; not Su Iyesi",
+  "steps": 2,
+  "losses": [
+    4.656689643859863,
+    7.541731357574463
+  ],
+  "trainable_parameters": 270336,
+  "peak_allocated_bytes": 1019067392,
+  "peak_reserved_bytes": 1052770304,
+  "seconds": 38.23,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "adapter_tensors_checked": 96,
+  "adapter_weights_changed": true
+}
