@@ -15,6 +15,9 @@ python triage.py
 python audit_cards.py
 # Yerelde mevcut kart envanterini güncel etiket sinyalleriyle yeniden sınıflandırın:
 python refine_inventory.py data/kart-denetimi-ESKI.jsonl --output data/kart-denetimi-YENI.jsonl --summary data/kart-ozeti-YENI.json
+# Beyan edilmiş depo kaynaklarını gruplandırın ve yönlü benchmark sinyallerini incelemeye alın:
+python source_lineage.py data/kart-denetimi-YENI.jsonl --output data/kaynak-iliskileri-YENI.jsonl --summary data/kaynak-iliskileri-YENI.json
+python refine_inventory.py data/kart-denetimi-YENI.jsonl --lineage data/kaynak-iliskileri-YENI.jsonl --lineage-summary data/kaynak-iliskileri-YENI.json --output data/kart-denetimi-SONRAKI.jsonl --summary data/kart-ozeti-SONRAKI.json
 python inspect_candidates.py data/kart-denetimi-TARIH.jsonl --limit 40
 python sample_sources.py
 python corpus.py --pages 4

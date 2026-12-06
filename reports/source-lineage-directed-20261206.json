@@ -1,0 +1,16 @@
+{
+  "inventory_sha256": "0f9bcce9254ab1b5b77f8ba830378cb9af0c469030002ca7bc3198997557af43",
+  "local_lineage_sha256": "2d47ac6c699eea57ed60ed68cb796b620d4ca50085b27d21dc069ce74943070a",
+  "counts": {
+    "datasets": 3232,
+    "declared_repo_edges": 175,
+    "external_repo_nodes": 72,
+    "ignored_non_repo_declarations": 409,
+    "components_with_multiple_inventory_datasets": 46,
+    "inventory_datasets_in_shared_components": 120,
+    "candidates_in_benchmark_signalled_components": 20,
+    "candidates_with_benchmark_signalled_upstream": 7,
+    "largest_component_inventory_datasets": 10
+  },
+  "limitation": "Components show only syntactically valid explicitly declared repository links; they do not prove duplicate content, licensing, or independence."
+}
