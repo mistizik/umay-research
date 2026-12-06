@@ -31,6 +31,16 @@ Bu ön sonuçlardan tokenizer seçilmemeli. Yeni kıyas, önceki test/diagnostic
 - **Kaynak maruziyeti kontrolü:** İkinci, açıkça ayrı tabloda her adaya aynı ham metin baytlarını ver. Bu koşul token ve hesap miktarını eşitlemez; BPB, süre ve bellekle birlikte “aynı kaynak metninde ne öğrendi?” sorusunu yanıtlar.
 - **Türkçe görevler:** Dil modeli kaybından ayrı, önceden yazılmış ve saklı testlerde ek/iyelik/hâl çözümleme, çekimli biçimi tanıma, yazım varyantı ve iki dilli komutları ölç. Görev cevap anahtarı test koşusundan önce sabitlenmeli.
 
+### Biçimbilim değerlendirme adayları
+
+Türkçenin eklemeli yapısını ölçmek için elle etiketlenmiş kaynaklar, genel metin kaybının yanında ayrı bir değerlendirme katmanı sağlar:
+
+- [Turkish Web Treebank (TWT)](https://github.com/google-research-datasets/turkish-treebanks): 4.851 cümlede bölümleme ve biçimbilim etiketleri; depo Apache-2.0 bildiriyor. Depo, karşılaştırılabilirlik için her 9. cümleyi geliştirme ve her 10. cümleyi test bölümü olarak öneriyor. Kaynağın Wikipedia ve web bölümleri ayrı raporlanmalı.
+- [UD Turkish BOUN](https://universaldependencies.org/treebanks/tr_boun/index.html): 9.761 elle etiketlenmiş cümle; lemma ve biçimbilim özellikleri insan tarafından düzeltilmiş. Lisans CC BY-SA 4.0; atıf ve aynı lisans koşulları, olası yeniden dağıtım öncesinde ele alınmalı.
+- [SIGMORPHON 2024 Inflection Shared Task](https://github.com/sigmorphon/2024InflectionST): 380 Türkçe fiil lemması ve ortalama 211,2 biçimli paradigma ile çekim biçimi üretme/tanıma için dar kapsamlı ek sınaması. Genel Türkçe başarımını temsil etmez; veri lisansı ve görev bölmeleri kullanılmadan önce ayrıca doğrulanmalı.
+
+Bu kaynakları ilk aşamada eğitim dışında tut. Test cümlelerini veya biçimlerini eğitim korpusuna, tokenizer öğrenme metnine ya da prompt örneklerine katma; mümkünse aynı lemma/paradigmanın biçimlerini bölümler arasında ayır. Tokenizer için altın biçimbirim sınırlarında parçalanma, biçim başına token sayısı ve geri dönüş kaybını; model için lemma+özellikten doğru biçim üretme ve etiket çözümleme doğruluğunu ayrı raporla. Kaynak lisansı, önerilen split ve içerik özetleri deneyden önce kaydedilmeli; bu kaynaklar henüz eğitim veya yeniden dağıtım için onaylanmış değildir.
+
 Model seçimi yalnızca bu ölçümlerin birlikte yorumlanmasıyla yapılmalı. Bu deneyler kendi tokenizer'ıyla sıfırdan küçük dil modeli kıyasını destekler; hazır bir QLoRA temel modelinde tokenizer değiştirilmesini kanıtlamaz. Bunun için [temel model/tokenizer aktarım planı](EGITIM-STRATEJISI.md#tokenizer-ile-temel-model-uyumu) ayrı tutulur.
 
 - Veri: `corpus-20261204T154713Z`, 2.677 eğitim, 404 test kaydı; özellikler ve uyarılar [CORPUS-RAPOR.md](CORPUS-RAPOR.md) içinde.
