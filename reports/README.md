@@ -80,3 +80,18 @@ Tekrar çalıştırma, tam aynı veri ve tokenizer dosyalarıyla, yeni bir rapor
 ```sh
 ~/mistizik/ml-env/bin/python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output data/model-pilot-yeni.json
 ```
+
+## 500 belgeli, üç tohumlu tekrar
+
+Aynı üç tokenizer ve doğrulama dosyasıyla, her model için 500 farklı eğitim belgesi kullanılarak 42, 43 ve 44 tohumlarında üç ayrı koşu yapıldı. Bir koşuda üç model aynı belgeleri aynı sırada gördü; tohum değiştiğinde hem seçilen belge/sırası hem de model başlangıcı değişir. Her model 500 tek-belgelik adımda eğitildi; 141 doğrulama belgesi aynıdır. Önceki bölümdeki bit/bayt ölçüsü ve tüm sınırlamaları burada da geçerlidir.
+
+| Doğrulama kaynağı | BPE ortalama (min–max) | WordPiece ortalama (min–max) | Unigram ortalama (min–max) |
+|---|---:|---:|---:|
+| Türkçe ansiklopedi | 3,333 (3,307–3,348) | 3,375 (3,346–3,407) | 3,332 (3,331–3,333) |
+| Sentetik Türkçe belgeler | 2,418 (2,358–2,457) | 2,496 (2,450–2,542) | 3,002 (2,952–3,031) |
+| Sentetik Türkçe diyalog | 1,962 (1,926–1,983) | 1,975 (1,932–2,016) | 2,133 (2,102–2,152) |
+| İngilizce ansiklopedi | 3,689 (3,665–3,702) | 3,753 (3,712–3,784) | 3,708 (3,668–3,748) |
+
+Üç gözlemin min–max aralığı güven aralığı değildir. Türkçe ansiklopedide BPE–Unigram sıralaması tohumlar arasında değişti; iki sentetik kaynakta BPE her koşuda Unigram'dan düşük kayıptaydı. Bu, gerçek Türkçe görev başarısını veya genel üstünlüğü göstermez. Örneğin 42 tohumunda modeller sırasıyla 54.879, 55.764 ve 65.146 içerik tokenı işledi; eşit belge ve adım sayısı eşit hesap anlamına gelmez. Daha büyük ve çeşitli veri, ayrı nihai test, daha çok tohum ve gerçek görev değerlendirmesi gereklidir.
+
+[Toplu hesap](tokenizer-model-multiseed-20261206.json) ve [42](tokenizer-model-seed-42-20261206.json), [43](tokenizer-model-seed-43-20261206.json), [44](tokenizer-model-seed-44-20261206.json) koşu raporları veri, tokenizer ve kod özetleriyle verilmiştir. Yeni koşu için yukarıdaki komuta örneğin `--steps 500 --seed 42` eklenebilir; çıktı dosyası önceden bulunmamalıdır.

@@ -2,10 +2,18 @@ import math, unittest
 from types import SimpleNamespace
 import torch
 from transformers import GPT2Config, GPT2LMHeadModel
-from tokenizer_lm_pilot import prepare, evaluate
+from tokenizer_lm_pilot import prepare, evaluate, select_training
 
 
 class PilotTest(unittest.TestCase):
+    def test_training_selection_is_bounded_and_reproducible(self):
+        rows=list(range(20))
+        self.assertEqual(select_training(rows,10,42),select_training(rows,10,42))
+        self.assertNotEqual(select_training(rows,10,42),select_training(rows,10,43))
+        self.assertEqual(rows,list(range(20)))
+        with self.assertRaises(ValueError): select_training(rows,21,42)
+        with self.assertRaises(ValueError): select_training(rows,0,42)
+
     def test_selects_same_complete_lossless_documents(self):
         class FakeTokenizer:
             def __init__(self, bad=False): self.bad=bad

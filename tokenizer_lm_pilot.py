@@ -46,11 +46,20 @@ def evaluate(model, rows, name, bos, device):
     return dict(groups)
 
 
+def select_training(rows, steps, seed):
+    if steps < 1 or steps > len(rows): raise ValueError('Steps must be between 1 and the number of shared training documents')
+    selected = list(rows)
+    random.Random(seed).shuffle(selected)
+    return selected[:steps]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--corpus', type=Path, required=True)
     p.add_argument('--tokenizers', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--steps', type=int, default=100, help='One unique document per step')
+    p.add_argument('--seed', type=int, default=42)
     args = p.parse_args()
     if not torch.cuda.is_available(): raise SystemExit('CUDA required')
     verify(args.corpus)
@@ -65,9 +74,8 @@ def main():
             splits[split] = prepare((json.loads(line) for line in f), models)
     train, train_excluded = splits['train']
     validation, validation_excluded = splits['validation']
-    if len(train) < 100 or not validation: raise SystemExit('Insufficient shared documents')
-    random.Random(42).shuffle(train)
-    train = train[:100]
+    if not validation: raise SystemExit('Insufficient shared validation documents')
+    train = select_training(train, args.steps, args.seed)
     device = torch.device('cuda:0')
     torch.cuda.init()
     torch.cuda.set_per_process_memory_fraction(0.8, device)
@@ -79,13 +87,13 @@ def main():
               'tokenizer_sha256': {name: digest(path) for name, path in paths.items()},
               'train_documents': len(train), 'validation_documents': len(validation),
               'train_excluded': train_excluded, 'validation_excluded': validation_excluded,
-              'steps_per_model': 100, 'seed': 42, 'batch_size': 1, 'max_content_tokens': 1023,
+              'steps_per_model': args.steps, 'seed': args.seed, 'batch_size': 1, 'max_content_tokens': 1023,
               'learning_rate': 0.0003, 'gpu': torch.cuda.get_device_name(device), 'torch': torch.__version__,
               'cuda': torch.version.cuda, 'transformers': transformers.__version__, 'tokenizers': tokenizers.__version__,
               'results': {}}
     with args.output.open('x', encoding='utf8') as f:
         for name in names:
-            torch.manual_seed(42)
+            torch.manual_seed(args.seed)
             torch.cuda.reset_peak_memory_stats(device)
             config = GPT2Config(vocab_size=8000, n_positions=1024, n_ctx=1024, n_embd=256,
                                 n_layer=4, n_head=4, bos_token_id=None, eos_token_id=None)
