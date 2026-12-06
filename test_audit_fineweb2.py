@@ -1,4 +1,4 @@
-import contextlib, importlib.util, io, json, sys, tempfile, unittest
+import contextlib, hashlib, importlib.util, io, json, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,13 +26,17 @@ class FineWeb2AuditTest(unittest.TestCase):
         })
         pq.write_table(table, self.shard)
         self.size = self.shard.stat().st_size
+        self.sha256 = hashlib.sha256(self.shard.read_bytes()).hexdigest()
 
-    def run_audit(self, output, expected_size):
+    def run_audit(self, output, expected_size, expected_sha=None):
         manifest = {
             'dataset': audit.PINNED_DATASET,
             'hub_revision_before': audit.PINNED_REVISION,
+            'parquet_conversion_revision': '1' * 40,
+            'sha256_source': 'Hub LFS oid on pinned dataset revision; conversion shard hashes matched',
             'expected_total_bytes': expected_size,
-            'files': [{'filename': '0000.parquet', 'size_bytes': expected_size}],
+            'files': [{'filename': '0000.parquet', 'size_bytes': expected_size,
+                       'sha256': expected_sha or self.sha256}],
         }
         (self.root / 'manifest.json').write_text(json.dumps(manifest))
         args = ['audit_fineweb2.py', str(self.root), '--output', str(output)]
@@ -61,6 +65,15 @@ class FineWeb2AuditTest(unittest.TestCase):
         self.assertEqual(exit_info.exception.code, 2)
         self.assertEqual(result['status'], 'incomplete')
         self.assertEqual(result['complete_shards'], 0)
+        self.assertEqual(result['rows_scanned'], 0)
+
+    def test_source_hash_mismatch_is_incomplete_without_scanning_rows(self):
+        output = self.root / 'hash-mismatch-audit.json'
+        with self.assertRaises(SystemExit) as exit_info:
+            self.run_audit(output, self.size, '0' * 64)
+        result = json.loads(output.read_text())
+        self.assertEqual(exit_info.exception.code, 2)
+        self.assertEqual(result['files'][0]['status'], 'source_hash_mismatch')
         self.assertEqual(result['rows_scanned'], 0)
 
 

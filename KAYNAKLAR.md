@@ -128,13 +128,13 @@ python audit_parquet_candidate.py data/quarantine-turkish-sentences-64f01804 dat
 
 ### Karantina indirimi sonrası denetim
 
-İndirmenin tamamlandığı doğrulandıktan sonra sabit manifestteki 203 shard için bütünlük/şema/Parquet taraması, metin uzunluğu ve kalite skoru histogramları, yayıncının tekrar kümeleri ve sınırlı desen mahremiyet sayımları alınabilir. Araç ham metni yazmaz, shard SHA-256 değerlerini raporlar; eksik/bozuk shard veya manifest uyuşmazlığında `incomplete` üretip çıkış kodu 2 verir. SHA alma ve Parquet taraması veriyi iki kez diskten okuduğundan indirme sürerken çalıştırılmamalı; servis ve diske gereksiz yük bindirmemek için yalnızca indirme bittikten sonra çalıştırılmalı:
+İndirmenin tamamlandığı doğrulandıktan sonra sabit manifestteki 203 shard için bütünlük/şema/Parquet taraması, metin uzunluğu ve kalite skoru histogramları, yayıncının tekrar kümeleri ve sınırlı desen mahremiyet sayımları alınabilir. Araç her indirilen shard'ı kaynak manifestteki SHA-256 ile karşılaştırır; ham metni yazmaz. Eksik/bozuk shard, kaynak hash uyuşmazlığı veya manifest hatasında `incomplete` üretip çıkış kodu 2 verir. SHA alma ve Parquet taraması veriyi iki kez diskten okuduğundan indirme sürerken çalıştırılmamalı; servis ve diske gereksiz yük bindirmemek için yalnızca indirme bittikten sonra çalıştırılmalı:
 
 ```sh
 python audit_fineweb2.py /home/architect/mistizik-data/quarantine/turkishfineweb2-cleaned --output /home/architect/mistizik-data/quarantine/turkishfineweb2-cleaned/audit-20261207.json
 ```
 
-PyArrow kurulu olmalıdır. `integrity_complete` yalnızca sabit 203 dosyanın boyut, SHA-256, footer, şema ve metin sütunu taramasının tamamlandığını gösterir; lisans, mahremiyet, kalite veya eğitim onayı değildir. Bu tarama henüz uzak sunucuda çalıştırılmadı.
+`pin_fineweb2_hashes.py` Hub LFS SHA-256 değerlerini sabit ana veri revizyonundan alır ve Parquet dönüştürme dalının 203 shard'ının bunlarla eşleştiğini doğrular; Hugging Face [Parquet dönüşüm düzenini](https://huggingface.co/docs/dataset-viewer/parquet) açıklar. Uyuşmazlıkta manifesti değiştirmez. 7 Aralık canlı API kontrolünde 203/203 dosyanın boyut ve SHA-256 değerleri eşleşti; ana revizyon `7c5bd76fa456f1748ceb603d8e57acf24a173339`, dönüştürme commit'i `51e5b11dce7fe8fd7a8da239908888f2134cbbfc` idi. Kaynak hash'leri uzak indirme manifestine atomik olarak yazıldı. `integrity_complete` dosyaların boyut, kaynak SHA-256, footer, şema ve metin sütunu taramasının tamamlandığını gösterir; lisans, mahremiyet, kalite veya eğitim onayı değildir. İndirilen baytların SHA karşılaştırması ve tam tarama henüz yapılmadı.
 
 7 Aralık'taki ilk devam kontrolünde bu ortamın SSH anahtarı reddedildi. Ardından kullanıcı tarafından sağlanmış SSH parolasıyla salt okunur erişim sağlandı ve indirme süreci aşağıdaki güncel anlık görüntüde doğrulandı.
 
@@ -153,3 +153,5 @@ Uzak manifestin gerçek revizyon alanı `hub_revision_before`, toplam boyut alan
 22:46:59 UTC'deki son kontrolde PID 3419206 canlıydı; dizin 48.612.656.339 bayt, boş disk 348.764.680.192 bayt ve Parquet dosyası sayısı 135'ti. Son değişen parça `0134.parquet` idi. İndirme tamamlanma ve bütünlük durumu ayrıca doğrulanmadı.
 
 22:51:54 UTC'de aynı Wget PID 3419206 canlıydı; dizin 51.794.761.099 bayta, Parquet sayısı 145'e ulaşmıştı. Dosya sisteminde 345.582.190.592 bayt boştu; son değişen parça `0144.parquet` idi. Bu ilerleme görüntüsü shard boyutlarını veya SHA değerlerini doğrulamaz.
+
+23:00 UTC civarında Wget PID 3419206 hâlâ canlıydı; karantina klasörü 57.184.083.313 bayt, boş disk 340.192.518.144 bayt görünüyordu. Uzak manifest artık 203/203 kaynak SHA-256 değerini ve dönüştürme commit'ini içeriyor. İndirme hâlâ tamamlanmamıştı; bu kontrol dosyaların içeriğini doğrulamaz.

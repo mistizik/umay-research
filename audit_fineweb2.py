@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stream-audit complete FineWeb2 quarantine shards without retaining raw text."""
-import argparse, hashlib, json, math
+import argparse, hashlib, json, math, re
 from collections import Counter
 from pathlib import Path
 
@@ -48,12 +48,19 @@ def main():
 
     totals, file_results, incomplete = Counter(), [], []
     manifest_errors = []
+    conversion_revision = manifest.get('parquet_conversion_revision')
+    if not isinstance(conversion_revision, str) or not re.fullmatch(r'[0-9a-f]{40}', conversion_revision):
+        manifest_errors.append('manifest_conversion_revision_missing_or_invalid')
+    if manifest.get('sha256_source') != 'Hub LFS oid on pinned dataset revision; conversion shard hashes matched':
+        manifest_errors.append('manifest_source_hash_provenance_missing')
     if set(names) != {f'{index:04d}.parquet' for index in range(PINNED_SHARDS)}:
         manifest_errors.append('manifest_filename_set_mismatch')
     if len(files) != PINNED_SHARDS: manifest_errors.append('manifest_shard_count_mismatch')
     if sum(item['size_bytes'] for item in files) != PINNED_BYTES: manifest_errors.append('manifest_total_size_mismatch')
     if manifest.get('expected_total_bytes', PINNED_BYTES) != PINNED_BYTES:
         manifest_errors.append('manifest_pinned_total_mismatch')
+    if any(not isinstance(item.get('sha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', item['sha256']) for item in files):
+        manifest_errors.append('manifest_source_sha256_missing_or_invalid')
     score_counts = {name: Counter() for name in SCORES}
     text_lengths, privacy, cluster_sizes = Counter(), Counter(), Counter()
     for item in files:
@@ -66,6 +73,11 @@ def main():
             continue
         try:
             with path.open('rb') as stream: digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+            if digest != item['sha256']:
+                incomplete.append(name)
+                file_results.append({'file': name, 'status': 'source_hash_mismatch', 'bytes': expected,
+                                     'sha256': digest})
+                continue
             parquet = pq.ParquetFile(path)
             columns = set(parquet.schema_arrow.names)
             if not REQUIRED <= columns: raise ValueError('schema mismatch')
