@@ -22,6 +22,19 @@ def evaluate(tokenizer, rows):
     return dict(groups)
 
 
+def wordpiece_trainer(vocab_size):
+    alphabet = sorted(pre_tokenizers.ByteLevel.alphabet())
+    return trainers.WordPieceTrainer(vocab_size=vocab_size, initial_alphabet=alphabet,
+                                     special_tokens=['[UNK]'] + ['##'+char for char in alphabet])
+
+
+def finalize_wordpiece(tokenizer):
+    # Reserved continuation symbols belong in the vocabulary, not the added-token matcher.
+    data = json.loads(tokenizer.to_str())
+    data['added_tokens'] = [item for item in data['added_tokens'] if item['content'] == '[UNK]']
+    return Tokenizer.from_str(json.dumps(data, ensure_ascii=False))
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--corpus',type=Path,required=True)
@@ -38,12 +51,14 @@ def main():
        'train_documents':len(train),'evaluation_documents':len(evaluation),'vocab_limit':8000}}
     configs={
       'bpe': (models.BPE(unk_token='[UNK]'), trainers.BpeTrainer(vocab_size=8000,special_tokens=['[UNK]'],initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
-      'wordpiece': (models.WordPiece(unk_token='[UNK]'), trainers.WordPieceTrainer(vocab_size=8000,special_tokens=['[UNK]'],initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
+      'wordpiece': (models.WordPiece(unk_token='[UNK]', max_input_chars_per_word=4096), wordpiece_trainer(8000)),
       'unigram': (models.Unigram(), trainers.UnigramTrainer(vocab_size=8000,special_tokens=['[UNK]'],unk_token='[UNK]',initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
     }
     for name,(model,trainer) in configs.items():
         tokenizer=Tokenizer(model);tokenizer.pre_tokenizer=pre_tokenizers.ByteLevel(add_prefix_space=False);tokenizer.decoder=decoder_for(name)
-        start=time.perf_counter();tokenizer.train_from_iterator(train,trainer=trainer);training_seconds=time.perf_counter()-start
+        start=time.perf_counter();tokenizer.train_from_iterator(train,trainer=trainer)
+        if name == 'wordpiece': tokenizer=finalize_wordpiece(tokenizer)
+        training_seconds=time.perf_counter()-start
         path=args.output/(name+'.json');tokenizer.save(str(path))
         start=time.perf_counter();groups=evaluate(tokenizer,evaluation);evaluation_seconds=time.perf_counter()-start
         result[name]={'vocab_size':tokenizer.get_vocab_size(),'tokenizer_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
