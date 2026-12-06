@@ -13,6 +13,8 @@ python collect.py inventory
 python collect.py pilot
 python triage.py
 python audit_cards.py
+# Yerelde mevcut kart envanterini güncel etiket sinyalleriyle yeniden sınıflandırın:
+python refine_inventory.py data/kart-denetimi-ESKI.jsonl --output data/kart-denetimi-YENI.jsonl --summary data/kart-ozeti-YENI.json
 python inspect_candidates.py data/kart-denetimi-TARIH.jsonl --limit 40
 python sample_sources.py
 python corpus.py --pages 4

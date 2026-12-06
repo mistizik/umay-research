@@ -31,6 +31,18 @@ def analyze(item):
     if re.search(r'synthetic|sentetik|generated|üretilmiş',descriptions,re.I): signals.append('synthetic_or_generated_claim')
     if source: signals.append('declared_upstream_sources')
     row['card_signals']=signals
+    return refine_tag_signals(row)
+
+
+def refine_tag_signals(row):
+    tags={tag.lower() for tag in row.get('tags','').split('|')}
+    signals=row['card_signals']
+    if tags & {'synthetic','machine-translation','language_creators:machine-generated'} and 'synthetic_or_generated_claim' not in signals:
+        signals.append('synthetic_or_generated_claim')
+    if tags & {'legal','legislation','regulations','court','medical','health','patient'} and 'sensitive_content_review' not in signals:
+        signals.append('sensitive_content_review')
+    if tags & {'ocr','text-extraction','qwen-vl'} and 'extraction_or_ocr_claim' not in signals:
+        signals.append('extraction_or_ocr_claim')
     return apply_signals(row)
 
 

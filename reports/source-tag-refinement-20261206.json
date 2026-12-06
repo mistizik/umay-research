@@ -1,0 +1,22 @@
+{
+  "source_sha256": "e374b0ac61f22683bc340e6f3be5e630520247ea28377d520dfa43ee1025cd0c",
+  "output_sha256": "0f9bcce9254ab1b5b77f8ba830378cb9af0c469030002ca7bc3198997557af43",
+  "total": 3232,
+  "status_counts": {
+    "hold": 1504,
+    "candidate": 1218,
+    "review": 510
+  },
+  "status_changes": {
+    "hold->hold": 1504,
+    "candidate->candidate": 1218,
+    "review->review": 490,
+    "candidate->review": 20
+  },
+  "new_signals": {
+    "synthetic_or_generated_claim": 158,
+    "extraction_or_ocr_claim": 44,
+    "sensitive_content_review": 77
+  },
+  "limitation": "Offline metadata reclassification only; old inventory may be stale, tags and short descriptions are not source or license clearance."
+}
