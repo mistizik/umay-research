@@ -23,7 +23,7 @@ class InspectTest(unittest.TestCase):
         self.assertIn('config=20231201.tr',fetch.call_args_list[1].args[0])
 
     def test_old_results_do_not_skip_corrected_scan(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
             root=Path(tmp); old=root/'icerik-onizleme.jsonl'
             old.write_text(json.dumps({'id':'a/b'})+'\n')
             source=root/'candidates.jsonl'
