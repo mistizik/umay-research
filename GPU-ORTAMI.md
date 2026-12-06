@@ -16,6 +16,32 @@
 
 [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) Apache-2.0 lisanslı bir **adaydır**; seçilmiş Umay temeli değildir. Önce modelin Türkçe belge kalitesi, ağırlık lisansının dağıtım şartları, 4 bit çıkarım hızı ve gerçek QLoRA bellek sınırı ölçülecek. Hazır temel ağırlıkların lisansı Mistizik'in özel lisansıyla değiştirilemez. GGUF biçimindeki çıkarım ve 4 bit QLoRA eğitimi ayrı deneyler olarak raporlanmalı.
 
+## Mistral NeMo 12B bağlam ve BF16 eğitimi
+
+[Mistral NeMo Instruct 12B](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407) Apache-2.0 lisanslı, 128k bağlamda eğitilmiş bir adaydır; Mistral'ın güncel dokümanı modeli deprecated olarak işaretleyip yeni entegrasyonlar için 8B modelini önerir. Kartın yayınladığı çok dilli benchmark listesinde Türkçe yoktur. Bu nedenle tam 12B tercihi, Türkçe belge kalitesinin güçlü olduğu varsayımı değildir.
+
+Model yapılandırmasında 40 katman, katman başına 8 KV başlığı ve 128 boyutlu başlık bulunur. Tek istek, BF16 KV önbelleği için teorik bellek `token × katman × KV başlığı × başlık boyutu × K/V (2) × 2 bayt` ile hesaplanır:
+
+| Bağlam | Yaklaşık BF16 KV önbelleği / tek dizi |
+|---:|---:|
+| 4k | 0,625 GiB |
+| 8k | 1,25 GiB |
+| 32k | 5 GiB |
+| 128k | 20 GiB |
+| 256k | 40 GiB |
+
+Bunlara ağırlıklar, dikkat çalışma alanı, tokenizer, CUDA ve eğitim aktivasyonları dahil değildir. 256k, modelin belgelenen 128k eğitim bağlamını da aşar. Bu kartta 256k çıkarım/eğitim hedefi gerçekçi değil; bağlamı görev testlerinde ihtiyaç kadar seçip ölçmek gerekir. Düşük bit KV önbelleği sayıyı azaltır, fakat 4-bit KV 256k'da bile yaklaşık 10 GiB teorik alır ve kalite/uygulama desteği ayrıca doğrulanmalıdır.
+
+BF16 modeli katmanlara ayırıp her parçayı bağımsız eğitip sonunda ağırlıkları birleştirmek, normal fine-tuning ile aynı sonucu vermez: her katmanın gradyanı bütün ileri geçiş ve kayıp üzerinden hesaplanır. Model/pipeline parallelism farklı cihazlara katmanları dağıtır; tek 4060'a ek VRAM kazandırmaz. CPU/NVMe offload mümkün yöntemdir ama veri aktarım ve hesap hızı maliyeti vardır. Gradient checkpointing aktivasyon belleğini düşürürken hesaplamayı tekrarlar, ağırlıkları/optimizer durumlarını yok etmez. Bu makinede QLoRA en makul ilk eğitim yoludur.
+
+## 12B QLoRA donanım denemesi
+
+6 Aralık'ta [Mistral NeMo Instruct 12B'nin sabitlenmiş 4-bit bitsandbytes checkpoint'i](https://huggingface.co/unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit/tree/a8e82a934394c6858f5ee545fa55e1e8cc67065f) RTX 4060'da yüklendi. Gerçek korpus kullanmadan, yapay Türkçe örneği 128 tokene kesilerek batch 1, rank 4 q/v LoRA ve gradient checkpointing ile **tek optimizer adımı tamamlandı**; loss sonluydu ve 2.457.600 adaptör parametresi değişti. Model yükleme dahil geçen toplam süre 225,12 saniyeydi; bu tek adımın saf eğitim süresi değildir.
+
+PyTorch tepe ayrılmış/rezerve bellek sayaçları sırasıyla 12,36/13,77 GB raporladı; bunlar kartın toplam 8,59 GB kapasitesini aştığı için fiziksel VRAM ölçümü olarak geçerli değil. Çalışma sırasında gözlenen `nvidia-smi` kullanımı 7.881 MiB'ye kadar çıktı (bir anlık örnek; sürekli izlenen tepe değil). Bu WSL ortamındaki sayaç/host bellek davranışını ayrıca incelemek gerekir. Sonuç: **bu yapılandırmada en az bir kısa adım çalıştı**, ancak VRAM baş boşluğu yok denecek kadar azdı; 128 tokende bile pratik hız veya uzun süreli kararlılık kanıtlanmadı. 256k bağlam bu deneyde denenmedi ve yukarıdaki KV/aktivasyon hesabıyla 8GB cihaz için uygun görünmüyor. Model instruct checkpoint olduğu için bu yalnızca kapasite smoke testidir; Umay'ın temel modeli ya da eğitim verisi kararı değildir.
+
+Deneyi [yeniden çalıştıran betik](qlora_model_probe.py) ve [ham sayısal rapor](reports/qlora-12b-fit-20261206.json) kaynak özeti, donanım, paket sürümleri ve hataları kaydeder. Harici 4-bit checkpoint araştırma önbelleğinde kalır, GitHub'a eklenmez.
+
 Uzak ortam `$HOME/mistizik/ml-env` altında; PyTorch ve tokenizer bağımlılıkları proje altındaki ayrı dizinlere `.pth` ile bağlanmıştır. Sürücü WSL üzerinden sağlandığı için Linux içinde ayrı NVIDIA sürücüsü kurulmadı. Yalnızca `nvidia-smi` görülmesi PyTorch eğitimini doğrulamaz; gerçek GPU işlemi de denenmiştir.
 
 ## 4-bit LoRA ortam testi

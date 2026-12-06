@@ -178,3 +178,7 @@ Komut Qwen tokenizer dosyalarının sabit sürümde yerel önbellekte bulunması
 ## Katman tekrarının üç tohumlu pilotu
 
 [Araştırma notu](../KATMAN-TEKRARI.md), üç benzersiz bloğun üç veya dokuz kez ve dokuz benzersiz bloğun dokuz kez uygulandığı küçük deneyi, önceki çalışmaları ve sınırlamaları açıklar. Tohum bazındaki raporlar: [3 blok/3 uygulama: 42](depth-pilot-shallow3-seed-42.json), [43](depth-pilot-shallow3-seed-43.json), [44](depth-pilot-shallow3-seed-44.json); [3 blok/9 uygulama: 42](depth-pilot-shared3x3-seed-42.json), [43](depth-pilot-shared3x3-seed-43.json), [44](depth-pilot-shared3x3-seed-44.json); [9 blok/9 uygulama: 42](depth-pilot-deep9-seed-42.json), [43](depth-pilot-deep9-seed-43.json), [44](depth-pilot-deep9-seed-44.json). Aynı belgeler ve tokenizer kullanıldı; eşit hesap süresi kullanılmadı. Bu deney nihai Umay mimarisini veya zekâ düzeyini belirlemez.
+
+## Mistral NeMo 12B QLoRA fit denemesi
+
+[Tek sentetik adım raporu](qlora-12b-fit-20261206.json): 128 token, batch 1, rank 4 q/v adaptör, RTX 4060. Adım sonlu kayıp ve değişen adaptör ağırlıklarıyla tamamlandı; 225 saniye model yükleme süresini de içerir. PyTorch tepe VRAM sayacı kart kapasitesini aştığından rapordaki sayaç fiziksel tepe olarak yorumlanmamalı; çalışma sırasındaki bir `nvidia-smi` örneği 7.881 MiB kullanım gösterdi. [Deney betiği](../qlora_model_probe.py). Bu başarı kalite, eğitim hızı, 256k bağlam, uzun koşu veya 12B'nin üretim eğitimi anlamına gelmez.

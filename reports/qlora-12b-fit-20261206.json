@@ -1,0 +1,23 @@
+{
+  "purpose": "synthetic one-step QLoRA hardware fit probe; not model quality or Umay training",
+  "model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "sequence_length": 128,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "gpu_total_bytes": 8585084928,
+  "gpu_free_before_bytes": 7441743872,
+  "torch": "2.11.0+cu128",
+  "transformers": "5.26.0",
+  "peft": "0.22.0",
+  "bitsandbytes": "0.50.2",
+  "status": "passed",
+  "loss": 0.9378064870834351,
+  "trainable_parameters": 2457600,
+  "adapter_weights_changed": true,
+  "peak_allocated_bytes": 12364743680,
+  "peak_reserved_bytes": 13767802880,
+  "seconds": 225.12,
+  "script": "qlora_model_probe.py",
+  "script_sha256": "8b4c1dd3ae8a7aa9e8b9a9620c482fa46bcf92c2715ccf1d77f1a9c2853d3cba",
+  "note": "Elapsed time includes tokenizer and model loading; PyTorch peak CUDA counters exceed reported physical GPU capacity and are not a valid VRAM peak."
+}
