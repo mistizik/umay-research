@@ -6,6 +6,10 @@ Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), 
 
 Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan kaynak kodu erişilebilir araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. İlk sohbet edilebilir Umay için 9–12B parametre hedefleniyor; [GPU sınırı](GPU-ORTAMI.md) ve [katman tekrarı araştırması](KATMAN-TEKRARI.md) bu kararın henüz doğrulanmadığını açıklıyor. Fatrocu ile entegrasyon araştırılacaktır. Model henüz eğitilmemiştir ve sistem gerçek muhasebe işlemlerinde doğrulanmış değildir.
 
+## Bu deponun kapsamı
+
+`umay-research`, tokenizer/veri/model deneylerinin kodu, raporları, kaynakları, kararları ve sınırlamaları için araştırma günlüğüdür. Temel model ağırlıkları, eğitilmiş Umay ağırlıkları ve özel eğitim korpusları bu depoda tutulmaz. Yayımlanabilir model dosyaları, lisans ve kaynak incelemesi uygunsa ayrı bir model deposunda yayımlanır; orijinal temel modelin lisansı korunur ve bu depodaki özel lisansla değiştirilmez. Araştırma ve model aktarımı tamamlandığında sonuçlar, sürüm ve ayrı depo bağlantısı burada son kez belgelenir; ardından bu GitHub deposu arşivlenebilir. Bu aşamalar henüz tamamlanmadı.
+
 ## Çalıştırma
 
 ```sh
