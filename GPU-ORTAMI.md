@@ -8,6 +8,14 @@
 - BF16 desteği PyTorch tarafından `true` olarak bildirildi.
 - Transformers 5.26.0, PEFT 0.22.0, Accelerate 1.16.0 ve bitsandbytes 0.50.2 ile aşağıdaki 4-bit LoRA deneyi çalıştırıldı.
 
+## 9–12B sohbet modeli için bellek sınırı
+
+6 Aralık 2026 ölçümünde kart 8.188 MiB toplam, 6.806 MiB boş VRAM gösterdi; WSL'de 7,7 GiB RAM ve 2 GiB takas vardı. Bu değerler arka plan süreçleriyle değişebilir. 9B ve 12B yoğun modellerin yalnızca BF16 ağırlıkları yaklaşık 18 GB ve 24 GB'dır; gradyan, optimizer ve ara aktivasyonlar dahil değildir. Tam ağırlık eğitimi bu kartta pratik seçenek değildir. 8 bit ağırlıkların yaklaşık 9–12 GB alt sınırı da VRAM'i aşar. 4 bit ham ağırlık alt sınırı yaklaşık 4,5–6 GB'dır; gerçek dosya ve çalışma belleği nicemleme metaverisi, katmanlar, bağlam/aktivasyonlar, adaptör ve CUDA çalışma alanıyla daha büyüktür. 9B QLoRA'nın sığıp sığmayacağı, hangi bağlam uzunluğunda ve hızda çalışacağı **henüz ölçülmedi**; 12B için daha da az alan vardır.
+
+[GGUF](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) esas olarak çalıştırma/depolama formatıdır. [Hugging Face eğitim kılavuzundaki](https://huggingface.co/docs/transformers/main/quantization/finetune) 4 bit QLoRA, donmuş nicemlenmiş temel modele eğitilebilir adaptör ekler; GGUF dosyasının tüm ağırlıklarını eğitmiş olmaz. Uygun yol: lisansı ve kaliteyi onaylanan hazır modelin kendi tokenizer'ıyla kısa bağlamlı QLoRA denemesi, ardından adaptörü temel modelle çalıştırma veya uyumlu GGUF biçiminde yayımlama ve gerçek Türkçe belge görevlerinde karşılaştırma. Özel İye tokenizer'ını hazır modelin eğitimli embedding'leriyle doğrudan değiştirmek bu yolda çalışmaz. Sıfırdan 9–12B eğitim, mevcut küçük pilot korpus ve tek 4060 ile gerçekçi bir ilk sürüm yolu değildir.
+
+[Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) Apache-2.0 lisanslı bir **adaydır**; seçilmiş Umay temeli değildir. Önce modelin Türkçe belge kalitesi, ağırlık lisansının dağıtım şartları, 4 bit çıkarım hızı ve gerçek QLoRA bellek sınırı ölçülecek. Hazır temel ağırlıkların lisansı Mistizik'in özel lisansıyla değiştirilemez. GGUF biçimindeki çıkarım ve 4 bit QLoRA eğitimi ayrı deneyler olarak raporlanmalı.
+
 Uzak ortam `$HOME/mistizik/ml-env` altında; PyTorch ve tokenizer bağımlılıkları proje altındaki ayrı dizinlere `.pth` ile bağlanmıştır. Sürücü WSL üzerinden sağlandığı için Linux içinde ayrı NVIDIA sürücüsü kurulmadı. Yalnızca `nvidia-smi` görülmesi PyTorch eğitimini doğrulamaz; gerçek GPU işlemi de denenmiştir.
 
 ## 4-bit LoRA ortam testi

@@ -2,7 +2,7 @@
 
 ## Amaç
 
-Umay 1.0, Türkçe ağırlıklı iki dilli, 8 GB VRAM hedefli ilk modeldir. WSL üzerindeki RTX 4060 ortamına erişim, küçük ölçekli sıfırdan eğitim ve QLoRA altyapı denemeleri doğrulandı; nihai Umay modeli, mimarisi ve eğitim yöntemi henüz seçilmedi veya eğitilmedi.
+Umay 1.0, Türkçe ağırlıklı iki dilli, 8 GB VRAM hedefli ilk modeldir. İlk sohbet edilebilir sürüm için istenen boyut 9–12 milyar parametredir; bu bir hedef aralığıdır, seçilmiş mimari veya eğitilmiş model değildir. WSL üzerindeki RTX 4060 ortamına erişim, küçük ölçekli sıfırdan eğitim ve QLoRA altyapı denemeleri doğrulandı; nihai Umay modeli, mimarisi ve eğitim yöntemi henüz seçilmedi veya eğitilmedi.
 
 Tokenlaştırıcı adayları için çalışma adları: Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece). İsimler yöntemlerin üstünlüğünü ifade etmez. BPE dilbilgisini bildiği varsayılmaz.
 
@@ -31,7 +31,7 @@ Kullanıcının planladığı model ailesi: Umay → Erlik → Ülgen → Kayra 
 
 ## Gelecek araştırması: Mixture of Experts
 
-MoE'de yönlendirici tokenları seçilen uzman katmanlara gönderir; her token için tüm ağırlıklarla hesap yapılmaz. Bu, toplam parametrenin VRAM'e otomatik sığacağı anlamına gelmez: uzman ağırlıkları bellekte tutulur veya RAM/diskten taşınır ve bu hız maliyeti doğurabilir. Eğitim ve çıkarımın bellek ve hesap gereksinimleri ayrı ölçülmelidir. 8 GB hedefinde küçük yoğun model ve görev araçları ilk karşılaştırma noktasıdır; küçük MoE ancak güvenilir temel ölçümlerden sonra araştırılır. Uzmanların kendiliğinden muhasebe veya başka bir işe ayrışacağı varsayılmaz.
+MoE'de yönlendirici tokenları seçilen uzman katmanlara gönderir; her token için tüm ağırlıklarla hesap yapılmaz. Bu, toplam parametrenin VRAM'e otomatik sığacağı anlamına gelmez: uzman ağırlıkları bellekte tutulur veya RAM/diskten taşınır ve bu hız maliyeti doğurabilir. Eğitim ve çıkarımın bellek ve hesap gereksinimleri ayrı ölçülmelidir. Mimari fikirler önce küçük pilotlarda elenir; ilk sohbet modelinin 9–12B hedefi ve gerçek belge görevleri ayrıca sınanır. MoE ancak güvenilir temel ölçümlerden sonra araştırılır. Uzmanların kendiliğinden muhasebe veya başka bir işe ayrışacağı varsayılmaz.
 
 ## Güncel araştırma durumu — 6 Aralık 2026
 

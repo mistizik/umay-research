@@ -4,7 +4,7 @@ Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), 
 
 ## Uzun vadeli hedef
 
-Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan kaynak kodu erişilebilir araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. Umay ilk model adayıdır; Fatrocu ile entegrasyon araştırılacaktır. Model henüz eğitilmemiştir ve sistem gerçek muhasebe işlemlerinde doğrulanmış değildir.
+Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan kaynak kodu erişilebilir araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. İlk sohbet edilebilir Umay için 9–12B parametre hedefleniyor; [GPU sınırı](GPU-ORTAMI.md) ve [katman tekrarı araştırması](KATMAN-TEKRARI.md) bu kararın henüz doğrulanmadığını açıklıyor. Fatrocu ile entegrasyon araştırılacaktır. Model henüz eğitilmemiştir ve sistem gerçek muhasebe işlemlerinde doğrulanmış değildir.
 
 ## Çalıştırma
 

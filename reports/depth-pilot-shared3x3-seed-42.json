@@ -1,0 +1,73 @@
+{
+  "purpose": "exploratory depth-sharing comparison; not Umay quality or architecture selection",
+  "mode": "shared3x3",
+  "seed": 42,
+  "steps": 500,
+  "train_documents": 500,
+  "train_content_tokens": 56989,
+  "train_excluded": 0,
+  "validation_documents": 232,
+  "validation_excluded": 0,
+  "diagnostic_documents": 485,
+  "diagnostic_excluded": 0,
+  "train_sha256": "3a07bef2bae46837e5166218453b88ce4832c1c039cb8692dd29f73dd45fb391",
+  "validation_sha256": "2b94651b50701c05e8568530fefbe057e28deb081cd47309263c078e21f0b5e1",
+  "diagnostic_sha256": "2507d6bfcd0df6fc75b362847041f630d584c55748f5efc31e522c027b656ac7",
+  "tokenizer_sha256": "ee56af6da5140f74e37388e4a191ef85cfd3ec9886f405dcd6455a25d82af89f",
+  "script_sha256": "45354e5748bd975416ca606249f78edc0997c0ad9d032eb58626e06290ea70dd",
+  "evaluation_helper_sha256": "bbfdffef50f36bc8a5624067a56e313ff91f18b4db8f4e340344c7a6128f35cf",
+  "unique_parameters": 4679936,
+  "executed_blocks": 9,
+  "unique_blocks": 3,
+  "train_seconds": 10.814,
+  "first_loss": 9.060133934020996,
+  "last_loss": 7.981415748596191,
+  "peak_allocated_bytes": 196665344,
+  "peak_reserved_bytes": 251658240,
+  "gpu_free_before_bytes": 7441743872,
+  "gpu_total_bytes": 8585084928,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "transformers": "5.26.0",
+  "tokenizers": "0.23.3",
+  "validation": {
+    "tr:encyclopedia": {
+      "documents": 84,
+      "bytes": 38802,
+      "tokens": 11186,
+      "negative_log_likelihood": 84547.42797374725,
+      "bits_per_byte": 3.1435532977073857
+    },
+    "tr:synthetic_documents": {
+      "documents": 33,
+      "bytes": 15594,
+      "tokens": 4882,
+      "negative_log_likelihood": 31700.438732147217,
+      "bits_per_byte": 2.932798881164115
+    },
+    "tr:synthetic_dialogue": {
+      "documents": 73,
+      "bytes": 23253,
+      "tokens": 4889,
+      "negative_log_likelihood": 33905.9749712944,
+      "bits_per_byte": 2.1036417643999377
+    },
+    "en:encyclopedia": {
+      "documents": 42,
+      "bytes": 19432,
+      "tokens": 6761,
+      "negative_log_likelihood": 51484.57258796692,
+      "bits_per_byte": 3.8223825419384387
+    }
+  },
+  "diagnostic": {
+    "tr:wikisource": {
+      "documents": 485,
+      "bytes": 231152,
+      "tokens": 84846,
+      "negative_log_likelihood": 654394.7579021454,
+      "bits_per_byte": 4.084291167756104
+    }
+  }
+}

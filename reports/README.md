@@ -174,3 +174,7 @@ Sözlük boyutu farkı küçük model tasarımında maliyet doğurabilir: örnek
 ```
 
 Komut Qwen tokenizer dosyalarının sabit sürümde yerel önbellekte bulunmasını gerektirir; model ağırlığı indirmez veya eğitmez. Ham korpus ve tokenizer dosyaları, kaynak/mahremiyet incelemesi yapılmadan yayımlanmaz.
+
+## Katman tekrarının üç tohumlu pilotu
+
+[Araştırma notu](../KATMAN-TEKRARI.md), üç benzersiz bloğun üç veya dokuz kez ve dokuz benzersiz bloğun dokuz kez uygulandığı küçük deneyi, önceki çalışmaları ve sınırlamaları açıklar. Tohum bazındaki raporlar: [3 blok/3 uygulama: 42](depth-pilot-shallow3-seed-42.json), [43](depth-pilot-shallow3-seed-43.json), [44](depth-pilot-shallow3-seed-44.json); [3 blok/9 uygulama: 42](depth-pilot-shared3x3-seed-42.json), [43](depth-pilot-shared3x3-seed-43.json), [44](depth-pilot-shared3x3-seed-44.json); [9 blok/9 uygulama: 42](depth-pilot-deep9-seed-42.json), [43](depth-pilot-deep9-seed-43.json), [44](depth-pilot-deep9-seed-44.json). Aynı belgeler ve tokenizer kullanıldı; eşit hesap süresi kullanılmadı. Bu deney nihai Umay mimarisini veya zekâ düzeyini belirlemez.
