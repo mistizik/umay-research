@@ -125,3 +125,15 @@ python audit_parquet_candidate.py data/quarantine-turkish-sentences-64f01804 dat
 **Ethosoft/Turkish_corpus** kartta 6,65 milyon satır / 9.310.333.786 bayt ve MIT derleme lisansı bildiriyor; aynı kart üst kaynak şartlarının ayrıca incelenmesini istiyor. Metaveri şeması `source_dataset/config/split/field` sağlıyor. Viewer'dan yalnızca 400 satır örneklenebildi; sekiz aralıklı istekte 422 döndü ve başarılı örneklerin hepsi `ytu-ce-cosmos/Cosmos-Turkish-Corpus-v1.0` kaynağındandı. Bu örneklerin altısında e-posta biçimi eşleşti. Bu, temsilî veya eğitim için temiz bir örnek değildir. [Kaynak kartı](https://huggingface.co/datasets/Ethosoft/Turkish_corpus).
 
 Örnekler yalnızca otomatik ön taramadır; ham metin rapora yazılmadı. Üç adayın hiçbiri şu aşamada eğitim için onaylanmadı. Sayısal örnekleme, kaynak lisansları/hakları, kapsamlı mahremiyet, içerik kalitesi veya benchmark sızıntısı incelemesinin yerini almaz. Ayrıntılar: [ham metin içermeyen örnekleme raporu](reports/source-candidate-review-20261207.json).
+
+### Karantina indirimi sonrası denetim
+
+İndirmenin tamamlandığı doğrulandıktan sonra sabit manifestteki 203 shard için bütünlük/şema/Parquet taraması, metin uzunluğu ve kalite skoru histogramları, yayıncının tekrar kümeleri ve sınırlı desen mahremiyet sayımları alınabilir. Araç ham metni yazmaz, shard SHA-256 değerlerini raporlar; eksik/bozuk shard veya manifest uyuşmazlığında `incomplete` üretip çıkış kodu 2 verir. SHA alma ve Parquet taraması veriyi iki kez diskten okuduğundan indirme sürerken çalıştırılmamalı; servis ve diske gereksiz yük bindirmemek için yalnızca indirme bittikten sonra çalıştırılmalı:
+
+```sh
+python audit_fineweb2.py /home/architect/mistizik-data/quarantine/turkishfineweb2-cleaned --output /home/architect/mistizik-data/quarantine/turkishfineweb2-cleaned/audit-20261207.json
+```
+
+PyArrow kurulu olmalıdır. `integrity_complete` yalnızca sabit 203 dosyanın boyut, SHA-256, footer, şema ve metin sütunu taramasının tamamlandığını gösterir; lisans, mahremiyet, kalite veya eğitim onayı değildir. Bu tarama henüz uzak sunucuda çalıştırılmadı.
+
+7 Aralık'taki devam kontrolünde sunucunun SSH portu açıktı, ancak bu ortamın anahtarı `Permission denied (publickey,password)` yanıtı aldı. Yerel makinede indirici süreci de görünmedi; bu, sunucuda indirme sürecinin durduğu anlamına gelmez. Son doğrulanmış uzak indirme bilgisi yukarıdaki 6 Aralık tarihli anlık görüntüdür ve güncel durum yerine kullanılamaz.

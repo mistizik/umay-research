@@ -51,4 +51,6 @@ Mevcut korpus `reports/corpus-quality-audit-20261207.json` ile bütünlük ve s�
 
 7 Aralık 2026'da veri yazımındaki sabit 20 GB tavan kaldırıldı. Yazıcı, gerçek dosya sistemi boş alanı 5 GB rezervin altına inecekse yazmayı durdurur. Bu değişiklik mevcut `corpus.py` örnekleme hattını tam-dataset indiricisine dönüştürmez; seçilmiş sayfalardan kısa pencereler almaya devam eder.
 
+FineWeb2 için revizyon/203 shard doğrulamalı, ham metin saklamayan [tam korpus denetim aracı](audit_fineweb2.py) eklendi. SHA-256 ve Parquet taraması iki kez disk okuması yaptığı için yalnızca indirme bittikten sonra çalıştırılmalı; henüz çalıştırılmadı. Uzak SSH anahtar doğrulaması bu ortamda reddedildiğinden indirme ilerlemesi güncel değil.
+
 12B QLoRA için araştırma temelli aşamalı eğitim planı [EGITIM-STRATEJISI.md](EGITIM-STRATEJISI.md) dosyasına eklendi. Öneri, tokenizer/veri/model seçimlerini kanıtla ayrı ayrı doğrulamayı ve 128k bağlamı eğitim dizisi varsaymamayı esas alır; model veya veri henüz eğitim onayı almış değildir.
