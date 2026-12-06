@@ -1,0 +1,23 @@
+{
+  "method": "5-word shingle set Jaccard; minimum 10 unique shingles; train vs validation only",
+  "sha256": {
+    "train": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+    "validation": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23"
+  },
+  "groups": {
+    "tr:encyclopedia": {
+      "documents": 88,
+      "too_short": 8,
+      "at_least_0.7": 2
+    },
+    "tr:synthetic_documents": {
+      "documents": 84
+    },
+    "tr:synthetic_dialogue": {
+      "documents": 129
+    },
+    "en:encyclopedia": {
+      "documents": 66
+    }
+  }
+}

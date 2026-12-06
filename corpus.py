@@ -114,6 +114,17 @@ def simhash(text):
     return sum((1 << bit) for bit, weight in enumerate(vector) if weight >= 0)
 
 
+def word_shingles(text):
+    words = re.findall(r'\w+', text.casefold())
+    return {' '.join(words[i:i+5]) for i in range(len(words)-4)}
+
+
+def near_shingle_match(shingles, index, previous):
+    if len(shingles) < 10: return False
+    candidates = {i for shingle in shingles for i in index.get(shingle, ())}
+    return any(len(shingles & previous[i]) / len(shingles | previous[i]) >= .8 for i in candidates)
+
+
 def split_key(doc_id):
     n = int(hashlib.sha256(doc_id.encode()).hexdigest()[:8],16) % 100
     return 'test' if n < 10 else ('validation' if n < 20 else 'train')
@@ -130,11 +141,12 @@ def make_run(pages):
               'sources':[], 'failures':[], 'status':'running', 'limitations':[
                   'Dataset Viewer rows are not revision-pinned; recorded Hub SHA is observational only.',
                   'Evenly spaced pages and deterministic 512-character windows are sampled; not representative. External benchmark contamination not checked.',
-                  'Exact duplicates and close SimHash matches removed; other near duplicates may remain.',
+                  'Exact duplicates, close SimHash and 5-word shingle Jaccard >= 0.8 matches (minimum 10 shingles) removed; other near duplicates may remain. First accepted record wins.',
                   'Email and Turkish-mobile patterns are screened in Wikipedia; this is not comprehensive personal-data detection.',
                   'Source licenses, rights and personal-data claims require further review before model publication.']}
     seen = set()
     bands = defaultdict(list)
+    shingle_index, previous_shingles = defaultdict(list), []
     duplicates = Counter()
     privacy_skipped = Counter()
     size_cache = {}
@@ -173,7 +185,13 @@ def make_run(pages):
                             for band in range(4): possible.update(bands[(band,(signature >> (band*16)) & 65535)])
                         if any((signature ^ other).bit_count() <= 3 and .8 <= len(text) / length <= 1.25 for other,length in possible):
                             duplicates['near_simhash'] += 1; continue
+                        shingles = word_shingles(text)
+                        if near_shingle_match(shingles, shingle_index, previous_shingles):
+                            duplicates['near_shingles'] += 1; continue
                         seen.add(digest)
+                        if len(shingles) >= 10:
+                            for shingle in shingles: shingle_index[shingle].append(len(previous_shingles))
+                            previous_shingles.append(shingles)
                         if signature is not None:
                             for band in range(4): bands[(band,(signature >> (band*16)) & 65535)].append((signature,len(text)))
                         identifier = str(row.get('id') or row.get('conversation_id') or entry['row_idx'])

@@ -41,6 +41,13 @@ class CorpusTest(unittest.TestCase):
                 second=corpus.cached_page(spec,'train',0,'sha1')
                 self.assertEqual(first,second); self.assertEqual(fetch.call_count,1)
                 self.assertNotIn('image',first['rows'][0]['row'])
+    def test_shingles_detect_near_duplicate_not_unrelated_or_short_text(self):
+        original = ' '.join(f'kelime{i}' for i in range(50))
+        shingles = corpus.word_shingles(original)
+        index = {s:[0] for s in shingles}
+        self.assertTrue(corpus.near_shingle_match(corpus.word_shingles(original + ' yeni'), index, [shingles]))
+        self.assertFalse(corpus.near_shingle_match(corpus.word_shingles(' '.join(f'baska{i}' for i in range(50))), index, [shingles]))
+        self.assertFalse(corpus.near_shingle_match(corpus.word_shingles('bir iki üç dört beş'), index, [shingles]))
     def test_rate_limit_waits_and_retries(self):
         import urllib.error
         from email.message import Message
