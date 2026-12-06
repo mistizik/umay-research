@@ -71,6 +71,21 @@ def select_training(rows, steps, seed):
     return selected[:steps]
 
 
+def select_fixed_bytes(rows, target_bytes, seed):
+    if target_bytes < 1: raise ValueError('Target bytes must be positive')
+    candidates = list(rows)
+    random.Random(seed).shuffle(candidates)
+    selected, consumed = [], 0
+    for row in candidates:
+        size = row['bytes']
+        if size < 1: raise ValueError('Training document byte count must be positive')
+        if consumed + size <= target_bytes:
+            selected.append(row)
+            consumed += size
+    if not selected: raise ValueError('Target bytes are smaller than every shared training document')
+    return selected, consumed
+
+
 def pack_fixed_tokens(rows, name, bos, steps, block_tokens=1023):
     if steps < 1: raise ValueError('Steps must be positive')
     required = steps * block_tokens
@@ -93,10 +108,13 @@ def main():
     p.add_argument('--tokenizers', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--steps', type=int, default=100, help='Optimizer steps per tokenizer')
-    p.add_argument('--budget-mode', choices=['document_steps', 'fixed_tokens'], default='document_steps')
+    p.add_argument('--budget-mode', choices=['document_steps', 'fixed_tokens', 'fixed_bytes'], default='document_steps')
+    p.add_argument('--target-bytes', type=int, help='Raw UTF-8 training-byte budget for fixed_bytes mode')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--diagnostic', type=Path, help='Optional complete external diagnostic directory')
     args = p.parse_args()
+    if args.budget_mode == 'fixed_bytes' and (args.target_bytes is None or args.target_bytes < 1):
+        p.error('--budget-mode fixed_bytes requires a positive --target-bytes')
     if not torch.cuda.is_available(): raise SystemExit('CUDA required')
     verify(args.corpus)
     names = ('bpe', 'wordpiece', 'unigram')
@@ -129,8 +147,10 @@ def main():
               'tokenizer_sha256': {name: digest(path) for name, path in paths.items()},
               'train_documents': len(train), 'validation_documents': len(validation),
               'train_excluded': train_excluded, 'validation_excluded': validation_excluded,
-              'steps_per_model': args.steps, 'budget_mode': args.budget_mode,
+              'steps_per_model': args.steps if args.budget_mode != 'fixed_bytes' else None,
+              'budget_mode': args.budget_mode,
               'target_train_tokens_per_model': args.steps * 1023 if args.budget_mode == 'fixed_tokens' else None,
+              'target_train_bytes_per_model': args.target_bytes if args.budget_mode == 'fixed_bytes' else None,
               'seed': args.seed, 'batch_size': 1, 'max_content_tokens': 1023,
               'learning_rate': 0.0003, 'gpu': torch.cuda.get_device_name(device), 'torch': torch.__version__,
               'cuda': torch.version.cuda, 'transformers': transformers.__version__, 'tokenizers': tokenizers.__version__,
@@ -146,11 +166,16 @@ def main():
             model = GPT2LMHeadModel(config).to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003)
             bos = models[name].token_to_id('[UNK]')
-            model_train, documents_used = (pack_fixed_tokens(train, name, bos, args.steps)
-                                           if args.budget_mode == 'fixed_tokens' else (train, len(train)))
+            if args.budget_mode == 'fixed_tokens':
+                model_train, documents_used = pack_fixed_tokens(train, name, bos, args.steps)
+            elif args.budget_mode == 'fixed_bytes':
+                model_train, _ = select_fixed_bytes(train, args.target_bytes, args.seed)
+                documents_used = len(model_train)
+            else:
+                model_train, documents_used = train, len(train)
             model.train()
             started = time.perf_counter()
-            train_tokens = 0
+            train_tokens = train_bytes = 0
             for row in model_train:
                 ids = row['ids'][name]
                 inputs = torch.tensor([[bos] + ids], dtype=torch.long, device=device)
@@ -160,11 +185,14 @@ def main():
                 loss.backward()
                 optimizer.step()
                 train_tokens += len(ids)
+                train_bytes += row['bytes']
             torch.cuda.synchronize(device)
             elapsed = time.perf_counter() - started
             groups = evaluate(model, validation, name, bos, device)
             report['results'][name] = {'parameters': sum(p.numel() for p in model.parameters()),
-                                       'train_tokens': train_tokens, 'train_documents_consumed': documents_used,
+                                       'train_tokens': train_tokens, 'train_bytes': train_bytes,
+                                       'train_documents_consumed': documents_used,
+                                       'optimizer_steps': len(model_train),
                                        'train_seconds': round(elapsed, 3),
                                        'peak_allocated_bytes': torch.cuda.max_memory_allocated(device),
                                        'groups': groups}

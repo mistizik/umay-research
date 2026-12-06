@@ -4,13 +4,21 @@ Bu bir **altyapı ve küçük ölçekli ön deneydir**; yöntem veya model kalit
 
 ## Karşılaştırma bütçesi notu
 
-Önceki model pilotları eşit sayıda belge/adım kullandı; tokenizer'lar aynı metinleri farklı sayıda tokene ayırdığı için işlenen eğitim tokenı ve gerçek hesap miktarı eşit değildi. `tokenizer_lm_pilot.py` artık `--budget-mode fixed_tokens` seçeneğiyle her tokenizer'a aynı sayıda sabit 1.023-token eğitim bloğu verir. Böylece optimizer adımı, dizi uzunluğu ve hedef token sayısı eşitlenerek yaklaşık eğitim hesabı karşılaştırılır; daha az token kullanan tokenizer aynı token bütçesinde daha çok kaynak metni görebilir. Rapor, her yöntemde kaç kaynak belgenin kullanıldığını da verir. Bu seçenek henüz GPU'da çalıştırılmadı; eski raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
+Önceki model pilotları eşit sayıda belge/adım kullandı; tokenizer'lar aynı metinleri farklı sayıda tokene ayırdığı için işlenen eğitim tokenı ve gerçek hesap miktarı eşit değildi. `tokenizer_lm_pilot.py` artık `--budget-mode fixed_tokens` seçeneğiyle her tokenizer'a aynı sayıda sabit 1.023-token eğitim bloğu verir. Böylece optimizer adımı, dizi uzunluğu ve hedef token sayısı eşitlenerek yaklaşık eğitim hesabı karşılaştırılır; daha az token kullanan tokenizer aynı token bütçesinde daha çok kaynak metni görebilir. `fixed_bytes` seçeneği ise aynı ortak belge örneklerini ve ham UTF-8 bayt bütçesini kullanır; optimizer adımı belge sayısına göre eşit kalır, token sayısı ve hesap miktarı tokenizer'a göre değişebilir. Rapor her adayın gerçekten kullandığı token, bayt, belge ve optimizer adımı sayısını verir. Bu seçenekler henüz GPU'da çalıştırılmadı; eski raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
 
 Yeni, boş bir rapor dosyasıyla örnek koşu:
 
 ```sh
 python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output reports/fixed-budget-yeni.json --steps 100 --budget-mode fixed_tokens --seed 42
 ```
+
+Ham metin maruziyeti kontrolü için, ortak train bölümünün büyüklüğüne uygun bir bayt hedefi seçerek:
+
+```sh
+python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output reports/fixed-bytes-yeni.json --budget-mode fixed_bytes --target-bytes 100000 --seed 42
+```
+
+Belge bütünlüğünü korumak için seçilen toplam bayt hedefin altında kalabilir; gerçek toplam raporda yazılır. `fixed_bytes` eşit hesap deneyi değildir, `fixed_tokens` da her adayın aynı ham metni gördüğü anlamına gelmez. İki koşulu yan yana raporlayıp verimlilik ile kaliteyi ayrı yorumla.
 
 Bu küçük GPT-2 pilotu CUDA gerektirir. Eşit token bütçesi eşit parametre sayılı mimaride yaklaşık hesap eşitliği sağlar; veri çeşitliliği/kalitesi veya gerçek 12B kalite eşitliği sağlamaz. Gerçek Türkçe görevleri ve bağımsız test kümesi hâlâ gerekir.
 

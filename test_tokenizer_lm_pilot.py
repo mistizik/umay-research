@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import torch
 from transformers import GPT2Config, GPT2LMHeadModel
-from tokenizer_lm_pilot import prepare, evaluate, select_training, load_diagnostic
+from tokenizer_lm_pilot import prepare, evaluate, select_training, select_fixed_bytes, load_diagnostic
 
 
 class PilotTest(unittest.TestCase):
@@ -28,6 +28,19 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(rows,list(range(20)))
         with self.assertRaises(ValueError): select_training(rows,21,42)
         with self.assertRaises(ValueError): select_training(rows,0,42)
+
+    def test_fixed_byte_selection_is_reproducible_and_within_budget(self):
+        rows=[{'text':text,'bytes':size} for text,size in [('a',4),('b',3),('c',2)]]
+        selected,consumed=select_fixed_bytes(rows,6,42)
+        again,_=select_fixed_bytes(rows,6,42)
+        self.assertEqual(selected,again)
+        self.assertEqual(consumed,sum(row['bytes'] for row in selected))
+        self.assertLessEqual(consumed,6)
+        self.assertEqual(rows,[{'text':text,'bytes':size} for text,size in [('a',4),('b',3),('c',2)]])
+        with self.assertRaisesRegex(ValueError,'smaller than every'):
+            select_fixed_bytes(rows,1,42)
+        with self.assertRaisesRegex(ValueError,'positive'):
+            select_fixed_bytes(rows,0,42)
 
     def test_selects_same_complete_lossless_documents(self):
         class FakeTokenizer:
