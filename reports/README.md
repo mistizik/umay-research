@@ -125,3 +125,24 @@ Yukarıdaki üç 500-adımlık model deneyi aynı tohumlar, eğitim dosyaları v
 Değerler önceki pilotta tarif edilen tek token dizisinin bit/bayt kaybıdır; düşük daha iyidir. BPE–Unigram sıralaması tohuma göre değişmektedir. İki yöntemin ortalamalarının yakınlığı, bu kadar küçük örnek ve üç tohumla eşdeğerlik veya üstünlük kanıtı değildir. Bu kez aynı makine ve dosyalarla tekrarlanan üç koşunun önceki doğrulama değerleri birebir aynı çıktı; farklı donanım veya yazılım sürümleri için deterministiklik garantisi yoktur. Daha önce incelenmiş ve sistematik seçilmiş Wikisource parçaları bağımsız nihai test değildir; kaynak hakları, olası örtüşmeler ve temsil sınırlamaları yukarıda geçerlidir. Belge anlama, muhasebe doğruluğu ve gerçek kullanım başarısı ölçülmedi.
 
 Ham metin içermeyen koşu raporları: [42](wikisource-model-seed-42-20261206.json), [43](wikisource-model-seed-43-20261206.json), [44](wikisource-model-seed-44-20261206.json). Önceki model pilotu komutuna `--diagnostic data/wikisource-tani --steps 500 --seed 42` eklenerek denenebilir; bu dizinde `probe.jsonl` ve onun `manifest.json` dosyası bulunmalıdır. Program farklı korpus veya değiştirilmiş tanı dosyasını reddeder.
+
+## Mevcut çok dilli tokenizer ile karşılaştırma
+
+Üç aday ayrıca [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) tokenizer'ının `7ae557604adf67be50417f59c2c2f167def9a775` sürümüyle aynı metinlerde karşılaştırıldı. Adaylar 8.000, Qwen tokenizer'ı ek tokenlar dahil 151.665 sözlük öğesi içerir; eğitim verileri ve amaçları da farklıdır. Qwen dosyaları mevcut önbellekten, ağ erişimi olmadan okundu; kaynak dosyaların ve kullanılan backend'in özetleri [raporda](tokenizer-qwen-baseline-verified-20261206.json) kayıtlıdır. Qwen'in genel API'si ve ölçümde kullanılan backend'i 141 doğrulama ve 485 Wikisource belgesinde aynı token ID'lerini ve çözülmüş metni verdi.
+
+| Tokenizer | Pilot Türkçe doğrulama — 115 belge | Pilot İngilizce doğrulama — 26 belge | Wikisource tanısı — 485 belge |
+|---|---:|---:|---:|
+| BPE | 0,2757 | 0,3543 | 0,3723 |
+| WordPiece | 0,2787 | 0,3565 | 0,3761 |
+| Unigram | 0,3255 | 0,3790 | 0,3931 |
+| Qwen2.5 | 0,3863 | 0,2406 | 0,3619 |
+
+Hücreler token/UTF-8 bayttır; metnin kayıpsız dönüşü bu örneklerin hepsinde başarılıydı. Qwen'de açık bir bilinmeyen tokenı yapılandırılmadığından rapordaki bilinmeyen sayısı sıfır yerine `null` bırakıldı. Pilot Türkçenin büyük kısmı sentetik belge/diyalogdur; Wikisource farklı türde bir kaynaktır. Sonuçlar kaynak türüne göre değişmektedir ve önceki tanı kümesi artık bağımsız nihai test değildir.
+
+Sözlük boyutu farkı küçük model tasarımında maliyet doğurabilir: örnek olarak 256 boyutlu, FP16 ve giriş/çıkış ağırlıkları ortak tek embedding matrisinde 151.665 yerine 8.000 satır kullanmak yaklaşık 70,15 MiB fark eder. Bu yalnızca matris hesabıdır; gerçek Qwen yapılandırması, optimizer, çıktı katmanı ve diğer bellek kullanımları farklıdır. Daha az token tek başına daha iyi model, görev başarısı, eşit hesap maliyeti veya lisans uyumluluğu kanıtı değildir. Önceden eğitilmiş Qwen modeline başka tokenizer doğrudan takılamaz.
+
+```sh
+~/mistizik/ml-env/bin/python baseline_tokenizers.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --diagnostic data/wikisource-tani --output data/qwen-karsilastirma-yeni.json
+```
+
+Komut Qwen tokenizer dosyalarının sabit sürümde yerel önbellekte bulunmasını gerektirir; model ağırlığı indirmez veya eğitmez. Ham korpus ve tokenizer dosyaları, kaynak/mahremiyet incelemesi yapılmadan yayımlanmaz.

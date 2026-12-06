@@ -1,0 +1,303 @@
+{
+  "purpose": "exploratory tokenizer compression and roundtrip comparison; vocabularies and training data differ",
+  "script_sha256": "ea6b7f8d9efe66147d33592a691f62911924bbfa8bbf7221651ffc756906ec17",
+  "baseline": "Qwen/Qwen2.5-0.5B-Instruct",
+  "baseline_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "baseline_asset_sha256": {
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+  },
+  "baseline_backend_sha256": "e360e6f6266884e6667874f3a7d158ca20c4639e2e1dc80427e1edc2c69a38c7",
+  "candidate_sha256": {
+    "bpe": "3db33e641f6435736c20c4590b555c2a58d5809fec6051eaf0030118e433bb30",
+    "wordpiece": "8d4467b1bf5dc8fb85efd6a6de6132dc27457b5e8e1848680cc26ec2cc87fa77",
+    "unigram": "01ddbe2ed5ba26ecc7b2ef6fc9ff24deb0238fe07f95cf3a49ab858a29a58b9a"
+  },
+  "train_sha256": "6b05dbde754c83f3198da43bfad6ed81994f5ac67e0261255479aa5a4d22c357",
+  "validation_sha256": "4fd83fbb21b236f4290552d9971bce794886891bdb832cb25217f58288e84127",
+  "diagnostic_sha256": "2507d6bfcd0df6fc75b362847041f630d584c55748f5efc31e522c027b656ac7",
+  "transformers": "5.26.0",
+  "tokenizers": "0.23.3",
+  "backend_checked_documents": {
+    "validation": 141,
+    "diagnostic": 485
+  },
+  "validation": {
+    "bpe": {
+      "vocab_size": 8000,
+      "unknown_token_configured": true,
+      "groups": {
+        "tr": {
+          "documents": 115,
+          "bytes": 46764,
+          "tokens": 12893,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:encyclopedia": {
+          "documents": 31,
+          "bytes": 15591,
+          "tokens": 4845,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_documents": {
+          "documents": 33,
+          "bytes": 15594,
+          "tokens": 4725,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51,
+          "bytes": 15579,
+          "tokens": 3323,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4111,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en:encyclopedia": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4111,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "wordpiece": {
+      "vocab_size": 8000,
+      "unknown_token_configured": true,
+      "groups": {
+        "tr": {
+          "documents": 115,
+          "bytes": 46764,
+          "tokens": 13035,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:encyclopedia": {
+          "documents": 31,
+          "bytes": 15591,
+          "tokens": 4919,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_documents": {
+          "documents": 33,
+          "bytes": 15594,
+          "tokens": 4770,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51,
+          "bytes": 15579,
+          "tokens": 3346,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4136,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en:encyclopedia": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4136,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "unigram": {
+      "vocab_size": 8000,
+      "unknown_token_configured": true,
+      "groups": {
+        "tr": {
+          "documents": 115,
+          "bytes": 46764,
+          "tokens": 15223,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:encyclopedia": {
+          "documents": 31,
+          "bytes": 15591,
+          "tokens": 5183,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_documents": {
+          "documents": 33,
+          "bytes": 15594,
+          "tokens": 6027,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51,
+          "bytes": 15579,
+          "tokens": 4013,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4398,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en:encyclopedia": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4398,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "qwen": {
+      "vocab_size": 151665,
+      "unknown_token_configured": false,
+      "groups": {
+        "tr": {
+          "documents": 115,
+          "bytes": 46764,
+          "tokens": 18066,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        },
+        "tr:encyclopedia": {
+          "documents": 31,
+          "bytes": 15591,
+          "tokens": 5361,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        },
+        "tr:synthetic_documents": {
+          "documents": 33,
+          "bytes": 15594,
+          "tokens": 7717,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51,
+          "bytes": 15579,
+          "tokens": 4988,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        },
+        "en": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 2792,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        },
+        "en:encyclopedia": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 2792,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        }
+      }
+    }
+  },
+  "diagnostic": {
+    "bpe": {
+      "vocab_size": 8000,
+      "unknown_token_configured": true,
+      "groups": {
+        "tr": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 86063,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:wikisource": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 86063,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "wordpiece": {
+      "vocab_size": 8000,
+      "unknown_token_configured": true,
+      "groups": {
+        "tr": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 86933,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:wikisource": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 86933,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "unigram": {
+      "vocab_size": 8000,
+      "unknown_token_configured": true,
+      "groups": {
+        "tr": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 90864,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:wikisource": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 90864,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "qwen": {
+      "vocab_size": 151665,
+      "unknown_token_configured": false,
+      "groups": {
+        "tr": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 83643,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        },
+        "tr:wikisource": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 83643,
+          "roundtrip_failures": 0,
+          "unknown_tokens": null
+        }
+      }
+    }
+  }
+}
