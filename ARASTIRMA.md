@@ -2,7 +2,7 @@
 
 ## Amaç
 
-Umay 1.0, Türkçe ağırlıklı iki dilli, 8 GB VRAM hedefli ilk modeldir. İlk sohbet edilebilir sürüm için istenen boyut 9–12 milyar parametredir; bu bir hedef aralığıdır, seçilmiş mimari veya eğitilmiş model değildir. WSL üzerindeki RTX 4060 ortamına erişim, küçük ölçekli sıfırdan eğitim ve QLoRA altyapı denemeleri doğrulandı; nihai Umay modeli, mimarisi ve eğitim yöntemi henüz seçilmedi veya eğitilmedi.
+Umay 1.0, Türkçe ağırlıklı iki dilli ilk model hedefidir. Güncel kullanıcı tercihi 12 milyar parametre, 4-bit QLoRA ve 128k azami bağlamdır; bunlar henüz tamamlanmış eğitim veya doğrulanmış çalışma özellikleri değildir. WSL üzerindeki RTX 4060 ortamına erişim, küçük ölçekli sıfırdan eğitim ve QLoRA altyapı denemeleri doğrulandı; nihai Umay modeli, mimarisi ve eğitim yöntemi henüz seçilmedi veya eğitilmedi.
 
 Tokenlaştırıcı adayları için çalışma adları: Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece). İsimler yöntemlerin üstünlüğünü ifade etmez. BPE dilbilgisini bildiği varsayılmaz.
 
@@ -40,3 +40,10 @@ RTX 4060/8 GB WSL2 ortamında küçük bir sıfırdan model eğitimi, Qwen'in ke
 Farklı ön filtrelerle oluşturulmuş küçük korpuslar, üç tokenizer'ın birden çok tohumla küçük model karşılaştırmaları, Wikisource üzerinde tanı ve Qwen tokenizer referansı [raporlarda](reports/README.md) bulunur. Korpusların büyük bölümü sentetik ve kaynak hakları/mahremiyet incelemesi tamamlanmamıştır. Önceden kullanılan test veya tanı verileri nihai bağımsız değerlendirme sayılmaz. Özel lisans henüz hukuki incelemeden geçmedi.
 
 Eski envanterde aday işaretlenen 1.238 kaynağın tamamına önizleme girişimi yapıldı; bazıları hatalı kaldı. Güncel sayı, HTTP 429 bekleme ve yeniden deneme sınırları [KAYNAKLAR.md](KAYNAKLAR.md) dosyasındadır. Otomatik adaylık eğitim/yayın izni değildir; review/hold kayıtları bu taramaya dahil edilmedi. Sırada daha çeşitli ve izinleri incelenmiş veriler, bağımsız değerlendirme ve karşılaştırılabilir hesap bütçeli gerçek görev deneyleri bulunuyor.
+
+
+## Güncel model hedefi — 7 Aralık 2026
+
+İlk Umay hedefi 12B, 4-bit QLoRA ve 128k azami bağlam olarak belirlendi. 128k, modelin desteklemesi istenen üst bağlam sınırıdır; her eğitim örneğinin 128k olması veya 128k QLoRA eğitiminin donanımda sığdığı henüz doğrulanmadı. 12B denemesinde RTX 4060/8 GB üzerinde yalnızca 128 tokenlık sentetik tek adım çalıştı ve VRAM boşluğu çok azdı. Uzun bağlam fit/hız denemesi, gerçek model/veri eğitimi, temel model seçimi ve 128k kalite değerlendirmesi açık işlerdir.
+
+Mevcut korpus `reports/corpus-quality-audit-20261207.json` ile bütünlük ve sınırlı kalite taramasından geçti; yaklaşık 0,75 MB kısa pencereden ve dört kaynak yapılandırmasından ibaret olduğundan 12B eğitim verisi değildir.

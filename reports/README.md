@@ -182,3 +182,10 @@ Komut Qwen tokenizer dosyalarının sabit sürümde yerel önbellekte bulunması
 ## Mistral NeMo 12B QLoRA fit denemesi
 
 [Tek sentetik adım raporu](qlora-12b-fit-20261206.json): 128 token, batch 1, rank 4 q/v adaptör, RTX 4060. Adım sonlu kayıp ve değişen adaptör ağırlıklarıyla tamamlandı; 225 saniye model yükleme süresini de içerir. PyTorch tepe VRAM sayacı kart kapasitesini aştığından rapordaki sayaç fiziksel tepe olarak yorumlanmamalı; çalışma sırasındaki bir `nvidia-smi` örneği 7.881 MiB kullanım gösterdi. [Deney betiği](../qlora_model_probe.py). Bu başarı kalite, eğitim hızı, 256k bağlam, uzun koşu veya 12B'nin üretim eğitimi anlamına gelmez.
+
+
+## 7 Aralık korpus kalite özeti
+
+`corpus-20261206T192736Z` kümesinin [toplu kalite denetimi](corpus-quality-audit-20261207.json), manifest ve dosya bütünlüğü denetimini geçtiğini; 1.526 eğitim, 232 doğrulama ve 140 test kaydında toplam 782.046 UTF-8 bayt bulunduğunu kaydeder. Kayıtlar kısa, örneklenmiş metin pencereleridir. Dört kaynak yapılandırması vardır; İngilizce yalnızca Wikipedia, Türkçe ise Wikipedia ile sentetik belge ve diyaloglardan oluşur.
+
+Bu nedenle küme tokenizer ve veri hattı pilotudur; 12B ön eğitimi ya da yayın için yeterli/izinleri temizlenmiş bir korpus değildir. İnsan anlamsal kalite incelemesi, kaynak hakları, kapsamlı mahremiyet ve harici benchmark sızıntı denetimi tamamlanmadı. Sınırlı mahremiyet örüntüsü taramasında eşleşme bulunmadı; bu kişisel veri bulunmadığını kanıtlamaz. Beş-kelime örtüşme denetimi bazı Türkçe ansiklopedi parçalarını 0,6 eşiğinde işaretledi; kısa parçalar ölçülemedi. Test, aynı kaynak yapılandırmalarından geldiğinden bağımsız kaynak testi değildir.

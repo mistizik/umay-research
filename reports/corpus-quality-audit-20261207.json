@@ -1,0 +1,194 @@
+{
+  "corpus": "corpus-20261206T192736Z",
+  "purpose": "aggregate corpus integrity and split quality review; no text or row identifiers included",
+  "verify_corpus_passed": true,
+  "manifest_selected_documents": 1898,
+  "file_sha256": {
+    "train": "3a07bef2bae46837e5166218453b88ce4832c1c039cb8692dd29f73dd45fb391",
+    "validation": "2b94651b50701c05e8568530fefbe057e28deb081cd47309263c078e21f0b5e1",
+    "test": "63c526e5f98576f93960d3656fa4d770ba5020521dced210f995ee4b0aa186fc"
+  },
+  "split_counts": {
+    "train": {
+      "documents": 1526,
+      "counts": {
+        "tr_documents": 1257,
+        "tr_encyclopedia_documents": 567,
+        "tr_bytes": 502099,
+        "tr_synthetic_documents_documents": 214,
+        "tr_synthetic_dialogue_documents": 476,
+        "en_documents": 269,
+        "en_encyclopedia_documents": 269,
+        "en_bytes": 125463
+      },
+      "text_bytes": 627562,
+      "min_record_bytes": 100,
+      "median_record_bytes": 426,
+      "max_record_bytes": 594
+    },
+    "validation": {
+      "documents": 232,
+      "counts": {
+        "tr_documents": 190,
+        "tr_encyclopedia_documents": 84,
+        "tr_bytes": 77649,
+        "tr_synthetic_documents_documents": 33,
+        "tr_synthetic_dialogue_documents": 73,
+        "en_documents": 42,
+        "en_encyclopedia_documents": 42,
+        "en_bytes": 19432
+      },
+      "text_bytes": 97081,
+      "min_record_bytes": 85,
+      "median_record_bytes": 475,
+      "max_record_bytes": 584
+    },
+    "test": {
+      "documents": 140,
+      "counts": {
+        "tr_documents": 115,
+        "tr_encyclopedia_documents": 51,
+        "tr_bytes": 45994,
+        "tr_synthetic_documents_documents": 19,
+        "tr_synthetic_dialogue_documents": 45,
+        "en_documents": 25,
+        "en_encyclopedia_documents": 25,
+        "en_bytes": 11409
+      },
+      "text_bytes": 57403,
+      "min_record_bytes": 106,
+      "median_record_bytes": 463,
+      "max_record_bytes": 571
+    }
+  },
+  "near_overlap": {
+    "method": "5-word shingle set Jaccard; minimum 10 unique shingles; directed reference-to-query checks; thresholds 0.6, 0.7, 0.8, 0.9",
+    "checks": {
+      "train_to_validation": {
+        "reference_split": "train",
+        "query_split": "validation",
+        "groups": {
+          "tr:encyclopedia": {
+            "documents": 84,
+            "at_least_0.6": 3,
+            "too_short": 8
+          },
+          "tr:synthetic_documents": {
+            "documents": 33
+          },
+          "tr:synthetic_dialogue": {
+            "documents": 73
+          },
+          "en:encyclopedia": {
+            "documents": 42
+          }
+        }
+      },
+      "train_to_test": {
+        "reference_split": "train",
+        "query_split": "test",
+        "groups": {
+          "tr:encyclopedia": {
+            "documents": 51,
+            "too_short": 4,
+            "at_least_0.6": 1
+          },
+          "tr:synthetic_documents": {
+            "documents": 19
+          },
+          "tr:synthetic_dialogue": {
+            "documents": 45
+          },
+          "en:encyclopedia": {
+            "documents": 25
+          }
+        }
+      },
+      "validation_to_test": {
+        "reference_split": "validation",
+        "query_split": "test",
+        "groups": {
+          "tr:encyclopedia": {
+            "documents": 51,
+            "too_short": 4,
+            "at_least_0.6": 1
+          },
+          "tr:synthetic_documents": {
+            "documents": 19
+          },
+          "tr:synthetic_dialogue": {
+            "documents": 45
+          },
+          "en:encyclopedia": {
+            "documents": 25
+          }
+        }
+      }
+    },
+    "limitation": "Shared boilerplate or related topics can score highly; low scores do not rule out paraphrases or external benchmark contamination."
+  },
+  "privacy_patterns": {
+    "method": "Existing limited email, Turkish mobile, labelled identity and tax-number patterns; first matching category per document; counts only.",
+    "splits": {
+      "train": {
+        "groups": {
+          "tr:encyclopedia": {
+            "documents": 567
+          },
+          "tr:synthetic_documents": {
+            "documents": 214
+          },
+          "tr:synthetic_dialogue": {
+            "documents": 476
+          },
+          "en:encyclopedia": {
+            "documents": 269
+          }
+        },
+        "matched_documents": 0
+      },
+      "validation": {
+        "groups": {
+          "tr:encyclopedia": {
+            "documents": 84
+          },
+          "tr:synthetic_documents": {
+            "documents": 33
+          },
+          "tr:synthetic_dialogue": {
+            "documents": 73
+          },
+          "en:encyclopedia": {
+            "documents": 42
+          }
+        },
+        "matched_documents": 0
+      },
+      "test": {
+        "groups": {
+          "tr:encyclopedia": {
+            "documents": 51
+          },
+          "tr:synthetic_documents": {
+            "documents": 19
+          },
+          "tr:synthetic_dialogue": {
+            "documents": 45
+          },
+          "en:encyclopedia": {
+            "documents": 25
+          }
+        },
+        "matched_documents": 0
+      }
+    },
+    "limitation": "Zero pattern hits are not proof that personal or sensitive data is absent."
+  },
+  "quality_and_release_limits": [
+    "Only four dataset configurations represented; English is Wikipedia only.",
+    "Turkish records include Wikipedia and synthetic document/dialogue data; source rows are sampled short text windows, not full documents.",
+    "No human semantic quality review, source-rights clearance, comprehensive privacy review, or external benchmark contamination audit.",
+    "Test split draws from the same source configurations as train and validation; it is not an independent source-domain test.",
+    "The corpus is a small tokenizer/pipeline pilot, not an adequate 12B pretraining corpus."
+  ]
+}
