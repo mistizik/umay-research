@@ -1,0 +1,17 @@
+{
+  "model_match": true,
+  "optimizer_match": true,
+  "losses_match": true,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "peak_allocated_bytes": 86810624,
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "transformers": "5.26.0",
+  "purpose": "synthetic cross-process post-save abrupt-exit test; not Umay training",
+  "interrupted_exit_code": 17,
+  "steps_before_checkpoint": 2,
+  "steps_after_checkpoint": 2,
+  "checkpoint_sha256": "7591eb5568ff393d606761cff8e48966587f450593b17fb3cd82fcb5a24c9757",
+  "script_sha256": "a0d354016b9bf77bf0ec160bce9dda011340c1fec41d74f7daa26dd9b5f593af",
+  "helper_sha256": "67e4176aa69cc16d01d0106dec5dbb0e5a545302599404e600e99597cba66863"
+}

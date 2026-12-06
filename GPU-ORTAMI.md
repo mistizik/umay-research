@@ -64,4 +64,14 @@ Sentetik tokenlarla küçük bir GPT-2 modeli iki adım eğitildi; model, AdamW 
 
 Bu kontrollü karşılaştırma gerçek bir işlem kesintisi veya disk yazımı yarıda kalması testi değildir; gerçek veri yükleyicisinin durumu, tokenizer eşleşmesi, öğrenme oranı zamanlayıcısı, çoklu GPU ve yazılım/donanım değişikliği denenmedi. Çıktı henüz üretim için dayanıklı bir eğitim sistemi değildir; özel checkpoint'leri güvenilmeyen kaynaklardan yüklemeyin. Eğitim kontrol noktaları model ve veriyle ilgili hassas bilgiler içerebilir ve otomatik yayımlanmaz.
 
+## Ayrı süreçte yeniden başlatma denemesi
+
+İkinci deneyde sentetik tokenlarla kesintisiz dört adımlı referans ayrı süreçte oluşturuldu. Başka bir süreç iki adımdan sonra model, optimizer, CPU/CUDA rastgelelik durumu ve sentetik batch/konumunu kontrol noktasına yazıp dosyayı eşitledi; ardından `os._exit(17)` ile kasıtlı olarak aniden sonlandı. Üçüncü, yeni süreç kontrol noktasını yükleyip iki adım daha çalıştırdı. Aynı RTX 4060 ve deterministik ayarlarda model tensörleri, optimizer durumu ve iki kayıp referansla birebir eşleşti. [Ölçüm raporu](reports/checkpoint-restart-20261206.json) yalnızca özet bilgileri içerir.
+
+Yazma, aynı dizinde geçici dosyayı tamamlayıp `fsync` sonrası mevcut hedefin üzerine yazmayan hard link ile görünür hâle getirir. Birim testinde yazım hatası yapay olarak oluşturulduğunda tamamlanmış hedef oluşmadığı ve mevcut hedefin üzerine yazılmadığı kontrol edildi. Bu test Linux/WSL dosya sistemi üzerinde yapıldı; elektrik kesintisi, çekirdek çökmesi, farklı dosya sistemleri ve gerçek bir süreç öldürülmesi **yazma sırasında** denenmedi. Sentetik batch'ler dosyada tutulduğundan gerçek veri yükleyicisi, sampler, tokenizer ve scheduler durumlarının devamı da henüz doğrulanmadı.
+
+```sh
+~/mistizik/ml-env/bin/python checkpoint_restart.py --output data/checkpoint-restart-yeni
+```
+
 Umay'ın gerçek eğitim yönü için, tokenizer karşılaştırmasının daha büyük ve bağımsız verilerle tekrarı, veri kaynaklarının lisans/mahremiyet değerlendirmesi, temel model veya sıfırdan eğitim kararının kaynak maliyetleriyle ölçülmesi gerekir. 8 GB VRAM'e sığma tek başına kabul edilebilir hız veya doğruluk göstermez.
