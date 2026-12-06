@@ -36,4 +36,23 @@ Mevcut CUDA ortamında, daha önce bulunmayan bir çıktı klasörüyle:
 
 Bu, özel tokenizer yolunun teknik çalışırlık testidir; BPE seçimi, Umay 1.0 eğitimi veya eğitim karşılaştırması değildir. Ön tarama kapsamlı anonimleştirme değildir; [veri sınırlamaları](reports/README.md) geçerlidir. Kayıtların tekrar üretilmesi için rapordaki tokenizer dosyası ve özeti korunmalıdır.
 
+## 92 milyon parametreli kapasite testi
+
+6 Aralık'ta gerçek veri veya tokenizer kullanmadan, rastgele tokenlarla 91.986.432 parametreli GPT-2 yapısında eğitim belleği ölçüldü. Her uzunluk ayrı süreçte, batch 1 ve aynı rastgele girdi üzerinde 3 tam AdamW adımıyla denendi. Yapı 12 katman, 768 gizli boyut, 12 attention başlığı ve 8.000 sözlük öğesi kullanır. Ağırlıklar ve AdamW durumları FP32, ileri yayılım BF16 autocast ile çalıştı. Kayıplar ve gradyanlar sonluydu, ağırlıklar değişti. Her sürecin PyTorch bellek ayırma limiti GPU toplamının %80'iyle sınırlandı; başlarken en az 6 GiB boş VRAM arandı.
+
+| Token uzunluğu | PyTorch tepe ayrılmış | PyTorch tepe rezerve edilmiş | Rapor |
+|---:|---:|---:|---|
+| 256 | 1,74 GiB | 2,04 GiB | [256](reports/capacity-92m-256-20261206.json) |
+| 512 | 1,74 GiB | 2,04 GiB | [512](reports/capacity-92m-512-20261206.json) |
+| 1.024 | 2,16 GiB | 2,21 GiB | [1024](reports/capacity-92m-1024-20261206.json) |
+
+Bu sayılar PyTorch süreç içi ölçümlerdir; CUDA/Windows görüntü sistemi ve diğer süreçlerin bütün VRAM kullanımını kapsamaz. Tekrarlı üç adım, yükleme/kaydetme, uzun süreli kararlılık, farklı veri, daha büyük batch, dağıtık çalışma veya daha büyük bir model hakkında güvence vermez. Kayıp ve süre rastgele tek girdiyle ölçüldüğünden model başarısı veya uzun koşu hızı olarak yorumlanmamalıdır. Bu model Umay mimarisi olarak seçilmiş değildir.
+
+Tekrar çalıştırmak için her süreçte ayrı, henüz bulunmayan bir rapor adı kullanın:
+
+```sh
+~/mistizik/ml-env/bin/python capacity_smoke.py --seq-length 1024 --output data/capacity-yeni.json
+```
+
+Umay'ın gerçek eğitim yönü için, tokenizer karşılaştırmasının daha büyük ve bağımsız verilerle tekrarı, veri kaynaklarının lisans/mahremiyet değerlendirmesi, temel model veya sıfırdan eğitim kararının kaynak maliyetleriyle ölçülmesi gerekir. 8 GB VRAM'e sığma tek başına kabul edilebilir hız veya doğruluk göstermez.
 Umay'ın gerçek eğitim yönü için, tokenizer karşılaştırmasının daha büyük ve bağımsız verilerle tekrarı, veri kaynaklarının lisans/mahremiyet değerlendirmesi, temel model veya sıfırdan eğitim kararının kaynak maliyetleriyle ölçülmesi gerekir. 8 GB VRAM'e sığma tek başına kabul edilebilir hız veya doğruluk göstermez.

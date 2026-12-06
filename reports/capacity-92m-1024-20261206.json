@@ -1,0 +1,29 @@
+{
+  "purpose": "synthetic full-training capacity test; not model quality or Umay training",
+  "script_sha256": "3fd8ccfb09441b6372f67d76a9eca626bfe929ff95468d5517f87046d82ce4d9",
+  "sequence_length": 1024,
+  "batch_size": 1,
+  "steps": 3,
+  "seed": 42,
+  "autocast": "bfloat16",
+  "parameter_dtype": "float32",
+  "optimizer": "AdamW",
+  "max_process_memory_fraction": 0.8,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "gpu_free_before_bytes": 7441743872,
+  "gpu_total_bytes": 8585084928,
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "transformers": "5.26.0",
+  "parameters": 91986432,
+  "status": "ok",
+  "elapsed_seconds": 0.819,
+  "losses": [
+    9.133919715881348,
+    8.461580276489258,
+    7.660484790802002
+  ],
+  "weights_updated": true,
+  "peak_allocated_bytes": 2320125952,
+  "peak_reserved_bytes": 2369781760
+}
