@@ -2,6 +2,18 @@
 
 Bu bir **altyapı ve küçük ölçekli ön deneydir**; yöntem veya model kalitesi hakkında nihai sonuç değildir. İlk koşuda WordPiece çözücüsünde hata bulundu, düzeltildi ve bu sayfadaki ikinci koşu sonuçları alındı. Bu ön deney test bölümünü kullandığı için bu bölüm artık bağımsız nihai test olarak sunulamaz. Diğer koşunun sonuçları karşılaştırmaya dahil değildir.
 
+## Karşılaştırma bütçesi notu
+
+Önceki model pilotları eşit sayıda belge/adım kullandı; tokenizer'lar aynı metinleri farklı sayıda tokene ayırdığı için işlenen eğitim tokenı ve gerçek hesap miktarı eşit değildi. `tokenizer_lm_pilot.py` artık `--budget-mode fixed_tokens` seçeneğiyle her tokenizer'a aynı sayıda sabit 1.023-token eğitim bloğu verir. Böylece optimizer adımı, dizi uzunluğu ve hedef token sayısı eşitlenerek yaklaşık eğitim hesabı karşılaştırılır; daha az token kullanan tokenizer aynı token bütçesinde daha çok kaynak metni görebilir. Rapor, her yöntemde kaç kaynak belgenin kullanıldığını da verir. Bu seçenek henüz GPU'da çalıştırılmadı; eski raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
+
+Yeni, boş bir rapor dosyasıyla örnek koşu:
+
+```sh
+python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output reports/fixed-budget-yeni.json --steps 100 --budget-mode fixed_tokens --seed 42
+```
+
+Bu küçük GPT-2 pilotu CUDA gerektirir. Eşit token bütçesi eşit parametre sayılı mimaride yaklaşık hesap eşitliği sağlar; veri çeşitliliği/kalitesi veya gerçek 12B kalite eşitliği sağlamaz. Gerçek Türkçe görevleri ve bağımsız test kümesi hâlâ gerekir.
+
 - Veri: `corpus-20261204T154713Z`, 2.677 eğitim, 404 test kaydı; özellikler ve uyarılar [CORPUS-RAPOR.md](CORPUS-RAPOR.md) içinde.
 - Platform: Ubuntu WSL2, Python 3.14.4, Hugging Face tokenizers 0.23.2; eğitim CPU üzerinde gerçekleşti. RTX 4060 8 GB görüldü ama tokenizer eğitimi GPU kullanmadı.
 - Her aday aynı eğitim ve test verisi, byte-level ön işleme ve 8.000 üst sözlük sınırını kullandı. Yönteme özgü diğer varsayılanlar farklı olabilir.

@@ -71,12 +71,29 @@ def select_training(rows, steps, seed):
     return selected[:steps]
 
 
+def pack_fixed_tokens(rows, name, bos, steps, block_tokens=1023):
+    if steps < 1: raise ValueError('Steps must be positive')
+    required = steps * block_tokens
+    stream, documents = [], 0
+    for row in rows:
+        stream.append(bos)
+        stream.extend(row['ids'][name])
+        documents += 1
+        if len(stream) >= required: break
+    if len(stream) < required: raise ValueError(f'Insufficient shared training tokens for {name}')
+    blocks = [{'ids': {name: stream[offset:offset+block_tokens]}}
+              for offset in range(0, required, block_tokens)]
+    assert len(blocks) == steps and all(len(row['ids'][name]) == block_tokens for row in blocks)
+    return blocks, documents
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--corpus', type=Path, required=True)
     p.add_argument('--tokenizers', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--steps', type=int, default=100, help='One unique document per step')
+    p.add_argument('--steps', type=int, default=100, help='Optimizer steps per tokenizer')
+    p.add_argument('--budget-mode', choices=['document_steps', 'fixed_tokens'], default='document_steps')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--diagnostic', type=Path, help='Optional complete external diagnostic directory')
     args = p.parse_args()
@@ -100,7 +117,9 @@ def main():
         diagnostic, diagnostic_excluded = prepare(rows, models)
         if not diagnostic: raise SystemExit('No shared diagnostic documents')
     if not validation: raise SystemExit('Insufficient shared validation documents')
-    train = select_training(train, args.steps, args.seed)
+    if not train: raise SystemExit('No shared training documents')
+    train = (select_training(train, args.steps, args.seed) if args.budget_mode == 'document_steps'
+             else select_training(train, len(train), args.seed))
     device = torch.device('cuda:0')
     torch.cuda.init()
     torch.cuda.set_per_process_memory_fraction(0.8, device)
@@ -110,7 +129,9 @@ def main():
               'tokenizer_sha256': {name: digest(path) for name, path in paths.items()},
               'train_documents': len(train), 'validation_documents': len(validation),
               'train_excluded': train_excluded, 'validation_excluded': validation_excluded,
-              'steps_per_model': args.steps, 'seed': args.seed, 'batch_size': 1, 'max_content_tokens': 1023,
+              'steps_per_model': args.steps, 'budget_mode': args.budget_mode,
+              'target_train_tokens_per_model': args.steps * 1023 if args.budget_mode == 'fixed_tokens' else None,
+              'seed': args.seed, 'batch_size': 1, 'max_content_tokens': 1023,
               'learning_rate': 0.0003, 'gpu': torch.cuda.get_device_name(device), 'torch': torch.__version__,
               'cuda': torch.version.cuda, 'transformers': transformers.__version__, 'tokenizers': tokenizers.__version__,
               'results': {}}
@@ -125,10 +146,12 @@ def main():
             model = GPT2LMHeadModel(config).to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003)
             bos = models[name].token_to_id('[UNK]')
+            model_train, documents_used = (pack_fixed_tokens(train, name, bos, args.steps)
+                                           if args.budget_mode == 'fixed_tokens' else (train, len(train)))
             model.train()
             started = time.perf_counter()
             train_tokens = 0
-            for row in train:
+            for row in model_train:
                 ids = row['ids'][name]
                 inputs = torch.tensor([[bos] + ids], dtype=torch.long, device=device)
                 optimizer.zero_grad(set_to_none=True)
@@ -141,7 +164,8 @@ def main():
             elapsed = time.perf_counter() - started
             groups = evaluate(model, validation, name, bos, device)
             report['results'][name] = {'parameters': sum(p.numel() for p in model.parameters()),
-                                       'train_tokens': train_tokens, 'train_seconds': round(elapsed, 3),
+                                       'train_tokens': train_tokens, 'train_documents_consumed': documents_used,
+                                       'train_seconds': round(elapsed, 3),
                                        'peak_allocated_bytes': torch.cuda.max_memory_allocated(device),
                                        'groups': groups}
             if diagnostic is not None:
