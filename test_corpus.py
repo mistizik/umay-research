@@ -49,6 +49,9 @@ class CorpusTest(unittest.TestCase):
         shingles = corpus.word_shingles(original)
         index = {s:[0] for s in shingles}
         self.assertTrue(corpus.near_shingle_match(corpus.word_shingles(original + ' yeni'), index, [shingles]))
+        extended=corpus.word_shingles(original + ' ' + ' '.join(f'ek{i}' for i in range(15)))
+        self.assertLess(len(extended & shingles)/len(extended | shingles), .8)
+        self.assertTrue(corpus.near_shingle_match(extended, index, [shingles]))
         self.assertFalse(corpus.near_shingle_match(corpus.word_shingles(' '.join(f'baska{i}' for i in range(50))), index, [shingles]))
         self.assertFalse(corpus.near_shingle_match(corpus.word_shingles('bir iki üç dört beş'), index, [shingles]))
     def test_rate_limit_waits_and_retries(self):

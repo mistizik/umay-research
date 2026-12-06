@@ -24,7 +24,7 @@ def audit(train, validation):
             continue
         candidates = {i for shingle in shingles for i in index.get(shingle, ())}
         score = max((len(shingles & previous[i]) / len(shingles | previous[i]) for i in candidates), default=0)
-        for threshold in (.7, .8, .9):
+        for threshold in (.6, .7, .8, .9):
             if score >= threshold: group[f'at_least_{threshold}'] += 1
     return {group: dict(counts) for group, counts in groups.items()}
 

@@ -124,7 +124,7 @@ def word_shingles(text):
 def near_shingle_match(shingles, index, previous):
     if len(shingles) < 10: return False
     candidates = {i for shingle in shingles for i in index.get(shingle, ())}
-    return any(len(shingles & previous[i]) / len(shingles | previous[i]) >= .8 for i in candidates)
+    return any(len(shingles & previous[i]) / len(shingles | previous[i]) >= .7 for i in candidates)
 
 
 def split_key(doc_id):
@@ -144,7 +144,7 @@ def make_run(pages, mix='equal'):
               'sources':[], 'failures':[], 'status':'running', 'limitations':[
                   'Dataset Viewer rows are not revision-pinned; recorded Hub SHA is observational only.',
                   'Evenly spaced pages and deterministic 512-character windows are sampled; not representative. External benchmark contamination not checked.',
-                  'Exact duplicates, close SimHash and 5-word shingle Jaccard >= 0.8 matches (minimum 10 shingles) removed; other near duplicates may remain. First accepted record wins.',
+                  'Exact duplicates, close SimHash and 5-word shingle Jaccard >= 0.7 matches (minimum 10 shingles) removed; other near duplicates may remain. First accepted record wins.',
                   'Email, Turkish-mobile, labelled identity and tax-number patterns are screened in all selected windows; this is not comprehensive personal-data detection.',
                   'Source licenses, rights and personal-data claims require further review before model publication.']}
     seen = set()
