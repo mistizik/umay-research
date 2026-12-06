@@ -34,6 +34,10 @@ Bunlara ağırlıklar, dikkat çalışma alanı, tokenizer, CUDA ve eğitim akti
 
 BF16 modeli katmanlara ayırıp her parçayı bağımsız eğitip sonunda ağırlıkları birleştirmek, normal fine-tuning ile aynı sonucu vermez: her katmanın gradyanı bütün ileri geçiş ve kayıp üzerinden hesaplanır. Model/pipeline parallelism farklı cihazlara katmanları dağıtır; tek 4060'a ek VRAM kazandırmaz. CPU/NVMe offload mümkün yöntemdir ama veri aktarım ve hesap hızı maliyeti vardır. Gradient checkpointing aktivasyon belleğini düşürürken hesaplamayı tekrarlar, ağırlıkları/optimizer durumlarını yok etmez. Bu makinede QLoRA en makul ilk eğitim yoludur.
 
+## Colab L4 kısa CUDA denemesi — 7 Aralık 2026
+
+Colab Pro'daki L4 runtime'da PyTorch 2.14.1+cu130 ile CUDA görünürlüğü doğrulandı; `NVIDIA L4` üzerinde BF16 2048×2048 matris çarpımı sonlu sonuç verdi. Deneme PyTorch sayacında 44,1 MiB tepe ayrılmış bellek kullandı; cihaz 22.563 MiB VRAM olarak raporlandı. Bu yalnızca GPU/BF16 çalışma kontrolüdür; 12B QLoRA, uzun bağlam veya eğitim hızı denemesi değildir. Runtime kapatıldı; Colab kaynak panelinde aktif oturum 0 ve yaklaşık tüketim 0 CU/saat göründü.
+
 ## 12B QLoRA donanım denemesi
 
 6 Aralık'ta [Mistral NeMo Instruct 12B'nin sabitlenmiş 4-bit bitsandbytes checkpoint'i](https://huggingface.co/unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit/tree/a8e82a934394c6858f5ee545fa55e1e8cc67065f) RTX 4060'da yüklendi. Gerçek korpus kullanmadan, yapay Türkçe örneği 128 tokene kesilerek batch 1, rank 4 q/v LoRA ve gradient checkpointing ile **tek optimizer adımı tamamlandı**; loss sonluydu ve 2.457.600 adaptör parametresi değişti. Model yükleme dahil geçen toplam süre 225,12 saniyeydi; bu tek adımın saf eğitim süresi değildir.
