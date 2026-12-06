@@ -111,3 +111,17 @@ python external_probe.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --pages 10
 # Probe dosyasını GPU bilgisayarına güvenli biçimde aktardıktan sonra:
 ~/mistizik/ml-env/bin/python probe_tokenizers.py --models data/tokenizer-deneyi --probe data/wikisource-tani/probe.jsonl --output data/wikisource-tani-sonuc.json
 ```
+
+## Wikisource üzerinde küçük model tanısı
+
+Yukarıdaki üç 500-adımlık model deneyi aynı tohumlar, eğitim dosyaları ve tokenizer dosyalarıyla yeniden çalıştırıldı. Her model hem önceki 141 doğrulama parçasında hem de Wikisource'taki aynı 485 tanı parçasında değerlendirildi. Tanı verisi eğitimde kullanılmadı; yerel manifest ve dosya özeti, önceki eğitim/doğrulama dosyalarına karşı kontrol edildi. Üç tokenizer da 485 parçanın tamamını ortak değerlendirmeye alabildi.
+
+| Tokenizer | Tohum 42 | Tohum 43 | Tohum 44 | Ortalama |
+|---|---:|---:|---:|---:|
+| BPE | 4,0584 | 4,1031 | 4,1122 | 4,0912 |
+| WordPiece | 4,1248 | 4,1872 | 4,1707 | 4,1609 |
+| Unigram | 4,1152 | 4,0613 | 4,0899 | 4,0888 |
+
+Değerler önceki pilotta tarif edilen tek token dizisinin bit/bayt kaybıdır; düşük daha iyidir. BPE–Unigram sıralaması tohuma göre değişmektedir. İki yöntemin ortalamalarının yakınlığı, bu kadar küçük örnek ve üç tohumla eşdeğerlik veya üstünlük kanıtı değildir. Bu kez aynı makine ve dosyalarla tekrarlanan üç koşunun önceki doğrulama değerleri birebir aynı çıktı; farklı donanım veya yazılım sürümleri için deterministiklik garantisi yoktur. Daha önce incelenmiş ve sistematik seçilmiş Wikisource parçaları bağımsız nihai test değildir; kaynak hakları, olası örtüşmeler ve temsil sınırlamaları yukarıda geçerlidir. Belge anlama, muhasebe doğruluğu ve gerçek kullanım başarısı ölçülmedi.
+
+Ham metin içermeyen koşu raporları: [42](wikisource-model-seed-42-20261206.json), [43](wikisource-model-seed-43-20261206.json), [44](wikisource-model-seed-44-20261206.json). Önceki model pilotu komutuna `--diagnostic data/wikisource-tani --steps 500 --seed 42` eklenerek denenebilir; bu dizinde `probe.jsonl` ve onun `manifest.json` dosyası bulunmalıdır. Program farklı korpus veya değiştirilmiş tanı dosyasını reddeder.

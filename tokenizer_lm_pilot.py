@@ -11,6 +11,24 @@ from transformers import GPT2Config, GPT2LMHeadModel
 from verify_corpus import verify
 
 
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_diagnostic(path, corpus_manifest):
+    manifest = json.loads((path/'manifest.json').read_text(encoding='utf8'))
+    probe = path/'probe.jsonl'
+    if manifest.get('status') != 'complete' or digest(probe) != manifest.get('probe_sha256'):
+        raise ValueError('Incomplete or altered diagnostic')
+    for split in ('train', 'validation'):
+        if manifest.get(split+'_sha256') != corpus_manifest['files_sha256'][split+'.jsonl']:
+            raise ValueError('Diagnostic was checked against a different corpus')
+    with probe.open(encoding='utf8') as f: rows = [json.loads(line) for line in f]
+    if len(rows) != manifest['selected'] or len({r['id'] for r in rows}) != len(rows):
+        raise ValueError('Diagnostic row count or IDs invalid')
+    return rows, manifest['probe_sha256']
+
+
 def prepare(rows, models, max_tokens=1023):
     selected, excluded = [], 0
     for row in rows:
@@ -60,6 +78,7 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--steps', type=int, default=100, help='One unique document per step')
     p.add_argument('--seed', type=int, default=42)
+    p.add_argument('--diagnostic', type=Path, help='Optional complete external diagnostic directory')
     args = p.parse_args()
     if not torch.cuda.is_available(): raise SystemExit('CUDA required')
     verify(args.corpus)
@@ -74,13 +93,17 @@ def main():
             splits[split] = prepare((json.loads(line) for line in f), models)
     train, train_excluded = splits['train']
     validation, validation_excluded = splits['validation']
+    manifest = json.loads((args.corpus/'manifest.json').read_text(encoding='utf8'))
+    diagnostic = None
+    if args.diagnostic:
+        rows, diagnostic_hash = load_diagnostic(args.diagnostic, manifest)
+        diagnostic, diagnostic_excluded = prepare(rows, models)
+        if not diagnostic: raise SystemExit('No shared diagnostic documents')
     if not validation: raise SystemExit('Insufficient shared validation documents')
     train = select_training(train, args.steps, args.seed)
     device = torch.device('cuda:0')
     torch.cuda.init()
     torch.cuda.set_per_process_memory_fraction(0.8, device)
-    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-    manifest = json.loads((args.corpus/'manifest.json').read_text(encoding='utf8'))
     report = {'purpose': 'single-seed exploratory same-document pilot; not tokenizer selection or final model',
               'script_sha256': digest(Path(__file__)), 'train_sha256': manifest['files_sha256']['train.jsonl'],
               'validation_sha256': manifest['files_sha256']['validation.jsonl'],
@@ -91,6 +114,8 @@ def main():
               'learning_rate': 0.0003, 'gpu': torch.cuda.get_device_name(device), 'torch': torch.__version__,
               'cuda': torch.version.cuda, 'transformers': transformers.__version__, 'tokenizers': tokenizers.__version__,
               'results': {}}
+    if diagnostic is not None:
+        report['diagnostic'] = {'sha256': diagnostic_hash, 'documents': len(diagnostic), 'excluded': diagnostic_excluded}
     with args.output.open('x', encoding='utf8') as f:
         for name in names:
             torch.manual_seed(args.seed)
@@ -119,6 +144,8 @@ def main():
                                        'train_tokens': train_tokens, 'train_seconds': round(elapsed, 3),
                                        'peak_allocated_bytes': torch.cuda.max_memory_allocated(device),
                                        'groups': groups}
+            if diagnostic is not None:
+                report['results'][name]['diagnostic_groups'] = evaluate(model, diagnostic, name, bos, device)
             print(name, 'done', flush=True)
             del model, optimizer
             gc.collect()

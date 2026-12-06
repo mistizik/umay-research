@@ -1,0 +1,167 @@
+{
+  "purpose": "single-seed exploratory same-document pilot; not tokenizer selection or final model",
+  "script_sha256": "bbfdffef50f36bc8a5624067a56e313ff91f18b4db8f4e340344c7a6128f35cf",
+  "train_sha256": "6b05dbde754c83f3198da43bfad6ed81994f5ac67e0261255479aa5a4d22c357",
+  "validation_sha256": "4fd83fbb21b236f4290552d9971bce794886891bdb832cb25217f58288e84127",
+  "tokenizer_sha256": {
+    "bpe": "3db33e641f6435736c20c4590b555c2a58d5809fec6051eaf0030118e433bb30",
+    "wordpiece": "8d4467b1bf5dc8fb85efd6a6de6132dc27457b5e8e1848680cc26ec2cc87fa77",
+    "unigram": "01ddbe2ed5ba26ecc7b2ef6fc9ff24deb0238fe07f95cf3a49ab858a29a58b9a"
+  },
+  "train_documents": 500,
+  "validation_documents": 141,
+  "train_excluded": 0,
+  "validation_excluded": 0,
+  "steps_per_model": 500,
+  "seed": 43,
+  "batch_size": 1,
+  "max_content_tokens": 1023,
+  "learning_rate": 0.0003,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "transformers": "5.26.0",
+  "tokenizers": "0.23.3",
+  "results": {
+    "bpe": {
+      "parameters": 5469696,
+      "train_tokens": 56011,
+      "train_seconds": 6.163,
+      "peak_allocated_bytes": 148083712,
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 31,
+          "bytes": 15591,
+          "tokens": 4845,
+          "negative_log_likelihood": 36177.88826417923,
+          "bits_per_byte": 3.347678788311616
+        },
+        "tr:synthetic_documents": {
+          "documents": 33,
+          "bytes": 15594,
+          "tokens": 4725,
+          "negative_log_likelihood": 26554.07668352127,
+          "bits_per_byte": 2.4566778726883025
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51,
+          "bytes": 15579,
+          "tokens": 3323,
+          "negative_log_likelihood": 21412.683887958527,
+          "bits_per_byte": 1.9829239910957557
+        },
+        "en:encyclopedia": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4111,
+          "negative_log_likelihood": 29766.631955623627,
+          "bits_per_byte": 3.7011266315905504
+        }
+      },
+      "diagnostic_groups": {
+        "tr:wikisource": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 86063,
+          "negative_log_likelihood": 657406.5491266251,
+          "bits_per_byte": 4.1030887393269735
+        }
+      }
+    },
+    "wordpiece": {
+      "parameters": 5469696,
+      "train_tokens": 56943,
+      "train_seconds": 5.669,
+      "peak_allocated_bytes": 148083712,
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 31,
+          "bytes": 15591,
+          "tokens": 4919,
+          "negative_log_likelihood": 36822.2112660408,
+          "bits_per_byte": 3.4073004674544793
+        },
+        "tr:synthetic_documents": {
+          "documents": 33,
+          "bytes": 15594,
+          "tokens": 4770,
+          "negative_log_likelihood": 27474.298424243927,
+          "bits_per_byte": 2.5418131389354994
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51,
+          "bytes": 15579,
+          "tokens": 3346,
+          "negative_log_likelihood": 21772.857036590576,
+          "bits_per_byte": 2.0162778658882856
+        },
+        "en:encyclopedia": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4136,
+          "negative_log_likelihood": 30430.418723106384,
+          "bits_per_byte": 3.783660620873933
+        }
+      },
+      "diagnostic_groups": {
+        "tr:wikisource": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 86933,
+          "negative_log_likelihood": 670889.6434893608,
+          "bits_per_byte": 4.187241129844715
+        }
+      }
+    },
+    "unigram": {
+      "parameters": 5469696,
+      "train_tokens": 66592,
+      "train_seconds": 6.02,
+      "peak_allocated_bytes": 160155648,
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 31,
+          "bytes": 15591,
+          "tokens": 5183,
+          "negative_log_likelihood": 36005.069291591644,
+          "bits_per_byte": 3.331687185802243
+        },
+        "tr:synthetic_documents": {
+          "documents": 33,
+          "bytes": 15594,
+          "tokens": 6027,
+          "negative_log_likelihood": 32765.29799938202,
+          "bits_per_byte": 3.031315437793864
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 51,
+          "bytes": 15579,
+          "tokens": 4013,
+          "negative_log_likelihood": 23178.70404291153,
+          "bits_per_byte": 2.1464664854574385
+        },
+        "en:encyclopedia": {
+          "documents": 26,
+          "bytes": 11603,
+          "tokens": 4398,
+          "negative_log_likelihood": 29503.4300699234,
+          "bits_per_byte": 3.6684006076956663
+        }
+      },
+      "diagnostic_groups": {
+        "tr:wikisource": {
+          "documents": 485,
+          "bytes": 231152,
+          "tokens": 90864,
+          "negative_log_likelihood": 650718.0859355927,
+          "bits_per_byte": 4.061343858569416
+        }
+      }
+    }
+  },
+  "diagnostic": {
+    "sha256": "2507d6bfcd0df6fc75b362847041f630d584c55748f5efc31e522c027b656ac7",
+    "documents": 485,
+    "excluded": 0
+  }
+}

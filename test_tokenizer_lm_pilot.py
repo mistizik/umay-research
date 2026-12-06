@@ -1,11 +1,26 @@
-import math, unittest
+import hashlib, json, math, tempfile, unittest
+from pathlib import Path
 from types import SimpleNamespace
 import torch
 from transformers import GPT2Config, GPT2LMHeadModel
-from tokenizer_lm_pilot import prepare, evaluate, select_training
+from tokenizer_lm_pilot import prepare, evaluate, select_training, load_diagnostic
 
 
 class PilotTest(unittest.TestCase):
+    def test_diagnostic_must_match_both_probe_and_corpus(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); probe=root/'probe.jsonl'
+            probe.write_text(json.dumps({'id':'one','text':'a','language':'tr','kind':'sample'})+'\n')
+            sha=hashlib.sha256(probe.read_bytes()).hexdigest()
+            source={'files_sha256':{'train.jsonl':'aaa','validation.jsonl':'bbb'}}
+            meta={'status':'complete','train_sha256':'aaa','validation_sha256':'bbb','probe_sha256':sha,'selected':1}
+            (root/'manifest.json').write_text(json.dumps(meta))
+            self.assertEqual(len(load_diagnostic(root,source)[0]),1)
+            with self.assertRaisesRegex(ValueError,'different corpus'):
+                load_diagnostic(root,{'files_sha256':{'train.jsonl':'other','validation.jsonl':'bbb'}})
+            probe.write_text('changed')
+            with self.assertRaisesRegex(ValueError,'altered'): load_diagnostic(root,source)
+
     def test_training_selection_is_bounded_and_reproducible(self):
         rows=list(range(20))
         self.assertEqual(select_training(rows,10,42),select_training(rows,10,42))
