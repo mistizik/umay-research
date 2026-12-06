@@ -1,0 +1,13 @@
+{
+  "note": "First 100 candidates ranked by prior metadata; up to first 10 rows each, not a representative sample; detected patterns are not proof of personal data or safe sources; no raw text included",
+  "audit_source_sha256": "e374b0ac61f22683bc340e6f3be5e630520247ea28377d520dfa43ee1025cd0c",
+  "local_summary_sha256": "e5df7de7e09c7bfe69bb8d693bc6c275c983f17ea386c20c79dd74e663a0f450",
+  "counts": {
+    "datasets": 100,
+    "errors": 2,
+    "datasets_with_text_fields_40plus": 96,
+    "datasets_with_pattern_hits": 2,
+    "first_rows_sampled": 971,
+    "first_train_unverified_language": 98
+  }
+}

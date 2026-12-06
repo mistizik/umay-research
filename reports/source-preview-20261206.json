@@ -1,0 +1,62 @@
+{
+  "note": "10 first train rows only; samples not retained; revision is observed Hub SHA, not a pinned viewer snapshot; license tags and automatic signals are not approval",
+  "sources": [
+    {
+      "id": "wikimedia/wikisource",
+      "revision": "f31a033f5f3d2107b3e864e578710df104a00baa",
+      "license_tags": "cc-by-sa-3.0,gfdl",
+      "status": "not_approved",
+      "config": "20231201.tr",
+      "config_selection": "explicit_turkish_config",
+      "fields": [
+        "id",
+        "url",
+        "title",
+        "text"
+      ],
+      "sampled_rows": 10,
+      "text_fields_40plus": 13,
+      "characters": 86394,
+      "privacy_pattern_hits": 0,
+      "turkish_character_hits": 13
+    },
+    {
+      "id": "moganai/turkishfineweb2-cleaned",
+      "revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+      "license_tags": "odc-by",
+      "status": "not_approved",
+      "config": "default",
+      "config_selection": "first_train_unverified_language",
+      "fields": [
+        "text",
+        "id",
+        "url",
+        "date",
+        "language_score",
+        "minhash_cluster_size",
+        "fasttext_clean_score"
+      ],
+      "sampled_rows": 10,
+      "text_fields_40plus": 10,
+      "characters": 85122,
+      "privacy_pattern_hits": 0,
+      "turkish_character_hits": 10
+    },
+    {
+      "id": "emreisik/news",
+      "revision": "3f6210838290d43d58d7fe5a7148b8c489a7fd28",
+      "license_tags": "bsd",
+      "status": "not_approved",
+      "config": "default",
+      "config_selection": "first_train_unverified_language",
+      "fields": [
+        "text"
+      ],
+      "sampled_rows": 10,
+      "text_fields_40plus": 2,
+      "characters": 906,
+      "privacy_pattern_hits": 0,
+      "turkish_character_hits": 2
+    }
+  ]
+}

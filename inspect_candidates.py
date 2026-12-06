@@ -24,16 +24,19 @@ def inspect(row):
     name=row['id']; info={'id':name,'revision':row['revision'],'license_tags':row['licenses'],'status':'not_approved'}
     query=urllib.parse.urlencode({'dataset':name})
     splits=fetch('https://datasets-server.huggingface.co/splits?'+query).get('splits',[])
-    train=next((x for x in splits if x['split']=='train'),None)
+    trains=[x for x in splits if x['split']=='train']
+    train=next((x for x in trains if re.search(r'(^|[._/-])(?:tr|tur_latn)$',x['config'],re.I)),None)
+    selected='explicit_turkish_config' if train else 'first_train_unverified_language'
+    if train is None: train=next(iter(trains),None)
     if not train: info['error']='No visible train split'; return info
     query=urllib.parse.urlencode({'dataset':name,'config':train['config'],'split':'train'})
     page=fetch('https://datasets-server.huggingface.co/first-rows?'+query)
     examples=page.get('rows',[])[:10]
     fields=[f['name'] for f in page.get('features',[])]
     chunks=[x for r in examples for x in text_fields(r.get('row',{})) if len(x.strip()) >= 40]
-    info.update(config=train['config'], fields=fields, sampled_rows=len(examples),
+    info.update(config=train['config'], config_selection=selected, fields=fields, sampled_rows=len(examples),
        text_fields_40plus=len(chunks), characters=sum(len(x) for x in chunks),
-       email_or_tr_phone_hits=sum(bool(privacy_flag(x)) for x in chunks),
+       privacy_pattern_hits=sum(bool(privacy_flag(x)) for x in chunks),
        turkish_character_hits=sum(bool(re.search('[çğıöşüÇĞİÖŞÜ]',x)) for x in chunks))
     return info
 
@@ -46,7 +49,8 @@ def run(path,limit):
             row=json.loads(line)
             if row['status']=='candidate': candidates.append(row)
     candidates.sort(key=lambda r:(-r['score'],r['id']))
-    dest=DATA/'icerik-onizleme.jsonl'; seen=set()
+    # A separate file prevents old first-config scans from suppressing corrected rescans.
+    dest=DATA/'icerik-onizleme-v2.jsonl'; seen=set()
     if dest.exists():
         with dest.open(encoding='utf-8') as f:
             for line in f: seen.add(json.loads(line)['id'])
@@ -59,7 +63,7 @@ def run(path,limit):
     stats=collections.Counter()
     with dest.open(encoding='utf-8') as f:
         for line in f:
-            r=json.loads(line);stats['datasets']+=1;stats['errors']+=bool(r.get('error'));stats['text_found']+=r.get('text_fields_40plus',0)>0;stats['pattern_hits']+=r.get('email_or_tr_phone_hits',0)>0
+            r=json.loads(line);stats['datasets']+=1;stats['errors']+=bool(r.get('error'));stats['text_found']+=r.get('text_fields_40plus',0)>0;stats['pattern_hits']+=r.get('privacy_pattern_hits',r.get('email_or_tr_phone_hits',0))>0
     print(json.dumps(dict(stats),ensure_ascii=False),flush=True)
 
 if __name__=='__main__':
