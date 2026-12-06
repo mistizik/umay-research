@@ -181,7 +181,7 @@
         "fastText clean score threshold >= 0.5",
         "MinHash/LSH near-duplicate filter"
       ],
-      "assessment": "High-value scale and provenance candidate; two shard samples reviewed, a full corpus download was launched to remote quarantine. Current process/completion state was not reverified. Not rights/privacy/benchmark-cleared or approved for training.",
+      "assessment": "High-value scale and provenance candidate; two shard samples reviewed. The full corpus download was verified running in remote quarantine at 2026-12-06T21:43:42Z, with 6,906,619,424 bytes present. Not rights/privacy/benchmark-cleared or approved for training.",
       "sample_review": {
         "report": "fineweb2-shard-sample-20261207.json",
         "shards": [
@@ -199,11 +199,15 @@
         "assessment": "Score fields are high in this small sample, but privacy patterns require a whole-corpus filter; not approved for training yet."
       },
       "download": {
-        "status": "started_unverified",
+        "status": "running",
         "shards": 203,
         "expected_bytes": 70466784085,
+        "observed_at_utc": "2026-12-06T21:43:42Z",
+        "observed_directory_bytes": 6906619424,
+        "observed_filesystem_free_bytes": 390482485248,
         "rate_limit": null,
-        "mode": "single sequential stream with resume; live state not verified in this report",
+        "mode": "single sequential stream with resume; process confirmed alive",
+        "recent_log_speed_mb_per_second": [8.57, 12.2],
         "destination": "private remote quarantine; server address/path omitted"
       }
     }
