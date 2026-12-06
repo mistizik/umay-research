@@ -66,6 +66,8 @@ def main():
             columns = set(parquet.schema_arrow.names)
             if not REQUIRED <= columns: raise ValueError('schema mismatch')
             row_count, local = 0, Counter()
+            local_text_lengths, local_privacy, local_clusters = Counter(), Counter(), Counter()
+            local_scores = {field: Counter() for field in SCORES}
             for batch in parquet.iter_batches(batch_size=2048, columns=['text', *SCORES, 'minhash_cluster_size']):
                 arrays = {field: batch.column(batch.schema.get_field_index(field)).to_pylist() for field in batch.schema.names}
                 for text, lang_score, clean_score, cluster in zip(arrays['text'], arrays['language_score'], arrays['fasttext_clean_score'], arrays['minhash_cluster_size']):
@@ -78,17 +80,21 @@ def main():
                     local['turkish_character_rows'] += any(c in text for c in 'çğıöşüÇĞİÖŞÜ')
                     local['privacy_scanned_rows'] += 1
                     flag = privacy_flag(text)
-                    if flag: privacy[flag] += 1
-                    text_lengths[length_bucket(len(stripped))] += 1
+                    if flag: local_privacy[flag] += 1
+                    local_text_lengths[length_bucket(len(stripped))] += 1
                     for field, value in zip(SCORES, (lang_score, clean_score)):
-                        score_counts[field][score_bucket(value)] += 1
-                    if cluster is None: cluster_sizes['null'] += 1
-                    elif int(cluster) > 1: cluster_sizes['cluster_size_gt_1'] += 1
-                    else: cluster_sizes['cluster_size_1'] += 1
+                        local_scores[field][score_bucket(value)] += 1
+                    if cluster is None: local_clusters['null'] += 1
+                    elif int(cluster) > 1: local_clusters['cluster_size_gt_1'] += 1
+                    else: local_clusters['cluster_size_1'] += 1
             totals['rows'] += row_count
             totals['complete_shards'] += 1
             totals['complete_bytes'] += expected
             totals.update(local)
+            text_lengths.update(local_text_lengths)
+            privacy.update(local_privacy)
+            cluster_sizes.update(local_clusters)
+            for field in SCORES: score_counts[field].update(local_scores[field])
             file_results.append({'file': name, 'status': 'complete', 'bytes': expected, 'rows': row_count, 'sha256': digest})
         except Exception:
             incomplete.append(name)
