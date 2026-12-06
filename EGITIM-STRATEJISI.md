@@ -1,0 +1,49 @@
+# Umay için eğitim stratejisi
+
+Araştırma özeti — 7 Aralık 2026
+
+## Karar özeti
+
+Umay 1.0'ı sıfırdan 12B model olarak eğitmek yerine, izinleri ve Türkçe başarısı ölçülmüş mevcut bir temel modeli seçip kendi tokenizer'ıyla devam etmeyi hedefleyelim. Kullanıcının 12B/4-bit QLoRA/128k hedefi korunuyor; fakat 128k eğitim dizisi hedefi değil, modelin desteklemesi istenen azami bağlamdır. Bu öneri eğitim planıdır; temel model, veri kümesi ve tokenizer henüz onaylanmış değildir.
+
+- QLoRA, 4-bit temel ağırlıkları dondurup gradyanları LoRA adaptörlerine aktarır. Modelin genel bilgi ve dil yeteneğini baştan kazandırmaz; bunları hazır temel modelden devralır. [QLoRA](https://arxiv.org/abs/2305.14314)
+- 12B parametre için Chinchilla'nın yaklaşık 20 eğitim tokenı/parametre ölçekleme bulgusu, sıfırdan ön eğitimde kabaca 240B token demektir. Bu evrensel bir kural değildir; hesap bütçesi ve veri kalitesi sonucu değiştirir. TurkishFineWeb2 kartının beyan ettiği 37,76B token bundan çok düşüktür ve henüz bağımsız doğrulanmamıştır. Bu veriyle QLoRA uyarlaması yapılabilir; 12B temel model ön eğitimi tamamlanmış olmaz. [Chinchilla](https://arxiv.org/abs/2203.15556)
+- Yaklaşık 70,47 GB kaynağın tamamını körlemesine eğitime vermek yerine; izin, gizlilik, tekrar, kalite ve değerlendirme sızıntısı taramasından geçirip kaynak türüne göre örneklemek gerekir. Phi-1 seçilmiş ve sentetik ders verileriyle küçük model eğitiminin potansiyelini gösteriyor; sonuçları Türkçe genel modele veya aynı veri oranlarına doğrudan taşınamaz. [Textbooks Are All You Need](https://arxiv.org/abs/2306.11644)
+
+## Önerilen eğitim aşamaları
+
+1. **Temel model ve ölçüm tabanı:** Lisans, Türkçe/İngilizce kalite, tokenizer, 128k desteği ve çıkarım maliyetini doğrula. Aynı gizli test kümesinde temel modeli ölç; bu ölçüm olmadan “daha zeki” iddiası kurma.
+2. **Veri eleme ve karışım:** Her örneğe kaynak, lisans, dil, tür, tekrar kimliği ve kalite işaretlerini bağla. Ham web metnini, bilgi metnini, talimat örneklerini, kodu ve doğrulanabilir muhakeme görevlerini ayrı tut. Küçük vekil model veya sabit bütçeli pilotla alan oranlarını karşılaştır. DoReMi, vekil modelle alan ağırlıkları aramanın daha büyük model için veri karışımı seçmeye yardım edebileceğini gösteriyor; oranları Umay için yeniden ölçmek gerekir. [DoReMi](https://arxiv.org/abs/2305.10429)
+3. **QLoRA ile gözetimli uyarlama:** Hazır temel modelin kendi tokenizer'ını kullan. Türkçe talimat izleme, açıklama/özetleme, belge alanı çıkarımı, kaynak gösterme, belirsizliği belirtme, İngilizce ve iki dilli görevleri ölçülebilir verilerle çalış. Temizlik, çeşitlilik ve cevap doğruluğu örnek sayısından önce gelir. LIMA, küçük ve dikkatle seçilmiş talimat kümesinin biçim ve talimat izleme öğretebildiğini gösterir; az SFT verisinin temel bilgiyi baştan oluşturduğu anlamına gelmez. [LIMA](https://arxiv.org/abs/2305.11206)
+4. **Doğrulanabilir muhakeme:** Matematik, muhasebe ve sayısal belge görevlerinde cevabı bağımsız kodla/kuralla denetlenebilen örnekleri tercih et. STaR yaklaşımı yalnızca doğru sonuca ulaşan üretilmiş gerekçeleri eğitime alır; kendi ürettiği, doğrulanmamış açıklamaları doğru sayma. Süreç denetimi ara adımları da etiketleyebilir ve MATH deneylerinde sonuç denetiminden iyi çıkmıştır; Türkçe belge görevlerinde ayrıca sınanmalıdır. [STaR](https://arxiv.org/abs/2203.14465), [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050)
+5. **Tercih eğitimi yalnızca gerekirse:** SFT sonrası ölçümlerde üslup/tercih sorunu görülürse, insanlarca karşılaştırılmış cevap çiftleriyle DPO gibi ayrı bir aşama denenebilir. Doğruluk verisi ve testler olmadan tercih optimizasyonu başlatmak, modeli daha hoş ama yanlış yanıtlara itebilir.
+6. **Ablasyon ve seçim:** Aynı temel model, sabit eğitim tokenı/hesap bütçesi ve aynı veri bölmeleriyle; veri karışımı, SFT, doğrulanmış muhakeme ve tokenizer farklarını ayrı karşılaştır. Eğitim/validation/test ayrımını kaynak bazında koru; son kararı daha önce incelenmemiş testte ver.
+
+## 128k bağlam kararı
+
+128k bağlamı olan temel model seçmek, 128k örneklerle QLoRA eğitiminin sığdığı anlamına gelmez. Mistral NeMo 12B için L4'te gerçek kısa bağlam tek adım deneyi 2k'da 6,16 saniye, 4k'da 12,19 saniye sürdü; 4k sonunda yalnızca 0,54 GiB VRAM boştu. 128k eğitim belleği bu cihazın çok üstünde. Önce kısa bağlamlı QLoRA, sonra ayrı uzun belge değerlendirmesi yapılmalı. Adapter sonrası native 128k becerisinin korunduğu kanıtlanana kadar bu özellik Umay vaadi olarak yazılmamalı. [GPU ölçümleri ve bellek hesabı](GPU-ORTAMI.md#128k-qlora-eğitim-belleği-ve-uygulanabilir-yol)
+
+LongLoRA, yerel seyrek dikkat ve eğitim sırasında embedding/normalizasyon katmanlarını uyarlamayla uzun bağlam genişletme maliyetini azaltmayı araştırıyor. Bu, L4'teki bellek sınırını ortadan kaldırmaz; temel modelin bağlamı kısa ise ve uzun bağlam görevlerde gerekirse küçük pilot olabilir. Öncelik doğal 128k destekli temel modeli değerlendirmek ve 4k'dan başlayıp 128k'ya çıkan belge bulma/özetleme görevlerini ölçmektir. [LongLoRA](https://arxiv.org/abs/2309.12307)
+
+## Mimari araştırma kararları
+
+- İlk modelde standart Transformer'ı koru. Katman paylaşımı/tekrarlı blok pilotu var, ancak henüz kalite artışını göstermiyor; ilk sürüm mimarisine alınmamalı.
+- MoE, toplam parametre sayısını bellekten çıkarmaz: seçilmeyen uzman ağırlıkları da tutulmalı veya taşınmalıdır. Tek L4/8 GB hedefi ve sınırlı eğitim bütçesinde ilk sürüm için MoE, veri/kalite çalışmasından daha yüksek riskli.
+- Yeni fikirleri küçük kontrollü pilotlarla sınamaya devam et; tek benchmark artışı veya sentetik veri sonucu genelleme kanıtı sayılmaz.
+
+## Değerlendirme kapısı
+
+Her eğitim aşamasını temel modele karşı aynı sabit testte ölç:
+
+- Türkçe eklemeli biçimbilim, çekim/iyelik, yazım varyantları ve doğal diyalog;
+- İngilizce ve Türkçe-İngilizce karışık komutlar;
+- belge özeti, tablo/alan çıkarımı ve her alan için kaynak sayfası/parçası;
+- doğrulanabilir aritmetik/muhasebe, eksik belgeyi fark etme ve belirsizliği belirtme;
+- 128k'ya kadar artan uzun bağlamda bilgi bulma, çelişki çözme ve kaynak konumu;
+- kritik yanlış çıkarım, halüsinasyon, dile göre başarı, gecikme ve tepe VRAM.
+
+Hesaplama/tokenizer verimliliği görev doğruluğundan ayrı raporlanmalı. Tekrarlı model sorgusu bağımsız kontrol değildir; sayı/şema/kaynak doğrulaması model dışında yapılmalıdır.
+
+## Açık sınırlamalar
+
+FineWeb2 kaynağı henüz tam inmiş veya denetlenmiş kabul edilmemeli. İlk örneklemde e-posta ve cep telefonu biçimi sinyalleri görüldü; veri karantinada kalmalı. ODC-By kart beyanı, ham upstream web sayfalarının yeniden dağıtım hakkını tek başına kanıtlamaz. Kaynak ve veri incelemesi tamamlanmadan eğitim/yayın izni verilmiş sayılmaz. L4 sonuçları sentetik tek adım testidir; kalite, uzun koşu kararlılığı veya gerçek eğitim hızı değildir.

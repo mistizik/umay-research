@@ -50,3 +50,5 @@ Mevcut korpus `reports/corpus-quality-audit-20261207.json` ile bütünlük ve s�
 
 
 7 Aralık 2026'da veri yazımındaki sabit 20 GB tavan kaldırıldı. Yazıcı, gerçek dosya sistemi boş alanı 5 GB rezervin altına inecekse yazmayı durdurur. Bu değişiklik mevcut `corpus.py` örnekleme hattını tam-dataset indiricisine dönüştürmez; seçilmiş sayfalardan kısa pencereler almaya devam eder.
+
+12B QLoRA için araştırma temelli aşamalı eğitim planı [EGITIM-STRATEJISI.md](EGITIM-STRATEJISI.md) dosyasına eklendi. Öneri, tokenizer/veri/model seçimlerini kanıtla ayrı ayrı doğrulamayı ve 128k bağlamı eğitim dizisi varsaymamayı esas alır; model veya veri henüz eğitim onayı almış değildir.
