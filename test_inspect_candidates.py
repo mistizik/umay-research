@@ -1,9 +1,38 @@
 import contextlib, io, json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from inspect_candidates import inspect, run, text_fields
+from inspect_candidates import fetch, inspect, run, text_fields
 
 class InspectTest(unittest.TestCase):
+    def test_rate_limit_is_not_retried_inside_fetch(self):
+        import urllib.error
+        from email.message import Message
+        headers=Message();headers['Retry-After']='2'
+        error=urllib.error.HTTPError('https://example.org',429,'limit',headers,None)
+        with patch('inspect_candidates.urllib.request.urlopen',side_effect=error) as request, patch('inspect_candidates.time.sleep') as sleep:
+            with self.assertRaises(urllib.error.HTTPError): fetch('https://example.org')
+            self.assertEqual(request.call_count,1);sleep.assert_not_called()
+
+    def test_rate_limit_stops_queued_previews(self):
+        import urllib.error
+        from email.message import Message
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
+            root=Path(tmp); source=root/'candidates.jsonl'
+            rows=[{'id':f'org/{i:02}','revision':'abc','licenses':'x','status':'candidate','score':1} for i in range(20)]
+            source.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+            def fail(row): raise urllib.error.HTTPError('https://example.org',429,'limit',Message(),None)
+            with patch('inspect_candidates.DATA',root), patch('inspect_candidates.inspect',side_effect=fail) as mock, contextlib.redirect_stdout(io.StringIO()):
+                self.assertTrue(run(source,20))
+            self.assertLessEqual(mock.call_count,2)
+            records=[json.loads(line) for line in (root/'icerik-onizleme-v3.jsonl').read_text().splitlines()]
+            self.assertEqual(records[0]['http_status'],429)
+
+    def test_temporary_server_error_retries(self):
+        import urllib.error
+        error=urllib.error.HTTPError('https://example.org',500,'server',None,None)
+        with patch('inspect_candidates.urllib.request.urlopen',side_effect=[error,io.BytesIO(b'{"ok":true}')]), patch('inspect_candidates.time.sleep') as sleep:
+            self.assertTrue(fetch('https://example.org')['ok']);sleep.assert_called_once_with(1)
+
     def test_nested_content_excludes_roles_and_urls(self):
         self.assertEqual(text_fields({'role':'user','messages':[{'content':'hello'}],'url':'https://test'}),['hello'])
     def test_schema_summary_does_not_store_content(self):

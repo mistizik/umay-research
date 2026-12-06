@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
 """Inspect dataset schemas and up to ten examples without saving the raw examples."""
-import argparse, collections, datetime, hashlib, json, re, urllib.parse, urllib.request
+import argparse, collections, datetime, hashlib, json, re, threading, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from corpus import DATA, MAX_RESPONSE, guarded_write, privacy_flag
 
 
 def fetch(url):
     req=urllib.request.Request(url,headers={'User-Agent':'MistizikResearch/0.3'})
-    with urllib.request.urlopen(req,timeout=8) as response:
-        body=response.read(MAX_RESPONSE+1)
-    if len(body)>MAX_RESPONSE: raise ValueError('response size exceeded')
-    return json.loads(body)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req,timeout=8) as response:
+                body=response.read(MAX_RESPONSE+1)
+            if len(body)>MAX_RESPONSE: raise ValueError('response size exceeded')
+            return json.loads(body)
+        except OSError as exc:
+            code=getattr(exc,'code',None)
+            if code not in (None,500,502,503,504) or attempt == 2:
+                if hasattr(exc,'close'): exc.close()
+                raise
+            if hasattr(exc,'close'): exc.close()
+            time.sleep(2**attempt)
 
 
 def text_fields(value):
@@ -47,6 +57,20 @@ def inspect(row):
     return info
 
 
+def inspect_safe(row, rate_limit):
+    if rate_limit.is_set(): return None
+    try: return inspect(row)
+    except Exception as exc:
+        status=getattr(exc,'code',None)
+        if status==429: rate_limit.set()
+        result={'id':row['id'],'inventory_revision':row['revision'],'status':'not_approved','error':str(exc)}
+        if status==429:
+            result['http_status']=429
+            result['retry_after']=exc.headers.get('Retry-After','') if getattr(exc,'headers',None) else ''
+        if hasattr(exc,'close'): exc.close()
+        return result
+
+
 def run(path,limit):
     if not 1 <= limit <= 2000: raise ValueError('limit must be 1..2000')
     candidates=[]
@@ -63,19 +87,27 @@ def run(path,limit):
             for line in f:
                 result=json.loads(line)
                 if result.get('audit_sha256') == audit_sha: latest[result['id']]=result
-    for row in candidates[:limit]:
-        if row['id'] in latest and 'error' not in latest[row['id']]: continue
-        try: result=inspect(row)
-        except Exception as exc: result={'id':row['id'],'inventory_revision':row['revision'],'status':'not_approved','error':str(exc)}
-        result['audit_sha256']=audit_sha
-        guarded_write(dest,json.dumps(result,ensure_ascii=False)+'\n',root=DATA)
-        latest[result['id']]=result
-        print(row['id'], 'unavailable' if 'error' in result else f"{result['sampled_rows']} rows", flush=True)
+    pending=[row for row in candidates[:limit] if row['id'] not in latest or 'error' in latest[row['id']]]
+    rate_limit=threading.Event()
+    pool=ThreadPoolExecutor(max_workers=2)
+    try:
+        for result in pool.map(lambda row: inspect_safe(row,rate_limit),pending):
+            if result is None: continue
+            result['audit_sha256']=audit_sha
+            guarded_write(dest,json.dumps(result,ensure_ascii=False)+'\n',root=DATA)
+            latest[result['id']]=result
+            print(result['id'], 'unavailable' if 'error' in result else f"{result['sampled_rows']} rows", flush=True)
+            if result.get('http_status')==429: break
+    finally:
+        pool.shutdown(wait=True,cancel_futures=True)
     stats=collections.Counter()
     for r in latest.values():
         stats['datasets']+=1;stats['errors']+=bool(r.get('error'));stats['text_found']+=r.get('text_fields_40plus',0)>0;stats['pattern_hits']+=r.get('privacy_pattern_hits',0)>0
+    stats['rate_limited']=rate_limit.is_set()
     print(json.dumps(dict(stats),ensure_ascii=False),flush=True)
+    return rate_limit.is_set()
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('audit',type=Path);p.add_argument('--limit',type=int,default=40)
-    args=p.parse_args();run(args.audit,args.limit)
+    args=p.parse_args()
+    if run(args.audit,args.limit): raise SystemExit(2)
