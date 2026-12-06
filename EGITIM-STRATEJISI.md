@@ -10,6 +10,17 @@ Umay 1.0'ı sıfırdan 12B model olarak eğitmek yerine, izinleri ve Türkçe ba
 - 12B parametre için Chinchilla'nın yaklaşık 20 eğitim tokenı/parametre ölçekleme bulgusu, sıfırdan ön eğitimde kabaca 240B token demektir. Bu evrensel bir kural değildir; hesap bütçesi ve veri kalitesi sonucu değiştirir. TurkishFineWeb2 kartının beyan ettiği 37,76B token bundan çok düşüktür ve henüz bağımsız doğrulanmamıştır. Bu veriyle QLoRA uyarlaması yapılabilir; 12B temel model ön eğitimi tamamlanmış olmaz. [Chinchilla](https://arxiv.org/abs/2203.15556)
 - Yaklaşık 70,47 GB kaynağın tamamını körlemesine eğitime vermek yerine; izin, gizlilik, tekrar, kalite ve değerlendirme sızıntısı taramasından geçirip kaynak türüne göre örneklemek gerekir. Phi-1 seçilmiş ve sentetik ders verileriyle küçük model eğitiminin potansiyelini gösteriyor; sonuçları Türkçe genel modele veya aynı veri oranlarına doğrudan taşınamaz. [Textbooks Are All You Need](https://arxiv.org/abs/2306.11644)
 
+## Temel model adayları — karşılaştırma gerekir, seçim yapılmadı
+
+| Aday | Yayınlanan özellik | Umay için açık risk / inceleme |
+|---|---|---|
+| [Mistral NeMo Instruct 12B](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407) | Apache-2.0; 12B; native 128k; 9 dil listelenmiş. | Mevcut L4 QLoRA ölçümümüz buna ait; 4k'da yalnızca 0,54 GiB VRAM boş kaldı. Dil listesinde Türkçe yok. [Mistral API kataloğu](https://docs.mistral.ai/models/mistral-nemo-12b-24-07) 24.07 modelini deprecated işaretleyip yeni entegrasyonlara Ministral 3 8B öneriyor; bu, HF açık ağırlık deposunun kapandığı anlamına gelmez, ancak modelin bakım durumunu aday değerlendirmesine katmak gerekir. |
+| [Gemma 3 12B IT](https://huggingface.co/google/gemma-3-12b-it) | 12B; 128k; 140+ dil beyanı. | Google Gemma Terms, dağıtımda kullanım kısıtlarını sonraki kullanıcılara aktarmayı ve Gemma şartları bildirimini gerektiriyor. Bu nedenle yalnızca Mistizik özel lisansıyla dağıtılabilecekmiş gibi ele alınamaz. |
+| [Qwen3-14B](https://huggingface.co/Qwen/Qwen3-14B) | Apache-2.0; 14,8B; 100+ dil beyanı; 32k native, 131k YaRN. | 12B hedefinden büyük ve 128k için uzatılmış RoPE ayarı gerekir; Türkçe belge başarısı ayrıca ölçülmeli. |
+| [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | Apache-2.0; 9B dil modeli; 262k native; model kartı 201 dil/diyalekt kapsaması ve hibrit Gated DeltaNet/GQA mimarisi bildiriyor. | 12B hedefinden küçük. Model kartındaki çok dilli sonuçlar toplu ölçümlerdir, Türkçe özel sonucu değildir; 4-bit QLoRA ve kullanılacak eğitim kütüphaneleri için uyumluluk/sığma deneyi gerekir. |
+
+Bu yayımlanmış kart özellikleri Umay için performans kanıtı değildir. Adayları aynı Türkçe/İngilizce gizli belge ve muhakeme testinde, lisansları ve tokenizerları korunarak ölç; karar için yalnızca yayımlanmış genel benchmarklara dayanma. 8 GB hedef cihazda 12B ağırlık ve 128k KV/aktivasyon alanının birlikte sığacağı henüz kanıtlanmış değil.
+
 ## Önerilen eğitim aşamaları
 
 1. **Temel model ve ölçüm tabanı:** Lisans, Türkçe/İngilizce kalite, tokenizer, 128k desteği ve çıkarım maliyetini doğrula. Aynı gizli test kümesinde temel modeli ölç; bu ölçüm olmadan “daha zeki” iddiası kurma.
