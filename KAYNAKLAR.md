@@ -161,3 +161,5 @@ Uzak manifestin gerçek revizyon alanı `hub_revision_before`, toplam boyut alan
 23:00 UTC civarında Wget PID 3419206 hâlâ canlıydı; karantina klasörü 57.184.083.313 bayt, boş disk 340.192.518.144 bayt görünüyordu. Uzak manifest artık 203/203 kaynak SHA-256 değerini ve dönüştürme commit'ini içeriyor. İndirme hâlâ tamamlanmamıştı; bu kontrol dosyaların içeriğini doğrulamaz.
 
 23:05:57 UTC'de aynı Wget süreci canlıydı. Karantina dizini 61.103.719.745 bayta, Parquet dosya sayısı 173'e ulaştı; diskte 336.272.023.552 bayt boştu. Son değişen dosya `0172.parquet` idi. Dosya sayısı kısmi dosyaları içerebilir; tamamlanma ve hash doğrulaması yapılmadı.
+
+23:14:07 UTC salt okunur kontrolünde Wget PID 3419206 hâlâ canlıydı. Manifestteki 203 shard boyutuna göre 189 dosya tam, `0189.parquet` kısmi ve 13 dosya henüz yoktu; toplam indirilen bayt 66.268.488.086, kullanılabilir disk 331.007.205.376 bayttı. Bu hafif dosya boyutu kontrolü SHA-256 veya Parquet içeriğini doğrulamaz.

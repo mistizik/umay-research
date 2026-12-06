@@ -2,7 +2,9 @@
 
 ## Önceki çalışmalar
 
-Üç katmanı üç kez uygulama fikri özgün bir keşif değildir. [Universal Transformers](https://arxiv.org/abs/1807.03819) tekrarlanan dönüşüm ve durdurma mekanizmasını, [ALBERT](https://arxiv.org/abs/1909.11942) katmanlar arası ağırlık paylaşımını inceledi. Daha yakın [latent thoughts çalışması](https://arxiv.org/abs/2502.17416) döngü sayısı ile derinlik arasında görev bağımlı sonuçlar raporluyor. [MobileLLM](https://arxiv.org/abs/2402.14905), [Mixture-of-Depths](https://arxiv.org/abs/2404.02258) ve [LayerSkip](https://arxiv.org/abs/2404.16710) düşük bellek veya değişken hesap bütçesine farklı yollar gösteriyor. Bu çalışmalar Umay'da kazanım olacağını kanıtlamaz.
+Üç katmanı üç kez uygulama fikri özgün bir keşif değildir. [Universal Transformers](https://arxiv.org/abs/1807.03819) tekrarlanan dönüşüm ve durdurma mekanizmasını, [ALBERT](https://arxiv.org/abs/1909.11942) katmanlar arası ağırlık paylaşımını inceledi. Daha yakın [latent thoughts çalışması](https://arxiv.org/abs/2502.17416) döngü sayısı ile derinlik arasında görev bağımlı sonuçlar raporluyor. [MobileLLM](https://arxiv.org/abs/2402.14905), [Mixture-of-Depths](https://arxiv.org/abs/2404.02258) ve [LayerSkip](https://arxiv.org/abs/2404.16710) düşük bellek veya değişken hesap bütçesine farklı yollar gösteriyor.
+
+2026 tarihli [Gated Recurrent Transformers (GRT)](https://arxiv.org/abs/2608.15062), sabit ön katmanlardan sonra bir veya birkaç çekirdek bloğu kapı, gürültü ve başlangıç temsiline koşullu projeksiyonla yineliyor; eğitimde yineleme derinliğini örnekleyerek erken çıkışları da öğretiyor. Makalenin yayımladığı [resmî uygulama](https://github.com/Amr-Hegazy1/gated-recurrent-transformer) nanoGPT tabanlıdır. En küçük eşit-FLOP kıyasında 1+1×10+1 düzeni 12 katmanlı GPT-2 Small ile karşılaştırılmış; en büyük dil modeli koşuları 1024 bağlam uzunluğunda ve yaklaşık 9,8B eğitim tokenında yapılmış. Sonuçlar bu küçük Umay pilotunun veya 128k bağlamın kanıtı değildir. Bu çalışmalar Umay'da kazanım olacağını kanıtlamaz.
 
 ## 4060 üzerinde ilk kontrollü pilot
 
