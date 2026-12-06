@@ -46,6 +46,14 @@ BF16 modeli katmanlara ayırıp her parçayı bağımsız eğitip sonunda ağır
 
 Colab Pro'daki L4 runtime'da PyTorch 2.14.1+cu130 ile CUDA görünürlüğü doğrulandı; `NVIDIA L4` üzerinde BF16 2048×2048 matris çarpımı sonlu sonuç verdi. Deneme PyTorch sayacında 44,1 MiB tepe ayrılmış bellek kullandı; cihaz 22.563 MiB VRAM olarak raporlandı. Bu yalnızca GPU/BF16 çalışma kontrolüdür; 12B QLoRA, uzun bağlam veya eğitim hızı denemesi değildir. Runtime kapatıldı; Colab kaynak panelinde aktif oturum 0 ve yaklaşık tüketim 0 CU/saat göründü.
 
+## Colab L4 üzerinde 12B kısa bağlam QLoRA — 7 Aralık 2026
+
+Sabitlenmiş Mistral NeMo 12B 4-bit checkpoint'iyle batch 1, rank 4 q/v LoRA ve gradient checkpointing kullanılarak, tekrarlanan sentetik Türkçe metin üzerinde birer optimizer adımı denendi. Python 3.13.16, PyTorch 2.14.1+cu130, Transformers 5.24.0, PEFT 0.22.0 ve bitsandbytes 0.50.2 kullanıldı. [Ham ölçüm raporu](reports/qlora-12b-l4-short-context-20261207.json) her uzunluk için kayıp, adım süresi, PyTorch belleği ve 0,25 saniyelik `nvidia-smi` örneklemesinden gözlenen tepeyi kaydeder.
+
+2k adım 6,16 saniyede tamamlandı ve örneklenen VRAM tepesi 16.438 MiB oldu; 4k adım 12,19 saniyede tamamlandı ve 22.008 MiB gözlendi. 4k sonunda yalnızca 0,54 GiB boş VRAM kaldı; bu nedenle 4k tek adımda çalışsa da uzun eğitim için güvenli baş boşluğu değildir. Bu sonuç, 12B'nin L4'te pratik hızla eğitilebildiğini, 128k eğitimin sığdığını veya modelin iyi Türkçe öğrendiğini göstermez. Daha uzun diziler denenmedi.
+
+Bu bulgu, doğal 128k bağlamlı hazır temel modeli kısa dizilerle QLoRA uyarlayıp adapter sonrası uzun bağlamı ayrı test etme yolunu destekler. 128k davranışının korunacağı henüz doğrulanmadı; gerçek veri, kayıp eğrisi, uzun koşu kararlılığı ve 128k belge görevleri açık işlerdir.
+
 ## 12B QLoRA donanım denemesi
 
 6 Aralık'ta [Mistral NeMo Instruct 12B'nin sabitlenmiş 4-bit bitsandbytes checkpoint'i](https://huggingface.co/unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit/tree/a8e82a934394c6858f5ee545fa55e1e8cc67065f) RTX 4060'da yüklendi. Gerçek korpus kullanmadan, yapay Türkçe örneği 128 tokene kesilerek batch 1, rank 4 q/v LoRA ve gradient checkpointing ile **tek optimizer adımı tamamlandı**; loss sonluydu ve 2.457.600 adaptör parametresi değişti. Model yükleme dahil geçen toplam süre 225,12 saniyeydi; bu tek adımın saf eğitim süresi değildir.

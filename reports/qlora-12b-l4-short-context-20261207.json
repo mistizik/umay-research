@@ -1,0 +1,57 @@
+{
+  "generated_on": "2026-12-07",
+  "purpose": "Single synthetic QLoRA optimizer step at short sequence lengths; hardware-fit evidence only, not model quality or Umay training.",
+  "model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "gpu": "NVIDIA L4 (Colab)",
+  "runtime": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "configuration": {
+    "batch_size": 1,
+    "lora_rank": 4,
+    "lora_alpha": 8,
+    "target_modules": ["q_proj", "v_proj"],
+    "gradient_checkpointing": true,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0001,
+    "training_input": "Repeated synthetic Turkish sentence, truncated to the tested length; labels equal input IDs.",
+    "optimizer_steps": 1,
+    "run_source": "Interactive Colab cell using the model-loading and training path from qlora_model_probe.py; nvidia-smi sampled every 0.25 seconds."
+  },
+  "results": [
+    {
+      "sequence_length": 2048,
+      "status": "passed",
+      "loss": 0.06299955397844315,
+      "trainable_parameters": 2457600,
+      "step_seconds": 6.16,
+      "peak_allocated_gib": 14.881,
+      "peak_reserved_gib": 15.818,
+      "nvidia_smi_peak_mib_sampled": 16438,
+      "free_vram_after_gib": 5.97
+    },
+    {
+      "sequence_length": 4096,
+      "status": "passed",
+      "loss": 0.032160039991140366,
+      "trainable_parameters": 2457600,
+      "step_seconds": 12.19,
+      "peak_allocated_gib": 19.494,
+      "peak_reserved_gib": 21.25,
+      "nvidia_smi_peak_mib_sampled": 22008,
+      "free_vram_after_gib": 0.54
+    }
+  ],
+  "limitations": [
+    "Only one optimizer step per length; no real corpus, validation, or quality evaluation.",
+    "The 4096-token run completed with only about 0.54 GiB free afterward; this is too little headroom to call it a robust training configuration.",
+    "The 0.25-second nvidia-smi polling may miss the true physical peak; PyTorch counters are process allocator measurements.",
+    "No sequence length above 4096 was attempted, and 128k training or inference was not tested.",
+    "The base model and its tokenizer remain candidates; this is not Umay training."
+  ]
+}

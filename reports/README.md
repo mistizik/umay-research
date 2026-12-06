@@ -183,6 +183,8 @@ Komut Qwen tokenizer dosyalarının sabit sürümde yerel önbellekte bulunması
 
 [Tek sentetik adım raporu](qlora-12b-fit-20261206.json): 128 token, batch 1, rank 4 q/v adaptör, RTX 4060. Adım sonlu kayıp ve değişen adaptör ağırlıklarıyla tamamlandı; 225 saniye model yükleme süresini de içerir. PyTorch tepe VRAM sayacı kart kapasitesini aştığından rapordaki sayaç fiziksel tepe olarak yorumlanmamalı; çalışma sırasındaki bir `nvidia-smi` örneği 7.881 MiB kullanım gösterdi. [Deney betiği](../qlora_model_probe.py). Bu başarı kalite, eğitim hızı, 256k bağlam, uzun koşu veya 12B'nin üretim eğitimi anlamına gelmez.
 
+Colab L4'te aynı sabitlenmiş checkpoint ile alınan [2k/4k tek-adım ölçümleri](qlora-12b-l4-short-context-20261207.json), L4'ün 4k sentetik QLoRA adımını tamamladığını ama sonunda yalnızca 0,54 GiB boş VRAM bıraktığını gösterir. Bu, 4k'nın uzun koşu için uygun baş boşluğuna sahip olduğunu kanıtlamaz; 128k eğitim, gerçek veri veya kalite denenmedi.
+
 
 ## 7 Aralık korpus kalite özeti
 
