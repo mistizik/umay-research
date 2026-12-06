@@ -44,7 +44,7 @@ Eski envanterde aday işaretlenen 1.238 kaynağın tamamına önizleme girişimi
 
 ## Güncel model hedefi — 7 Aralık 2026
 
-İlk Umay hedefi 12B, 4-bit QLoRA ve 128k azami bağlam olarak belirlendi. 128k, modelin desteklemesi istenen üst bağlam sınırıdır; her eğitim örneğinin 128k olması veya 128k QLoRA eğitiminin donanımda sığdığı henüz doğrulanmadı. 12B denemesinde RTX 4060/8 GB üzerinde yalnızca 128 tokenlık sentetik tek adım çalıştı ve VRAM boşluğu çok azdı. Uzun bağlam fit/hız denemesi, gerçek model/veri eğitimi, temel model seçimi ve 128k kalite değerlendirmesi açık işlerdir.
+İlk Umay hedefi 12B, 4-bit QLoRA ve 128k azami bağlam olarak belirlendi. 128k, modelin desteklemesi istenen üst bağlam sınırıdır; her eğitim örneğinin 128k olması veya 128k QLoRA eğitiminin donanımda sığdığı henüz doğrulanmadı. 12B denemesinde RTX 4060/8 GB üzerinde yalnızca 128 tokenlık sentetik tek adım çalıştı ve VRAM boşluğu çok azdı. Mistral NeMo gibi doğal 128k bağlamlı hazır bir temel model kısa dizilerle QLoRA uyarlamasına izin verebilir; adapter sonrası uzun bağlam, özellikle 128k, ayrıca ölçülmelidir. [Bellek hesabı ve uygulanabilir aşamalar](GPU-ORTAMI.md#128k-qlora-eğitim-belleği-ve-uygulanabilir-yol). Uzun bağlam fit/hız denemesi, gerçek model/veri eğitimi, temel model seçimi ve 128k kalite değerlendirmesi açık işlerdir.
 
 Mevcut korpus `reports/corpus-quality-audit-20261207.json` ile bütünlük ve sınırlı kalite taramasından geçti; yaklaşık 0,75 MB kısa pencereden ve dört kaynak yapılandırmasından ibaret olduğundan 12B eğitim verisi değildir.
 
