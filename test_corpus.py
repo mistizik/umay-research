@@ -1,4 +1,4 @@
-import contextlib, hashlib, io, json, tempfile, unittest, urllib.parse
+import contextlib, hashlib, io, json, tempfile, time, unittest, urllib.parse
 from pathlib import Path
 from unittest.mock import patch
 import corpus
@@ -33,6 +33,9 @@ class CorpusTest(unittest.TestCase):
         self.assertEqual(corpus.privacy_flag('VKN: 1234567890'), 'tax_id_label')
         self.assertIsNone(corpus.privacy_flag('VKN: açıklanmadı'))
         self.assertIsNone(corpus.privacy_flag('Güzel bir gün.'))
+        started = time.perf_counter()
+        self.assertEqual(corpus.privacy_flags('a' * 100_000), ())
+        self.assertLess(time.perf_counter() - started, 1.0)
         self.assertEqual(corpus.fingerprint('Bir  TEST'),corpus.fingerprint('bir test'))
         self.assertEqual(corpus.split_key('same-doc'),corpus.split_key('same-doc'))
         self.assertEqual(corpus.simhash('bir iki üç dört beş altı yedi sekiz'),corpus.simhash('bir iki üç dört beş altı yedi sekiz'))

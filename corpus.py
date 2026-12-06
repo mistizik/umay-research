@@ -92,9 +92,25 @@ def clean(text):
     return clean_with_offset(text)[0]
 
 
+_EMAIL_LOCAL_CHARS = frozenset('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._%+-')
+_EMAIL_DOMAIN = re.compile(r'[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+
+
+def _has_email(text):
+    at = text.find('@')
+    while at >= 0:
+        left = at - 1
+        while left >= 0 and text[left] in _EMAIL_LOCAL_CHARS:
+            left -= 1
+        if left < at - 1 and _EMAIL_DOMAIN.match(text, at + 1):
+            return True
+        at = text.find('@', at + 1)
+    return False
+
+
 def privacy_flags(text):
     flags = []
-    if re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text): flags.append('email')
+    if _has_email(text): flags.append('email')
     if re.search(r"(?<!\d)(?:\+90[\s-]*)?0?5\d{2}[\s()-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)", text): flags.append('tr_mobile')
     if re.search(r"(?i)(?:t\.?\s*c\.?\s*(?:kimlik(?:\s*(?:no|numarası|numarasi))?|no)|kimlik\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{11}(?!\d)", text): flags.append('tr_identity_label')
     if re.search(r"(?i)\b(?:vkn|vergi\s*(?:no|numarası|numarasi))\s*[:#.-]?\s*\d{10}(?!\d)", text): flags.append('tax_id_label')
