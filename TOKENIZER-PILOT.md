@@ -14,6 +14,17 @@ python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers 
 
 Bu küçük GPT-2 pilotu CUDA gerektirir. Eşit token bütçesi eşit parametre sayılı mimaride yaklaşık hesap eşitliği sağlar; veri çeşitliliği/kalitesi veya gerçek 12B kalite eşitliği sağlamaz. Gerçek Türkçe görevleri ve bağımsız test kümesi hâlâ gerekir.
 
+## Yayınlanabilir karşılaştırma için sonraki karar kapısı
+
+Bu ön sonuçlardan tokenizer seçilmemeli. Yeni kıyas, önceki test/diagnostic kayıtlarından belge düzeyinde ayrı, kaynağı ve sürümü sabit bir Türkçe-İngilizce test kümesi kullanmalı. Ön işleme, normalizasyon, sözlük boyutu ve eğitim metni bütün adaylarda aynı tutulmalı; yalnızca tokenizer yöntemi değiştirilmelidir.
+
+- **Verimlilik:** Dil ve kaynak türüne göre UTF-8 bayt/token, karakter/token, kelime başına parçalanma, p50/p95 token uzunluğu, bilinmeyen token ve encode/decode kayıpsızlığını raporla.
+- **Dil modeli:** Aynı küçük mimari ve eşit eğitim tokenı bütçesinde birden fazla tohumla eğit; aynı ayrılmış metinde token kaybının yanında BPB ve eğitim süresi/tepe VRAM'i raporla. Eşit token bütçesi aynı miktar ham metin görülmesini sağlamaz; `train_documents_consumed` bu farkı görünür kılar.
+- **Kaynak maruziyeti kontrolü:** İkinci, açıkça ayrı tabloda her adaya aynı ham metin baytlarını ver. Bu koşul token ve hesap miktarını eşitlemez; BPB, süre ve bellekle birlikte “aynı kaynak metninde ne öğrendi?” sorusunu yanıtlar.
+- **Türkçe görevler:** Dil modeli kaybından ayrı, önceden yazılmış ve saklı testlerde ek/iyelik/hâl çözümleme, çekimli biçimi tanıma, yazım varyantı ve iki dilli komutları ölç. Görev cevap anahtarı test koşusundan önce sabitlenmeli.
+
+Model seçimi yalnızca bu ölçümlerin birlikte yorumlanmasıyla yapılmalı. Bu deneyler kendi tokenizer'ıyla sıfırdan küçük dil modeli kıyasını destekler; hazır bir QLoRA temel modelinde tokenizer değiştirilmesini kanıtlamaz. Bunun için [temel model/tokenizer aktarım planı](EGITIM-STRATEJISI.md#tokenizer-ile-temel-model-uyumu) ayrı tutulur.
+
 - Veri: `corpus-20261204T154713Z`, 2.677 eğitim, 404 test kaydı; özellikler ve uyarılar [CORPUS-RAPOR.md](CORPUS-RAPOR.md) içinde.
 - Platform: Ubuntu WSL2, Python 3.14.4, Hugging Face tokenizers 0.23.2; eğitim CPU üzerinde gerçekleşti. RTX 4060 8 GB görüldü ama tokenizer eğitimi GPU kullanmadı.
 - Her aday aynı eğitim ve test verisi, byte-level ön işleme ve 8.000 üst sözlük sınırını kullandı. Yönteme özgü diğer varsayılanlar farklı olabilir.
