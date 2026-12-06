@@ -33,7 +33,7 @@ Kullanıcının planladığı model ailesi: Umay → Erlik → Ülgen → Kayra 
 
 MoE'de yönlendirici tokenları seçilen uzman katmanlara gönderir; her token için tüm ağırlıklarla hesap yapılmaz. Bu, toplam parametrenin VRAM'e otomatik sığacağı anlamına gelmez: uzman ağırlıkları bellekte tutulur veya RAM/diskten taşınır ve bu hız maliyeti doğurabilir. Eğitim ve çıkarımın bellek ve hesap gereksinimleri ayrı ölçülmelidir. Mimari fikirler önce küçük pilotlarda elenir; ilk sohbet modelinin 9–12B hedefi ve gerçek belge görevleri ayrıca sınanır. MoE ancak güvenilir temel ölçümlerden sonra araştırılır. Uzmanların kendiliğinden muhasebe veya başka bir işe ayrışacağı varsayılmaz.
 
-## Güncel araştırma durumu — 6 Aralık 2026
+## Güncel araştırma durumu — 7 Aralık 2026
 
 RTX 4060/8 GB WSL2 ortamında küçük bir sıfırdan model eğitimi, Qwen'in kendi tokenizer'ıyla iki adımlık 4-bit LoRA denemesi, 92 milyon parametreli kapasite denemesi ve sentetik verilerle kontrol noktasından devam denemesi çalıştı. Bunların sınırları [GPU-ORTAMI.md](GPU-ORTAMI.md) dosyasındadır; hiçbiri Umay 1.0 eğitimi veya gerçek görev başarısı değerlendirmesi değildir.
 
@@ -51,6 +51,8 @@ Mevcut korpus `reports/corpus-quality-audit-20261207.json` ile bütünlük ve s�
 
 7 Aralık 2026'da veri yazımındaki sabit 20 GB tavan kaldırıldı. Yazıcı, gerçek dosya sistemi boş alanı 5 GB rezervin altına inecekse yazmayı durdurur. Bu değişiklik mevcut `corpus.py` örnekleme hattını tam-dataset indiricisine dönüştürmez; seçilmiş sayfalardan kısa pencereler almaya devam eder.
 
-FineWeb2 için revizyon/203 shard doğrulamalı, ham metin saklamayan [tam korpus denetim aracı](audit_fineweb2.py) eklendi. SHA-256 ve Parquet taraması iki kez disk okuması yaptığı için yalnızca indirme bittikten sonra çalıştırılmalı; henüz çalıştırılmadı. Uzak SSH anahtar doğrulaması bu ortamda reddedildiğinden indirme ilerlemesi güncel değil.
+FineWeb2 için revizyon/203 shard doğrulamalı, ham metin saklamayan [tam korpus denetim aracı](audit_fineweb2.py) eklendi. SHA-256 ve Parquet taraması iki kez disk okuması yaptığı için yalnızca indirme bittikten sonra çalıştırılmalı; henüz çalıştırılmadı. 7 Aralık devam kontrolünde uzak sunucuya parolayla salt okunur erişilip Wget süreci ve ilerleme doğrulandı; son anlık görüntü [KAYNAKLAR.md](KAYNAKLAR.md) içinde.
 
 12B QLoRA için araştırma temelli aşamalı eğitim planı [EGITIM-STRATEJISI.md](EGITIM-STRATEJISI.md) dosyasına eklendi. Öneri, tokenizer/veri/model seçimlerini kanıtla ayrı ayrı doğrulamayı ve 128k bağlamı eğitim dizisi varsaymamayı esas alır; model veya veri henüz eğitim onayı almış değildir.
+
+Tokenizer ile hazır temel modelin uyumluluğu ayrıca netleştirildi: QLoRA başlangıcında temel modelin kendi tokenizer'ı kullanılmalı; özel tokenizer'ı aktarmak embedding eşleme/başlatma ve devam eğitimi gerektirir. Sözlük genişletme, tam aktarım ve sıfırdan ön eğitim ayrı deneylerdir; bu araştırma Su İyesi/BPE veya başka bir adayı seçmiş değildir. [Karar ve kaynaklar](EGITIM-STRATEJISI.md#tokenizer-ile-temel-model-uyumu).

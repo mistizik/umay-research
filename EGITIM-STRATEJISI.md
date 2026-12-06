@@ -21,6 +21,18 @@ Umay 1.0'ı sıfırdan 12B model olarak eğitmek yerine, izinleri ve Türkçe ba
 
 Bu yayımlanmış kart özellikleri Umay için performans kanıtı değildir. Adayları aynı Türkçe/İngilizce gizli belge ve muhakeme testinde, lisansları ve tokenizerları korunarak ölç; karar için yalnızca yayımlanmış genel benchmarklara dayanma. 8 GB hedef cihazda 12B ağırlık ve 128k KV/aktivasyon alanının birlikte sığacağı henüz kanıtlanmış değil.
 
+## Tokenizer ile temel model uyumu
+
+Tokenizer, modelin sözcük embedding'leri ve çıktı sözlüğüyle birlikte öğrenilir. Bu nedenle temel modeli QLoRA ile uyarlarken kendi tokenizer'ını koru; BPE/Unigram/WordPiece pilotu tek başına seçilen tokenizer'ı hazır modelin üstüne takmaya yetmez. Hugging Face'in `resize_token_embeddings` yöntemi yalnızca yeni sözlük boyutuna embedding ekler ve bunları başlatır; eski tokenların bilgisini yeni tokenlara kendiliğinden aktarmıyor. [Transformers model API](https://huggingface.co/docs/transformers/main_classes/model#transformers.PreTrainedModel.resize_token_embeddings)
+
+Özel tokenizer'ı hazır temel modelle kullanmayı ayrıca araştırmak istersek üç farklı kapsamı ayıralım:
+
+1. **Sözlük ekleme:** Temel tokenizer'ı koruyup Türkçe için yeni bir alt küme ekle; embedding'leri başlatıp bu katmanları ve ardından modeli devam eğitimiyle uyarla. 2026 tarihli bir çalışma, pretrained BPE merge'lerini yeni veride sürdürmenin eklenen sözlükte kullanılmayan öğe sorununu azaltabildiğini bildiriyor; bu sonuç Umay'da ölçülmüş değil. [Teaching Old Tokenizers New Words](https://aclanthology.org/2026.findings-eacl.341/)
+2. **Tam tokenizer aktarımı:** Yeni tokenlara eski embedding bilgisini eşleme/başlatma yöntemleri gerekir. Vocabulary transfer ve ZeTT çalışmaları bunun mümkün olabildiğini araştırıyor; bunlar normal QLoRA'ya ek, ayrı bir araştırma ve devam eğitimi aşamasıdır. [Vocabulary transfer](https://doi.org/10.1016/j.artint.2023.103860), [Zero-Shot Tokenizer Transfer](https://proceedings.neurips.cc/paper_files/paper/2024/file/532ce4fcf853023c4cf2ac38cbc5d002-Paper-Conference.pdf)
+3. **Sıfırdan ön eğitim:** Seçilen tokenizer başlangıçtan itibaren modelin sözlüğü ve embedding'leri olur; tokenizer'ları aynı veri/hesap bütçesinde karşılaştırma hedefimizle doğrudan uyumludur, ancak gereken token ve GPU bütçesi QLoRA uyarlamasından çok daha büyüktür.
+
+Bu yüzden kısa vadede tokenizer adaylarını eşit token bütçeli küçük dil modeli ve ayrı Türkçe görev testiyle karşılaştır; sohbet edilebilir ilk prototip için temel modelin tokenizer'ını kullan. Özel tokenizer ancak aktarım veya sıfırdan eğitim yolu gerçek görevlerde kanıtlanırsa Umay ağırlıklarına bağlanmalı.
+
 ## Önerilen eğitim aşamaları
 
 1. **Temel model ve ölçüm tabanı:** Lisans, Türkçe/İngilizce kalite, tokenizer, 128k desteği ve çıkarım maliyetini doğrula. Aynı gizli test kümesinde temel modeli ölç; bu ölçüm olmadan “daha zeki” iddiası kurma.
