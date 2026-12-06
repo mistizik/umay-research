@@ -64,6 +64,10 @@ Deneyi [yeniden çalıştıran betik](qlora_model_probe.py) ve [ham sayısal rap
 
 Uzak ortam `$HOME/mistizik/ml-env` altında; PyTorch ve tokenizer bağımlılıkları proje altındaki ayrı dizinlere `.pth` ile bağlanmıştır. Sürücü WSL üzerinden sağlandığı için Linux içinde ayrı NVIDIA sürücüsü kurulmadı. Yalnızca `nvidia-smi` görülmesi PyTorch eğitimini doğrulamaz; gerçek GPU işlemi de denenmiştir.
 
+## Uzak RTX 4060 erişim kontrolü — 7 Aralık 2026
+
+Eşit-token tokenizer pilotunu yeniden çalıştırmak için yapılan son LAN kontrolünde eğitim bilgisayarı `192.168.1.29` üzerindeki SSH 22 ve 2222 portları kapalı/filtreli göründü; bu turda CUDA ortamı veya GPU telemetrisi alınamadı. Veri sunucusu `192.168.1.23:22` erişilebilirdi ve FineWeb2 indiricisi orada ayrı olarak çalışıyordu. Bu nedenle yeni tokenizer GPU koşusu yapılmadı; daha önce raporlanan RTX 4060 ve Colab L4 ölçümleri tarihli eski denemelerdir.
+
 ## 4-bit LoRA ortam testi
 
 6 Aralık 2026'da `qlora_smoke.py`, Apache-2.0 lisanslı `Qwen/Qwen2.5-0.5B-Instruct` modelinin `7ae557604adf67be50417f59c2c2f167def9a775` sürümünde iki kısa, tarafımızdan yazılmış Türkçe metinle çalıştırıldı. NF4 4-bit temel model ve BF16 hesaplama kullanıldı; q/v katmanlarında rank 4 LoRA ile 270.336 parametre eğitilebilir durumdaydı. İki adımda kayıp sonluydu, adaptör ağırlıkları değişti ve safetensors dosyasındaki 96 tensör sonlu olarak doğrulandı. Adaptör ayrı bir işlemde yeniden yüklenip sonlu çıktı üretti. [Ham ölçüm raporu](reports/qlora-smoke-20261206.json) PyTorch'un ölçtüğü tepe ayrılmış belleği 1.019.067.392 bayt, tepe rezervasyonunu 1.052.770.304 bayt olarak kaydediyor. Bu rakamlar tüm GPU kullanımını göstermez ve uzun metin veya daha büyük model için geçerli değildir.

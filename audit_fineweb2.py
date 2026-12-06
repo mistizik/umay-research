@@ -37,7 +37,7 @@ def main():
     manifest = json.loads((args.quarantine / 'manifest.json').read_text(encoding='utf-8'))
     files = manifest.get('files')
     if not isinstance(files, list) or not files: raise ValueError('manifest has no files list')
-    revision = manifest.get('hub_revision', manifest.get('revision'))
+    revision = manifest.get('hub_revision_before', manifest.get('hub_revision', manifest.get('revision')))
     if manifest.get('dataset') != PINNED_DATASET or revision != PINNED_REVISION:
         raise ValueError('manifest does not match the reviewed dataset revision')
     if any(not isinstance(item, dict) or not isinstance(item.get('size_bytes'), int) or item['size_bytes'] <= 0 for item in files):
@@ -48,8 +48,12 @@ def main():
 
     totals, file_results, incomplete = Counter(), [], []
     manifest_errors = []
+    if set(names) != {f'{index:04d}.parquet' for index in range(PINNED_SHARDS)}:
+        manifest_errors.append('manifest_filename_set_mismatch')
     if len(files) != PINNED_SHARDS: manifest_errors.append('manifest_shard_count_mismatch')
     if sum(item['size_bytes'] for item in files) != PINNED_BYTES: manifest_errors.append('manifest_total_size_mismatch')
+    if manifest.get('expected_total_bytes', PINNED_BYTES) != PINNED_BYTES:
+        manifest_errors.append('manifest_pinned_total_mismatch')
     score_counts = {name: Counter() for name in SCORES}
     text_lengths, privacy, cluster_sizes = Counter(), Counter(), Counter()
     for item in files:

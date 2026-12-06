@@ -136,4 +136,10 @@ python audit_fineweb2.py /home/architect/mistizik-data/quarantine/turkishfineweb
 
 PyArrow kurulu olmalıdır. `integrity_complete` yalnızca sabit 203 dosyanın boyut, SHA-256, footer, şema ve metin sütunu taramasının tamamlandığını gösterir; lisans, mahremiyet, kalite veya eğitim onayı değildir. Bu tarama henüz uzak sunucuda çalıştırılmadı.
 
-7 Aralık'taki devam kontrolünde sunucunun SSH portu açıktı, ancak bu ortamın anahtarı `Permission denied (publickey,password)` yanıtı aldı. Yerel makinede indirici süreci de görünmedi; bu, sunucuda indirme sürecinin durduğu anlamına gelmez. Son doğrulanmış uzak indirme bilgisi yukarıdaki 6 Aralık tarihli anlık görüntüdür ve güncel durum yerine kullanılamaz.
+7 Aralık'taki ilk devam kontrolünde bu ortamın SSH anahtarı reddedildi. Ardından kullanıcı tarafından sağlanmış SSH parolasıyla salt okunur erişim sağlandı ve indirme süreci aşağıdaki güncel anlık görüntüde doğrulandı.
+
+### Uzak indirme ilerlemesi — 7 Aralık devam kontrolü
+
+`architect@192.168.1.23` üzerinde salt okunur SSH kontrolüyle `wget` PID 3419206 canlı doğrulandı. 2026-12-06 22:27:08 UTC anında 203 parçanın 99'u beklenen tam boyuttaydı (36.144.393.887 bayt), `0099.parquet` kısmi, 103 parça henüz yoktu; toplam klasör 36.335.734.868 bayt, dosya sistemi boşluğu 361.042.677.760 bayttı. Wget geçen 51 dakikayı ve son parçalarda 10,4–10,9 MB/s hızları raporladı; komutta hız sınırı yok. Bu yalnızca o anın görüntüsüdür.
+
+Uzak manifestin gerçek revizyon alanı `hub_revision_before`, toplam boyut alanı `expected_total_bytes`; denetim aracı ikisini de doğrulayacak şekilde eşlendi. Uzak makinede PyArrow yoktu; veri indirilirken paket kurulmadı. Denetim için izolasyonlu PyArrow ortamı indirme bittikten sonra hazırlanmalı.
