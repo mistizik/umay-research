@@ -138,6 +138,8 @@ def main():
     if not train: raise SystemExit('No shared training documents')
     train = (select_training(train, args.steps, args.seed) if args.budget_mode == 'document_steps'
              else select_training(train, len(train), args.seed))
+    fixed_byte_train = (select_fixed_bytes(train, args.target_bytes, args.seed)[0]
+                        if args.budget_mode == 'fixed_bytes' else None)
     device = torch.device('cuda:0')
     torch.cuda.init()
     torch.cuda.set_per_process_memory_fraction(0.8, device)
@@ -169,7 +171,7 @@ def main():
             if args.budget_mode == 'fixed_tokens':
                 model_train, documents_used = pack_fixed_tokens(train, name, bos, args.steps)
             elif args.budget_mode == 'fixed_bytes':
-                model_train, _ = select_fixed_bytes(train, args.target_bytes, args.seed)
+                model_train = fixed_byte_train
                 documents_used = len(model_train)
             else:
                 model_train, documents_used = train, len(train)
