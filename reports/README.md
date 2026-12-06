@@ -35,3 +35,19 @@ Yeni kümede 2.825 eğitim ve 367 doğrulama örneğiyle uzak makinede eğitim t
 Aynı eğitim ve doğrulama dosyalarıyla yapılan [yeniden eğitimde](tokenizer-bytecomplete-validation-20261206.json) üç yöntem de 8.000 sözlük öğesine ulaştı ve 367 doğrulama parçasında bilinmeyen token veya geri dönüş hatası göstermedi. Türkçe/İngilizce token/bayt oranları WordPiece için 0,2913/0,3511; BPE için 0,2866/0,3458; Unigram için 0,3252/0,3683 oldu. [35 tanı örneğinde](tokenizer-bytecomplete-probe-20261206.json) de WordPiece kayıpsız döndü. Aynı belgelerde [eşleştirilmiş farklar](tokenizer-bytecomplete-paired-20261206.json) keşif amaçlıdır; sentetik şablonlar ve sistematik örneklem, bağımsız belge varsayımını zayıflatır. Bu çalışma model başarısını ölçmez.
 
 İki aynı veri ve kütüphane sürümüyle yapılmış koşuda BPE dosyasının SHA-256 özeti aynıyken Unigram dosyasının özeti farklı çıktı; toplu token sayıları aynıydı. Dolayısıyla aynı ayarları yazmak birebir aynı Unigram dosyasını yeniden üretmeye henüz yetmiyor. Deneylerde üretilen tokenizer dosyasının kendisi ve özeti korunmalı; farklılığın sebebi henüz doğrulanmadı.
+
+## Unigram tekrar üretilebilirlik araştırması
+
+Önceki iki Unigram tokenizer'ının [ayrıntılı karşılaştırmasında](unigram-repro-original-20261206.json) her ikisi aynı 8.000 token dizgesini içeriyordu, ama bunların 136'sının ID'si farklıydı. 367 doğrulama parçasının 9'unda token ID dizisi, birinde token dizgisi bölünmesi değişti; token sayıları ve çözümlenen metinler aynıydı. Eğitim veri özeti, Python 3.14.4 ve tokenizers 0.23.2 iki koşuda aynıydı. Bunun sebebi bu ölçümle belirlenemez.
+
+Üç ek eğitim, aynı 2.825 eğitim kaydı ve sıralanmış başlangıç alfabesiyle ayrı süreçlerde, `TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1` ayarları altında RTX bilgisayarında CPU üzerinde yapıldı. Üç dosyanın özeti yine farklıydı. İlk dosyaya karşı [ikinci](unigram-repro-single-thread-1v2-20261206.json) ve [üçüncü](unigram-repro-single-thread-1v3-20261206.json) dosyada sırasıyla 144 ve 151 tokenın ID'si farklıydı; 367 doğrulama parçasında token dizgileri, sayıları ve çözümlenen metinler bu karşılaştırmalarda aynıydı. Bu küçük gözlem farklı veri veya sürümlerde aynı sonucu garanti etmez. Tek iş parçacığı ayarı sorunu çözmedi; neden ve deterministik eğitim yolu açık araştırmadır.
+
+Tekrar etmek için aynı korpusu ve kütüphane sürümünü kullanın, her eğitim komutunu ayrı süreçte ve farklı bir çıktı adıyla çalıştırın:
+
+```sh
+TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1 python train_unigram_repro.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --output data/unigram-1.json
+TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1 python train_unigram_repro.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --output data/unigram-2.json
+python audit_repro.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --first data/unigram-1.json --second data/unigram-2.json --output data/unigram-karsilastirma.json
+```
+
+Bir dil modeliyle ilişkili tokenizer dosyasını ve SHA-256 özetini modelle birlikte saklayın ve yüklerken doğrulayın. Aynı eğitim ayarlarıyla daha sonra üretilen farklı ID eşlemesi, model embedding'leriyle uyumlu kabul edilmemelidir. Tokenizer dosyaları eğitim verisinden parçalar içerebilir; hak ve mahremiyet kontrolü yapılmadan yayımlanmaz.

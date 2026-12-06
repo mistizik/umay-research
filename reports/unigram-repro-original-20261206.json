@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "split": "validation",
+    "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+    "first_sha256": "ce7667b50f953a5cdf93b9d0ada8c0c6fbf5c5fefdf25ca2c2893c51c216da0a",
+    "second_sha256": "9e4b39824bd0c19af14bd4e6a9186141c3e04729a2aacae9d5b2e44ec19ebc5d",
+    "tokenizers_version": "0.23.2"
+  },
+  "vocab": {
+    "first": 8000,
+    "second": 8000,
+    "only_first": 0,
+    "only_second": 0,
+    "shared_with_different_ids": 136
+  },
+  "groups": {
+    "tr:encyclopedia": {
+      "documents": 88,
+      "different_token_ids": 4,
+      "different_token_strings": 1,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "tr:synthetic_documents": {
+      "documents": 84,
+      "different_token_ids": 1,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "tr:synthetic_dialogue": {
+      "documents": 129,
+      "different_token_ids": 0,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "en:encyclopedia": {
+      "documents": 66,
+      "different_token_ids": 4,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    }
+  }
+}
