@@ -151,3 +151,5 @@ Uzak manifestin gerçek revizyon alanı `hub_revision_before`, toplam boyut alan
 22:40:28 UTC'de Wget PID 3419206 hâlâ canlıydı; karantina dizini 44.283.473.775 bayt, dosya sisteminde 353.094.029.312 bayt boş alan vardı. 123 Parquet dosyası bulunuyordu ve en son değişen dosya `0122.parquet` idi. Bu salt okunur ilerleme görüntüsü dosyaların tamlığını doğrulamaz; SHA/Parquet denetimi indirme tamamlanınca yapılacak.
 
 22:46:59 UTC'deki son kontrolde PID 3419206 canlıydı; dizin 48.612.656.339 bayt, boş disk 348.764.680.192 bayt ve Parquet dosyası sayısı 135'ti. Son değişen parça `0134.parquet` idi. İndirme tamamlanma ve bütünlük durumu ayrıca doğrulanmadı.
+
+22:51:54 UTC'de aynı Wget PID 3419206 canlıydı; dizin 51.794.761.099 bayta, Parquet sayısı 145'e ulaşmıştı. Dosya sisteminde 345.582.190.592 bayt boştu; son değişen parça `0144.parquet` idi. Bu ilerleme görüntüsü shard boyutlarını veya SHA değerlerini doğrulamaz.
