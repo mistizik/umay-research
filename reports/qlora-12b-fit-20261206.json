@@ -19,5 +19,6 @@
   "seconds": 225.12,
   "script": "qlora_model_probe.py",
   "script_sha256": "8b4c1dd3ae8a7aa9e8b9a9620c482fa46bcf92c2715ccf1d77f1a9c2853d3cba",
-  "note": "Elapsed time includes tokenizer and model loading; PyTorch peak CUDA counters exceed reported physical GPU capacity and are not a valid VRAM peak."
+  "note": "Elapsed time includes tokenizer and model loading; PyTorch peak CUDA counters exceed reported physical GPU capacity and are not a valid VRAM peak.",
+  "host_memory_note": "Host RAM exhaustion was not established. During the run, free memory briefly looked low while MemAvailable remained several GiB; swap readings were inconsistent. After the process exited, /proc showed about 7.49 GiB MemAvailable and about 3.5 MiB swap used. No sustained telemetry was recorded."
 }
