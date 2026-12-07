@@ -115,7 +115,10 @@ def summarize(paths):
             'overall_bits_per_byte_population_sd': math.sqrt(sum((v-sum(overall_values)/len(overall_values))**2 for v in overall_values)/len(overall_values)),
             'groups': group_results,
             **({'diagnostic_groups': diagnostic_groups} if diagnostic_groups is not None else {}),
-            'training_source_bytes_consumed_by_seed': [report['results'][candidate]['train_source_bytes'] for _, report in reports]}
+            'training_source_document_bytes_touched_by_seed': [
+                report['results'][candidate].get('train_source_document_bytes_touched',
+                                                  report['results'][candidate].get('train_source_bytes'))
+                for _, report in reports]}
         if diagnostic_groups is not None and document_scores_available and candidate != 'bpe':
             candidate_result['diagnostic_paired_bootstrap_vs_bpe'] = {
                 group: paired_hierarchical_bootstrap(
@@ -126,6 +129,7 @@ def summarize(paths):
                 for index, group in enumerate(sorted(diagnostic_groups))}
         results[candidate] = candidate_result
     return {'purpose': 'three-seed exploratory tokenizer/LM summary with paired hierarchical-bootstrap intervals for the fixed diagnostic; not a tokenizer selection or generalization claim',
+            'source_document_bytes_measure': 'sum of full source-document UTF-8 bytes for every document contributing training tokens; in fixed_tokens mode the final document may be only partly tokenized, so this is an upper bound on text bytes consumed',
             'aggregation_script_sha256': digest(Path(__file__)),
             'source_reports': {path.name: digest(path) for path, _ in reports},
             'seeds': seeds,

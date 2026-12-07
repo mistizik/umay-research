@@ -50,13 +50,18 @@ class SummarizePilotTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); paths=[]
             for seed,bpb in ((42,2.0),(43,4.0)):
-                path=root/f'{seed}.json'; path.write_text(json.dumps(report(seed,bpb=bpb)))
+                data=report(seed,bpb=bpb)
+                if seed == 42:
+                    data['results']['bpe']['train_source_document_bytes_touched'] = 10
+                path=root/f'{seed}.json'; path.write_text(json.dumps(data))
                 paths.append(path)
             result=summarize(paths)
             self.assertEqual(result['seeds'],[42,43])
             self.assertEqual(result['results']['bpe']['overall_bits_per_byte_mean'],3.0)
             self.assertEqual(result['results']['bpe']['groups']['tr:wiki']['values'],[2.0,4.0])
             self.assertEqual(result['results']['bpe']['diagnostic_groups']['tr:external']['values'],[3.0,5.0])
+            self.assertEqual(result['results']['bpe']['training_source_document_bytes_touched_by_seed'],[10,10])
+            self.assertIn('upper bound on text bytes consumed',result['source_document_bytes_measure'])
             bad=root/'bad.json'; bad.write_text(json.dumps(report(44,train='other')))
             with self.assertRaisesRegex(ValueError,'same corpus'):
                 summarize([paths[0],bad])
