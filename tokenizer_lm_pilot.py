@@ -8,25 +8,12 @@ import tokenizers
 import transformers
 from tokenizers import Tokenizer
 from transformers import GPT2Config, GPT2LMHeadModel
+from diagnostic_io import load_diagnostic
 from verify_corpus import verify
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def load_diagnostic(path, corpus_manifest):
-    manifest = json.loads((path/'manifest.json').read_text(encoding='utf8'))
-    probe = path/'probe.jsonl'
-    if manifest.get('status') != 'complete' or digest(probe) != manifest.get('probe_sha256'):
-        raise ValueError('Incomplete or altered diagnostic')
-    for split in ('train', 'validation'):
-        if manifest.get(split+'_sha256') != corpus_manifest['files_sha256'][split+'.jsonl']:
-            raise ValueError('Diagnostic was checked against a different corpus')
-    with probe.open(encoding='utf8') as f: rows = [json.loads(line) for line in f]
-    if len(rows) != manifest['selected'] or len({r['id'] for r in rows}) != len(rows):
-        raise ValueError('Diagnostic row count or IDs invalid')
-    return rows, manifest['probe_sha256']
 
 
 def prepare(rows, models, max_tokens=1023):
