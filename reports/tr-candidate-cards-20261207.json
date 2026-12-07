@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-07",
+  "method": "Targeted follow-up card triage of three Turkish-language Hugging Face datasets; read dataset-card claims only. No files downloaded, rows sampled, or licenses independently adjudicated.",
+  "candidates": [
+    {
+      "dataset": "moganai/mogan-turkish-web",
+      "url": "https://huggingface.co/datasets/moganai/mogan-turkish-web",
+      "publisher_claims": {
+        "license": "ODC-BY",
+        "documents": 32462870,
+        "tokens_approx": 23000000000,
+        "card_file_size_gb_approx": 27.7,
+        "origin": "Common Crawl monthly WARC/WET snapshots, 2025-01 to 2026-06",
+        "fields_include": ["text", "id", "url", "lang_score", "source", "had_pii_masked"],
+        "claimed_processing": ["Turkish language filtering", "PII scan and masking", "MinHash/LSH deduplication"]
+      },
+      "assessment": "Potentially useful Turkish continued-pretraining candidate with better source metadata and explicit PII-mask flag than the current FineWeb2 card. Still Common-Crawl-derived and ODC-BY; upstream page-level rights, residual privacy risk, quality, and benchmark leakage are unresolved.",
+      "training_clearance": "not_assessed",
+      "sample_review": "not_performed"
+    },
+    {
+      "dataset": "tascib/turkish-instruction",
+      "url": "https://huggingface.co/datasets/tascib/turkish-instruction",
+      "publisher_claims": {
+        "license": "CC-BY-SA-4.0",
+        "rows_after_deduplication": 324080,
+        "card_file_size_mb_approx": 390,
+        "openhermes_turkish_rows": 225867,
+        "sources": ["TFLai/Turkish-Alpaca", "OpenAssistant/oasst1", "atasoglu/databricks-dolly-15k-tr", "merve/turkish_instructions", "umarigan/openhermes_tr"]
+      },
+      "assessment": "Potential SFT lead, not a clean training input: the largest source is OpenHermes-derived and its license is explicitly unspecified by the card; the aggregate may be noisy and uneven. Consider only after reconstructing a source-level subset from components whose exact data and terms can be verified.",
+      "training_clearance": "not_assessed",
+      "sample_review": "not_performed"
+    },
+    {
+      "dataset": "tascib/turkish-llm-dataset",
+      "url": "https://huggingface.co/datasets/tascib/turkish-llm-dataset",
+      "publisher_claims": {
+        "license": "CC-BY-SA-4.0 for the creator's compilation/preprocessing; upstream terms remain",
+        "viewer_rows": 2199076,
+        "estimated_rows": 152904318,
+        "card_file_size_gb_approx": 511,
+        "sources": ["BellaTurca", "Cosmos-Turkish-Corpus-v1.0", "FineWeb-2 Turkish Categorized", "FineWeb-2"]
+      },
+      "assessment": "Not a replacement for the quarantined web corpus: it includes FineWeb-2-related sources whose rights risks remain; the card itself keeps upstream terms in force. The stated 511-GB size exceeds the available 400-GB home server space.",
+      "training_clearance": "not_assessed",
+      "sample_review": "not_performed"
+    }
+  ],
+  "decision": "No newly reviewed card is approved for training. Continue source-by-source rights, privacy, semantic-quality, and benchmark-contamination review; prefer an independently attributable subset over an opaque aggregate."
+}
