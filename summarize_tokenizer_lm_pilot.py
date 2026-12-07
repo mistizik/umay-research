@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Aggregate matched multi-seed tokenizer language-model pilot reports."""
-import argparse, hashlib, json, math
+import argparse, hashlib, json, math, random
 from pathlib import Path
 
 
-MATCHED_FIELDS = ('train_sha256', 'validation_sha256', 'tokenizer_fit', 'tokenizer_sha256',
+MATCHED_FIELDS = ('script_sha256', 'train_sha256', 'validation_sha256', 'tokenizer_fit', 'tokenizer_sha256',
                   'steps_per_model', 'budget_mode', 'target_train_sequence_tokens_per_model',
                   'target_train_prediction_tokens_per_model', 'seed', 'batch_size',
                   'tokenizer_vocab_size', 'model_vocab_size', 'learning_rate', 'device',
@@ -15,11 +15,40 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def paired_hierarchical_bootstrap(candidate, reference, seed=42, iterations=2000):
+    if len(candidate) != len(reference) or not candidate or iterations < 1:
+        raise ValueError('Paired scores need matching non-empty seed lists and positive iterations')
+    document_counts = {len(run) for run in candidate + reference}
+    if len(document_counts) != 1 or 0 in document_counts:
+        raise ValueError('Every paired run must contain the same non-empty document sequence')
+    seeds, documents = len(candidate), next(iter(document_counts))
+    per_seed = [sum(a - b for a, b in zip(c, r)) / documents
+                for c, r in zip(candidate, reference)]
+    rng, samples = random.Random(seed), []
+    for _ in range(iterations):
+        sampled_seeds = [rng.randrange(seeds) for _ in range(seeds)]
+        run_means = []
+        for run in sampled_seeds:
+            delta = sum(candidate[run][i] - reference[run][i]
+                        for i in (rng.randrange(documents) for _ in range(documents)))
+            run_means.append(delta / documents)
+        samples.append(sum(run_means) / seeds)
+    samples.sort()
+    low = samples[int((iterations - 1) * 0.025)]
+    high = samples[int((iterations - 1) * 0.975)]
+    return {'reference': 'bpe', 'documents_per_seed': documents, 'seeds': seeds,
+            'delta_bits_per_byte_by_seed': per_seed,
+            'mean_delta_bits_per_byte': sum(per_seed) / seeds,
+            'hierarchical_bootstrap_95_percentile_interval': [low, high],
+            'bootstrap_iterations': iterations, 'bootstrap_seed': seed}
+
+
 def summarize(paths):
     reports = [(path, json.loads(path.read_text(encoding='utf8'))) for path in paths]
     if len(reports) < 2: raise ValueError('At least two seed reports are required')
     first = reports[0][1]
     if first.get('budget_mode') != 'fixed_tokens': raise ValueError('Only matched fixed-token runs can be aggregated')
+    if not first.get('script_sha256'): raise ValueError('Reports must identify the experiment script')
     seeds = [report.get('seed') for _, report in reports]
     if None in seeds or len(set(seeds)) != len(seeds): raise ValueError('Seed reports must have unique seed values')
     for _, report in reports[1:]:
@@ -72,26 +101,38 @@ def summarize(paths):
                        for value in diag_reports[1:]):
                     raise ValueError('Diagnostic document or byte counts differ across runs')
             diagnostic_groups = aggregate_groups([{'groups': value} for value in diag_reports], diag_names)
+            document_scores_available = all(
+                'document_bits_per_byte' in run['results'][candidate]['diagnostic_groups'][group]
+                for _, run in reports for candidate in candidates for group in diag_names)
         for _, report in reports:
             metrics = report['results'][candidate]['groups'].values()
             nll = sum(item['negative_log_likelihood'] for item in metrics)
             byte_count = sum(item['bytes'] for item in metrics)
             overall_values.append(nll / (math.log(2) * byte_count))
-        results[candidate] = {
+        candidate_result = {
             'overall_bits_per_byte_by_seed': overall_values,
             'overall_bits_per_byte_mean': sum(overall_values)/len(overall_values),
             'overall_bits_per_byte_population_sd': math.sqrt(sum((v-sum(overall_values)/len(overall_values))**2 for v in overall_values)/len(overall_values)),
             'groups': group_results,
             **({'diagnostic_groups': diagnostic_groups} if diagnostic_groups is not None else {}),
             'training_source_bytes_consumed_by_seed': [report['results'][candidate]['train_source_bytes'] for _, report in reports]}
-    return {'purpose': 'three-seed exploratory tokenizer/LM pilot summary; not a tokenizer selection or statistical confidence claim',
+        if diagnostic_groups is not None and document_scores_available and candidate != 'bpe':
+            candidate_result['diagnostic_paired_bootstrap_vs_bpe'] = {
+                group: paired_hierarchical_bootstrap(
+                    [report['results'][candidate]['diagnostic_groups'][group]['document_bits_per_byte']
+                     for _, report in reports],
+                    [report['results']['bpe']['diagnostic_groups'][group]['document_bits_per_byte']
+                     for _, report in reports], seed=42 + index)
+                for index, group in enumerate(sorted(diagnostic_groups))}
+        results[candidate] = candidate_result
+    return {'purpose': 'three-seed exploratory tokenizer/LM summary with paired hierarchical-bootstrap intervals for the fixed diagnostic; not a tokenizer selection or generalization claim',
             'aggregation_script_sha256': digest(Path(__file__)),
             'source_reports': {path.name: digest(path) for path, _ in reports},
             'seeds': seeds,
             'matched_setup': {key: first.get(key) for key in MATCHED_FIELDS if key != 'seed'},
             'results': results,
             'limitations': ['The model and corpus are exploratory and small; validation is synthetic-heavy and has only three English documents.',
-                            'Three seeds are not a substitute for a larger, independent benchmark or confidence analysis.',
+                            'Only three training seeds were used; hierarchical bootstrap intervals describe resampling within this fixed diagnostic set and these runs, not model-level generalization.',
                             'Equal token budgets expose different raw-byte quantities by design; report both token budget and bytes consumed.',
                             'No training-data rights, privacy, model quality, or final tokenizer approval is implied.']}
 

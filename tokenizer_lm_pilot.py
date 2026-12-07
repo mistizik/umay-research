@@ -69,6 +69,8 @@ def evaluate(model, rows, name, bos, device):
             group['bytes'] += row['bytes']
             group['tokens'] += len(ids)
             group['negative_log_likelihood'] += float(loss) * len(ids)
+            group.setdefault('document_bits_per_byte', []).append(
+                float(loss) * len(ids) / (math.log(2) * row['bytes']))
     for group in groups.values():
         group['bits_per_byte'] = group['negative_log_likelihood'] / (math.log(2) * group['bytes'])
     return dict(groups)
@@ -302,7 +304,12 @@ def main():
             gc.collect()
             if device.type == 'cuda': torch.cuda.empty_cache()
         json.dump(report, f, ensure_ascii=False, indent=2)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps({'output': str(args.output), 'seed': args.seed,
+                      'results': {name: {
+                          'train_seconds': value['train_seconds'],
+                          'diagnostic_bits_per_byte': {group: metric['bits_per_byte']
+                                                       for group, metric in value.get('diagnostic_groups', {}).items()}}
+                          for name, value in report['results'].items()}}, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__': main()

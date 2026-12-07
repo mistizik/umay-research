@@ -315,6 +315,22 @@ nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.
 
 Tohum raporları, üretildikten sonra `summarize_tokenizer_lm_pilot.py --reports <42.json> <43.json> <44.json> --output reports/yeni-toplu-ozet.json` biçimiyle birleştirilir. Bu pilot yalnızca karşılaştırma altyapısı ve araştırma sinyalidir; veri lisansı, mahremiyet, nihai test veya 8 GB model eğitimi onayı değildir.
 
+### Belge ve tohum eşleştirmeli tokenizer pilotu — 7 Aralık 2026
+
+Üç sabit-token koşusu, her tokenizer için aynı küçük GPT-2'yi 100 adım ve 102.300 tahmin tokenıyla CPU'da eğitti; skorlar ham metin içermeyen [42](tokenizer-lm-pilot-wiki50-document-seed-42-20261207.json), [43](tokenizer-lm-pilot-wiki50-document-seed-43-20261207.json), [44](tokenizer-lm-pilot-wiki50-document-seed-44-20261207.json) raporlarına kaydedildi. Tüm koşuların experiment-script SHA-256 değeri aynıdır ve toplayıcı bunu zorunlu tutar. Her raporda aynı 485 Wikisource tanı belgesinin belge başına BPB listesi bulunur; metin veya belge hash'i yayımlanmaz. [Ayrı tam-eşleşme denetimi](tokenizer-wiki50-diagnostic-overlap-20261207.json), tanı belgesiyle model korpusunun ve tokenizer-fit korpusunun train/validation/test bölümleri arasında sıfır birebir normalize metin kesişimi buldu. Bu, paraphrase veya kaynak ailesi benzerliğini dışlamaz.
+
+[Toplu rapor](tokenizer-lm-pilot-wiki50-fourway-docbootstrap-final-20261207.json), aday-BPE farkı için üç tohumu ve 485 belgeyi yeniden örnekleyen 2.000 yinelemeli hiyerarşik yüzde 95 bootstrap yüzdelik aralığını verir. Negatif fark, adayın bu tanıda daha düşük BPB ürettiğini gösterir:
+
+| Aday | BPE'ye göre BPB farkı | Koşullu yüzde 95 aralık | Yorum |
+|---|---:|---:|---|
+| SentencePiece Unigram | −0,0229 | [−0,0437; −0,0063] | Bu tanıda BPE'den daha düşük |
+| HF Unigram | +0,0135 | [−0,0292; +0,0471] | Aralık sıfırı kapsıyor; yön net değil |
+| WordPiece | +0,0801 | [+0,0579; +0,0959] | Bu tanıda BPE'den daha yüksek |
+
+Aralıklar yalnızca sabit, daha önce incelenmiş bu Wikisource örneği ve üç küçük model koşusuna koşulludur; genel nüfusa veya farklı modellere aktarılabilir güven aralıkları değildir. Aday tokenizer'ların metin ön işleme yolları aynı değildir. Öte yandan sentetik ağırlıklı üç kayıtlık model-validasyon ortalaması BPE'yi daha iyi gösterdi; bu üç kayıt kıyas için yetersizdir. Bu nedenle hiçbir aday seçilmedi. Bağımsız, hak/mahremiyet incelemesi yapılmış doğal Türkçe testler ve görev başarısı karşılaştırması hâlâ gereklidir.
+
+Tekrar üretim için üç rapordaki `seed` değerleri ve aynı `tokenizer_lm_pilot.py` komutu kullanılmalı; toplu rapor `summarize_tokenizer_lm_pilot.py --reports <42.json> <43.json> <44.json> --output reports/yeni-ozet.json` ile hesaplanır. Toplayıcı, experiment-script SHA-256 değerleri farklıysa raporları birleştirmeyi reddeder. Tanı verisinin exact overlap kontrolü `audit_tokenizer_diagnostic_overlap.py --probe data/wikisource-diagnostic-20261206T194251Z --model-corpus data/corpus-20261206T192736Z --fit-corpus data/corpus-20261206T094310Z --output reports/yeni-overlap.json` komutuyla yinelenebilir. Yardımcı testler: `python -m unittest -v test_tokenizer_lm_pilot.py test_summarize_tokenizer_lm_pilot.py test_audit_tokenizer_diagnostic_overlap.py`.
+
 
 ## 7 Aralık korpus kalite özeti
 

@@ -87,6 +87,7 @@ class PilotTest(unittest.TestCase):
         result=evaluate(model,rows,'a',0,torch.device('cpu'))
         self.assertEqual(model.ids,[0,1,2])
         self.assertAlmostEqual(result['tr:example']['bits_per_byte'],1.0,places=6)
+        self.assertAlmostEqual(result['tr:example']['document_bits_per_byte'][0],1.0,places=6)
 
     def test_bits_per_byte_matches_explicit_shifted_cross_entropy(self):
         torch.manual_seed(42)
