@@ -177,3 +177,9 @@ Devam sürecinde PyTorch tepe ayrılmış belleği 1.915.949.056 bayt, tepe reze
 ```
 
 Komut iki büyük yerel kontrol noktası oluşturur; boş alanı kontrol edin ve yalnızca güvenilir, kendi oluşturduğunuz kontrol noktalarını kullanın.
+
+## 12B QLoRA denemesi: Colab T4
+
+2026-12-08'de revision-pinned `unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit` ile 2.048-token, batch-1 LoRA adımı denendi. T4'ün 14,56 GiB VRAM'i vardı; NF4 4-bit temel ağırlıklar yüklendi. Rank-4 LoRA (`q_proj`, `v_proj`) ve gradient checkpointing ile ileri/geri geçişte 1 GiB ek ayırma gerekirken yalnızca 0,67 GiB boş kaldı ve adım OOM verdi. `nvidia-smi` tepe kullanımı 14.227 MiB idi. Ayrıntılar [makinece okunur raporda](reports/qlora-12b-mistral-nemo-t4-20261208.json).
+
+Sonuç: bu 12B/4-bit düzeni test edilen T4'te 2k bağlamda eğitilemedi; 8 GiB kart için uygun olduğuna dair kanıt yok. Ağırlıkların yüklenmesi tek başına eğitim yapılabildiği anlamına gelmiyor. Bu koşuda proje verisi kullanılmadı, adaptör kaydedilmedi ve model eğitilmedi. Bir sonraki anlamlı deneme daha büyük VRAM'li bulut kartında veya doğrulanmış CPU aktivasyon offload'u ve daha kısa bağlamla yapılmalı; kapasite sonucu kalite veya eğitim verisi onayı sayılmaz.

@@ -1,0 +1,41 @@
+{
+  "purpose": "single-step QLoRA feasibility smoke; not a trained Umay model",
+  "timestamp": "2026-12-07T21:01:00Z",
+  "model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "method": {
+    "sequence_length": 2048,
+    "lora_rank": 4,
+    "lora_alpha": 8,
+    "target_modules": ["q_proj", "v_proj"],
+    "learning_rate": 0.0001,
+    "optimizer": "AdamW",
+    "gradient_checkpointing": true,
+    "input": "repeated synthetic Turkish sentence; no project training data"
+  },
+  "environment": {
+    "gpu": "Tesla T4",
+    "gpu_total_gib": 14.56,
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "result": {
+    "status": "failed",
+    "error_type": "OutOfMemoryError",
+    "error": "Tried to allocate 1.00 GiB; 0.67 GiB was free; process used 13.89 GiB of 14.56 GiB",
+    "pytorch_allocated_gib": 12.90,
+    "pytorch_reserved_unallocated_mib": 881.51,
+    "nvidia_smi_peak_mib": 14227,
+    "free_vram_after_gib": 0.67,
+    "load_seconds": 32.63,
+    "adapter_saved": false
+  },
+  "interpretation": "This 12B 4-bit checkpoint could be loaded on a 14.56-GiB T4, but the 2048-token QLoRA forward/backward step failed. It therefore does not fit this tested setup, and gives no evidence of feasibility on an 8-GiB GPU. Test used synthetic text and produced no adapter or quality result.",
+  "limitations": [
+    "One model, revision, software stack, batch size, and sequence length were tested.",
+    "No CPU activation offload or shorter-sequence retry was performed.",
+    "This is a smoke failure, not a model-quality evaluation or a general proof that every 12B QLoRA configuration fails."
+  ]
+}
