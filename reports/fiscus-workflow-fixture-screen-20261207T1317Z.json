@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-07",
+  "method": "Non-overlapping evenly spaced windows of up to 10 rows; no row text retained or printed.",
+  "candidate": {
+    "dataset": "keaxe21/fiscus-financial-workflow-state-fixtures",
+    "url": "https://huggingface.co/datasets/keaxe21/fiscus-financial-workflow-state-fixtures",
+    "purpose": "synthetic workflow-state fixtures; test-only candidate",
+    "expected_revision": "86178237e0c5d75f4ff08b6452cbd9b2d25cb061",
+    "observed_revision_before": "86178237e0c5d75f4ff08b6452cbd9b2d25cb061",
+    "publisher_license_metadata": "cc-by-4.0",
+    "revision_matches_inventory_snapshot": true,
+    "splits": [
+      {
+        "config": "default",
+        "split": "test",
+        "reported_rows": 25,
+        "windows_received": 3,
+        "sample_offsets": [
+          0,
+          10,
+          20
+        ],
+        "request_errors": [],
+        "summary": {
+          "rows_received": 25,
+          "unique_sampled_rows": 25,
+          "duplicate_sampled_rows": 0,
+          "features": [
+            {
+              "name": "case_id",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "domain",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "initial_status",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "event",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "external_result",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "approval_state",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "expected_status",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "financial_effect",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "retry_policy",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "audit_required",
+              "type": {
+                "dtype": "bool",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "reason_code",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            },
+            {
+              "name": "rationale_tr",
+              "type": {
+                "dtype": "string",
+                "_type": "Value"
+              }
+            }
+          ],
+          "nonempty_text_field_rows": {
+            "rationale_tr": 25,
+            "expected_status": 25,
+            "approval_state": 25,
+            "retry_policy": 25,
+            "event": 25,
+            "reason_code": 25,
+            "external_result": 25,
+            "financial_effect": 25
+          },
+          "rows_with_turkish_specific_characters_in_text_fields": 25,
+          "text_field_utf8_bytes": {
+            "min": 176,
+            "median": 216,
+            "p95": 238,
+            "max": 246
+          },
+          "sampled_category_counts": {},
+          "limited_privacy_pattern_rows_by_type": {}
+        }
+      }
+    ],
+    "viewer_revision_note": "Dataset Viewer rows API does not expose a revision parameter; Hub revision is checked before and after sampling.",
+    "observed_revision_after": "86178237e0c5d75f4ff08b6452cbd9b2d25cb061",
+    "status": "sampled"
+  },
+  "limitations": [
+    "Dataset Viewer does not expose a revision parameter; report only records Hub revision before/after sampling.",
+    "The publisher describes this as test-only synthetic workflow fixtures; this sample is not an independent benchmark or training approval."
+  ]
+}

@@ -1,0 +1,616 @@
+{
+  "date": "2026-12-07",
+  "method": "6 evenly spaced windows of up to 10 rows per selected split; sample text is processed in memory and never written to report or printed.",
+  "candidates": [
+    {
+      "dataset": "moganai/turkish-synthetic-documents",
+      "url": "https://huggingface.co/datasets/moganai/turkish-synthetic-documents",
+      "purpose": "synthetic Turkish document and extraction examples",
+      "expected_revision": "d1841c6012f63654f783f7f35ec7e5ee71ce57b8",
+      "observed_revision_before": "d1841c6012f63654f783f7f35ec7e5ee71ce57b8",
+      "publisher_license_metadata": "cc-by-4.0",
+      "revision_matches_inventory_snapshot": true,
+      "splits": [
+        {
+          "config": "default",
+          "split": "train",
+          "reported_rows": 200000,
+          "windows_received": 6,
+          "sample_offsets": [
+            0,
+            39998,
+            79996,
+            119994,
+            159992,
+            199990
+          ],
+          "request_errors": [],
+          "summary": {
+            "rows_received": 60,
+            "unique_sampled_rows": 60,
+            "duplicate_sampled_rows": 0,
+            "features": [
+              {
+                "name": "image",
+                "type": {
+                  "_type": "Image"
+                }
+              },
+              {
+                "name": "id",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "tur",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "sablon",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "text",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "fields",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "qa",
+                "type": {
+                  "feature": {
+                    "soru": {
+                      "dtype": "string",
+                      "_type": "Value"
+                    },
+                    "cevap": {
+                      "dtype": "string",
+                      "_type": "Value"
+                    },
+                    "alan": {
+                      "dtype": "string",
+                      "_type": "Value"
+                    }
+                  },
+                  "_type": "List"
+                }
+              },
+              {
+                "name": "gorunum",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "okunabilirlik",
+                "type": {
+                  "dtype": "float32",
+                  "_type": "Value"
+                }
+              }
+            ],
+            "nonempty_text_field_rows": {
+              "tur": 60,
+              "fields": 60,
+              "text": 60
+            },
+            "rows_with_turkish_specific_characters_in_text_fields": 60,
+            "text_field_utf8_bytes": {
+              "min": 340,
+              "median": 932,
+              "p95": 2783,
+              "max": 3308
+            },
+            "sampled_category_counts": {
+              "fatura": 15,
+              "dilekce": 14,
+              "fis": 13,
+              "form": 13,
+              "diger": 5
+            },
+            "limited_privacy_pattern_rows_by_type": {
+              "tax_id_label": 28,
+              "email": 20,
+              "tr_mobile": 29,
+              "tr_identity_label": 18
+            }
+          }
+        }
+      ],
+      "viewer_revision_note": "Dataset Viewer rows API does not expose a revision parameter; Hub revision is checked before and after sampling.",
+      "observed_revision_after": "d1841c6012f63654f783f7f35ec7e5ee71ce57b8",
+      "status": "sampled"
+    },
+    {
+      "dataset": "yhcelebi/enterprise-data",
+      "url": "https://huggingface.co/datasets/yhcelebi/enterprise-data",
+      "purpose": "synthetic accounting tables and reconciliation relations",
+      "expected_revision": "422651eb69dc134675e825528c52db60a9e838e2",
+      "observed_revision_before": "422651eb69dc134675e825528c52db60a9e838e2",
+      "publisher_license_metadata": "cc-by-4.0",
+      "revision_matches_inventory_snapshot": true,
+      "splits": [
+        {
+          "config": "invoices",
+          "split": "train",
+          "reported_rows": 14286967,
+          "windows_received": 6,
+          "sample_offsets": [
+            0,
+            2857391,
+            5714782,
+            8572174,
+            11429565,
+            14286957
+          ],
+          "request_errors": [],
+          "summary": {
+            "rows_received": 60,
+            "unique_sampled_rows": 60,
+            "duplicate_sampled_rows": 0,
+            "features": [
+              {
+                "name": "company_id",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "direction",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "invoice_type",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "number",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "ettn",
+                "type": {
+                  "dtype": "large_string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "channel",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "counterparty_code",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "counterparty",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "currency",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "fx_rate",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "gross_before_discount",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "discount",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "net",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "vat",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "gross",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "gross_fx",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "cost_of_sales",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "ledger_account",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "line_count",
+                "type": {
+                  "dtype": "int64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "supplier_category",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "issued_on",
+                "type": {
+                  "dtype": "date32",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "due_on",
+                "type": {
+                  "dtype": "date32",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "source_system",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              }
+            ],
+            "nonempty_text_field_rows": {},
+            "rows_with_turkish_specific_characters_in_text_fields": 0,
+            "text_field_utf8_bytes": {
+              "min": null,
+              "median": null,
+              "p95": null,
+              "max": null
+            },
+            "sampled_category_counts": {},
+            "limited_privacy_pattern_rows_by_type": {}
+          }
+        },
+        {
+          "config": "invoice_lines",
+          "split": "train",
+          "reported_rows": 27894959,
+          "windows_received": 6,
+          "sample_offsets": [
+            0,
+            5578989,
+            11157979,
+            16736969,
+            22315959,
+            27894949
+          ],
+          "request_errors": [],
+          "summary": {
+            "rows_received": 60,
+            "unique_sampled_rows": 60,
+            "duplicate_sampled_rows": 0,
+            "features": [
+              {
+                "name": "company_id",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "invoice_number",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "line_no",
+                "type": {
+                  "dtype": "int64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "issued_on",
+                "type": {
+                  "dtype": "date32",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "product_id",
+                "type": {
+                  "dtype": "int64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "sku",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "description",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "quantity",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "unit",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "unit_price",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "gross",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "discount_pct",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "discount",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "net",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "vat_rate",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "vat",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "cost",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              }
+            ],
+            "nonempty_text_field_rows": {
+              "description": 60
+            },
+            "rows_with_turkish_specific_characters_in_text_fields": 6,
+            "text_field_utf8_bytes": {
+              "min": 11,
+              "median": 18,
+              "p95": 28,
+              "max": 29
+            },
+            "sampled_category_counts": {},
+            "limited_privacy_pattern_rows_by_type": {}
+          }
+        },
+        {
+          "config": "invoice_payments",
+          "split": "train",
+          "reported_rows": 14789378,
+          "windows_received": 6,
+          "sample_offsets": [
+            0,
+            2957873,
+            5915747,
+            8873620,
+            11831494,
+            14789368
+          ],
+          "request_errors": [],
+          "summary": {
+            "rows_received": 60,
+            "unique_sampled_rows": 60,
+            "duplicate_sampled_rows": 0,
+            "features": [
+              {
+                "name": "company_id",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "direction",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "invoice_number",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "counterparty_code",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "amount",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "method",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "amount_fx",
+                "type": {
+                  "dtype": "float64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "currency",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "paid_on",
+                "type": {
+                  "dtype": "date32",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "source",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              }
+            ],
+            "nonempty_text_field_rows": {},
+            "rows_with_turkish_specific_characters_in_text_fields": 0,
+            "text_field_utf8_bytes": {
+              "min": null,
+              "median": null,
+              "p95": null,
+              "max": null
+            },
+            "sampled_category_counts": {},
+            "limited_privacy_pattern_rows_by_type": {}
+          }
+        },
+        {
+          "config": "gl_journal_lines",
+          "split": "train",
+          "error": "HTTPError"
+        }
+      ],
+      "viewer_revision_note": "Dataset Viewer rows API does not expose a revision parameter; Hub revision is checked before and after sampling.",
+      "status": "partial_sample_failure",
+      "status_note": "Rows were sampled from invoices, invoice_lines, and invoice_payments; the gl_journal_lines viewer request failed, so chart_of_accounts was not attempted."
+    }
+  ],
+  "stopped_reason": "Stopped after Dataset Viewer failure to avoid repeated requests.",
+  "limitations": [
+    "Dataset-card license metadata and upstream claims are not independently adjudicated.",
+    "Viewer endpoint is not revision-pinned; the Hub revision is checked before and after but cached rows may not exactly match it.",
+    "Small row samples and regex patterns cannot establish privacy, correctness, diversity, rights, or training suitability.",
+    "Synthetic/example data may be more useful as a held-out harness fixture than as training data."
+  ]
+}

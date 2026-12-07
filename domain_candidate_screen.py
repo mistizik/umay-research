@@ -24,12 +24,16 @@ CANDIDATES = [
 ]
 MEDIA_KEYS = {'image', 'audio', 'video', 'bytes', 'path'}
 TEXT_KEYS = {'text', 'tur', 'content', 'document', 'description', 'question', 'answer',
-             'prompt', 'response', 'messages', 'qa', 'fields', 'invoice', 'completion'}
+             'prompt', 'response', 'messages', 'qa', 'fields', 'invoice', 'completion',
+             'rationale_tr', 'event', 'external_result', 'approval_state', 'expected_status',
+             'financial_effect', 'retry_policy', 'reason_code'}
 
 
 def offsets(total, windows=WINDOWS, width=ROWS_PER_WINDOW):
     if total <= 0:
         return []
+    if total <= windows * width:
+        return list(range(0, total, width))
     count = min(windows, max(1, math.ceil(total / width)))
     if count == 1:
         return [0]
@@ -86,6 +90,10 @@ def summarize_rows(rows, features):
     }
 
 
+def failed_sample_status(splits):
+    return 'partial_sample_failure' if any(s.get('summary', {}).get('rows_received', 0) for s in splits) else 'viewer_unavailable'
+
+
 def api_url(path, **params):
     return 'https://datasets-server.huggingface.co/' + path + '?' + urllib.parse.urlencode(params)
 
@@ -130,11 +138,10 @@ def audit_candidate(dataset, expected_revision, selections, purpose):
             first = viewer_json(api_url('rows', dataset=dataset, config=config, split=split, offset=0, length=1))
         except Exception as exc:
             sample['error'] = type(exc).__name__
+            if getattr(exc, 'code', None) is not None:
+                sample['error_code'] = exc.code
             result['splits'].append(sample)
-            if getattr(exc, 'code', None) == 429:
-                result['status'] = 'viewer_rate_limited'
-            else:
-                result['status'] = 'viewer_unavailable'
+            result['status'] = failed_sample_status(result['splits'])
             return result
         total, features = first.get('num_rows_total'), first.get('features', [])
         for offset in offsets(total):
@@ -144,7 +151,10 @@ def audit_candidate(dataset, expected_revision, selections, purpose):
                 rows_seen.extend(entry['row'] for entry in page.get('rows', []))
                 offsets_seen.append(offset)
             except Exception as exc:
-                errors.append({'offset': offset, 'error': type(exc).__name__})
+                error = {'offset': offset, 'error': type(exc).__name__}
+                if getattr(exc, 'code', None) is not None:
+                    error['error_code'] = exc.code
+                errors.append(error)
                 if getattr(exc, 'code', None) == 429:
                     break
         sample.update({'reported_rows': total, 'windows_received': len(offsets_seen),
@@ -152,10 +162,10 @@ def audit_candidate(dataset, expected_revision, selections, purpose):
                        'summary': summarize_rows(rows_seen, features)})
         result['splits'].append(sample)
         if errors and len(offsets_seen) == 0:
-            result['status'] = 'viewer_unavailable'
+            result['status'] = failed_sample_status(result['splits'])
             return result
         if errors:
-            result['status'] = 'viewer_rate_limited_or_failed'
+            result['status'] = 'partial_sample_failure'
             return result
     result['observed_revision_after'] = fetch('https://huggingface.co/api/datasets/' + dataset).get('sha', '')
     result['status'] = 'sampled' if result['observed_revision_after'] == expected_revision else 'revision_changed_during_sampling'
@@ -174,7 +184,7 @@ def main():
     for candidate in CANDIDATES:
         result = audit_candidate(*candidate)
         candidates.append(result)
-        if result['status'] in {'viewer_rate_limited', 'viewer_unavailable', 'viewer_rate_limited_or_failed'}:
+        if result['status'] in {'viewer_unavailable', 'partial_sample_failure'}:
             stopped_reason = 'Stopped after Dataset Viewer failure to avoid repeated requests.'
             break
     report = {'date': datetime.now(timezone.utc).date().isoformat(),
