@@ -1,0 +1,52 @@
+{
+  "dataset": "Uunan/turkish-knowledge-sft",
+  "revision": "ee6e20f207a9ef9cadc10b00072c6ef2a02f9817",
+  "publisher_license": "Apache-2.0 (dataset card claim; attribution/source notice retained)",
+  "source_sha256": "95e27dd45dfba11b91f467c901078054c5dc0dc95c38a6d64a7c99e4e48b5b3b",
+  "source_bytes": 825523270,
+  "method": "Full streaming JSONL schema scan; exact NFKC/casefold/whitespace pair dedup; basic email/mobile-phone/11-digit-ID-pattern quarantine; malformed, empty, very short and very long rows excluded; deterministic user-prompt-hash split; assistant planning/thinking field excluded.",
+  "counts": {
+    "source_rows": 300366,
+    "eligible_unique_pairs": 294509,
+    "empty_or_invalid_content": 5122,
+    "email_pattern_rows": 640,
+    "quarantined_contact_rows": 666,
+    "phone_pattern_rows": 26,
+    "11_digit_id_pattern_rows": 34,
+    "quarantined_id_rows": 34,
+    "too_short": 34,
+    "too_long": 1
+  },
+  "selected": {
+    "train_rows": 5000,
+    "eval_rows": 1000,
+    "train_user_groups": 4981,
+    "eval_user_groups": 1000,
+    "train_sha256": "71348ff325c3aee49658833a7a9602d7666ffb8dbc18ac9d05cf2db8bfbafb64",
+    "eval_sha256": "c6d808ad7c23e58b3316c584fbc8429b67aafe2a6e67244d2da230934f0a3ac1"
+  },
+  "text_diagnostics": {
+    "turkish_diacritic_rows": 294508,
+    "user_characters": {
+      "min": 11,
+      "median": 111,
+      "p95": 177,
+      "max": 694
+    },
+    "assistant_characters": {
+      "min": 46,
+      "median": 1295,
+      "p95": 2927,
+      "max": 10845
+    }
+  },
+  "limitations": [
+    "Synthetic data; this automated screen cannot verify factual or linguistic correctness.",
+    "Only exact normalized pair duplicates are removed; paraphrase leakage may remain.",
+    "Contact-pattern checks are incomplete and can both miss data and flag benign examples.",
+    "The selected deterministic sample and same-source eval do not establish real-world Turkish ability.",
+    "A val loss improvement alone is not proof of better conversation quality."
+  ],
+  "scope": "Full file schema and basic-pattern screening at the pinned revision; no raw examples or identifying source rows are included.",
+  "selected_pilot": "Deterministic 5,000 train / 1,000 evaluation rows, grouped by normalized user prompt hash; for a small adapter feasibility pilot only."
+}
