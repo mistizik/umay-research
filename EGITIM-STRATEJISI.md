@@ -48,6 +48,12 @@ Bu yüzden kısa vadede tokenizer adaylarını eşit token bütçeli küçük di
 
 LongLoRA, yerel seyrek dikkat ve eğitim sırasında embedding/normalizasyon katmanlarını uyarlamayla uzun bağlam genişletme maliyetini azaltmayı araştırıyor. Bu, L4'teki bellek sınırını ortadan kaldırmaz; temel modelin bağlamı kısa ise ve uzun bağlam görevlerde gerekirse küçük pilot olabilir. Öncelik doğal 128k destekli temel modeli değerlendirmek ve 4k'dan başlayıp 128k'ya çıkan belge bulma/özetleme görevlerini ölçmektir. [LongLoRA](https://arxiv.org/abs/2309.12307)
 
+## 128k eğitim için yeni bellek azaltma yolu
+
+Hugging Face TRL'nin 2026 uzun bağlam eğitim kılavuzu, VRAM tepesinin QLoRA ağırlıklarından önce **tüm dizi × sözlük boyutundaki logits/loss** matrisinden gelebileceğini gösteriyor. Kılavuz, 256 satırlık parçalara bölünmüş çapraz entropi kaybının 4B Qwen3 deneyinde tek GPU'da belleğe sığan uzunluğu 32k'dan 160k'ya çıkardığını; gradient checkpointing ile katman giriş aktivasyonlarını CPU RAM'e aktarmanın 256k'ya uzattığını bildiriyor. Bunun bedeli GPU–RAM veri aktarımı. [TRL'nin teknik kılavuzu](https://github.com/huggingface/trl/blob/main/docs/source/long_context_training.md)
+
+Bu Umay için umut verici bir **ölçülebilir deney hipotezi**, 12B/128k'nin çalışacağına dair kanıt değil: sonuçlar Qwen3-4B üzerindeki belirli eğitim düzenine ait. G4'te model ve QLoRA yükü, 128k tam-token kaybı, CPU offload, adım süresi ve RAM kullanımını birlikte ölçmek gerekir. Mevcut L4 4k adımı bu bileşenleri veya 128k'yı test etmedi. Bu deney başarılı olmazsa 128k bağlam desteği çıkarımda korunabilir; 128k dizilerde eğitim ayrı hedef olarak kalır.
+
 ## Mimari araştırma kararları
 
 - İlk modelde standart Transformer'ı koru. Katman paylaşımı/tekrarlı blok pilotu var, ancak henüz kalite artışını göstermiyor; ilk sürüm mimarisine alınmamalı.
