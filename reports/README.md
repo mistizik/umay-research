@@ -88,6 +88,16 @@ nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.
 
 İki yeni ayrı süreçte yaptığım [taze tekrar](unigram-repro-fresh-20261207.json) aynı sonuca işaret ediyor: unigram token string kümeleri aynı kaldı, ancak 8.000 öğenin 142'sinin ID'si ve 2.087 tokenın skoru farklı çıktı; en büyük skor farkı 0,0078. İncelenen 367 doğrulama parçasında 8'inin token ID dizisi değişti, ama bu örnekte token string bölünmesi, token sayısı ve çözümleme aynı kaldı. `UnigramTrainer` dokümanında seed parametresi yok; [v0.23.2 kaynak kodunda](https://github.com/huggingface/tokenizers/blob/v0.23.2/tokenizers/src/models/unigram/trainer.rs) hash map kullanımı ve paralel kayan nokta hesapları görülüyor. Bunlar olası katkılar; sebep bu deneyle izole edilmedi. BPE/WordPiece birebir dosya tekrarı verirken Unigram vermedi. Bu nedenle karşılaştırma sırasında eğitilen Unigram artifact'ı saklanmalı; aynı konfigürasyonla yeniden eğitim, mevcut modelin tokenizer'ının yerine konmamalı.
 
+7 Aralık'ta `train_unigram_repro.py` iki yeni ayrı süreçte aynı sabit train dosyası, Python 3.14.8, `tokenizers 0.23.2` ve `TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1` ile yeniden çalıştırıldı. [Yeni rapor](unigram-repro-current-pair-20261207.json) token setinin aynı, 150 tokenın ID'sinin ve 3.025 token skorunun farklı olduğunu; 367 validation örneğinin 7'sinde yalnızca ID dizisinin değiştiğini, token string bölünmesinin/sayısının ve decoded metnin aynı kaldığını gösteriyor. [`audit_unigram_repro.py`](../audit_unigram_repro.py) aynı denetimi ve skor yuvarlama tanısını ham metni yazmadan tekrar üretir. İki fit dosyasını bir ondalığa yuvarlamak ve sözlüğü token adına göre sıralamak dosya içeriğini eşitledi, fakat 38/367 validation örneğinin token bölünmesini, 3'ünün token sayısını değiştirdi. Bu nedenle skor yuvarlama kabul edilmedi; doğru model artifact'ını sabitlemenin yerini tutmuyor. Ölçüm deterministik Unigram eğitimini sağlamadı ve nedenleri izole etmedi.
+
+Güncel karşılaştırmayı yeniden üretmek için iki eğitim çıktısını ayrı isimlerle alın, sonra denetim aracını çalıştırın:
+
+```sh
+TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1 python train_unigram_repro.py --corpus data/corpus-20261206T094310Z --output /tmp/unigram-a.json
+TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1 python train_unigram_repro.py --corpus data/corpus-20261206T094310Z --output /tmp/unigram-b.json
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ])' --command python audit_unigram_repro.py --corpus data/corpus-20261206T094310Z --first /tmp/unigram-a.json --second /tmp/unigram-b.json --output /tmp/unigram-repro.json
+```
+
 Tekrar etmek için aynı korpusu ve kütüphane sürümünü kullanın, her eğitim komutunu ayrı süreçte ve farklı bir çıktı adıyla çalıştırın:
 
 ```sh

@@ -1,0 +1,86 @@
+{
+  "purpose": "fresh Unigram repeated-process reproducibility and score-rounding diagnostic; no raw text retained",
+  "script_sha256": "5539609e49ff1ba67e82d3357d81eed809927bace6e82116f6c0c3021d60cd7b",
+  "corpus": "corpus-20261206T094310Z",
+  "train_sha256": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+  "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+  "python_version": "3.14.8",
+  "tokenizers_version": "0.23.2",
+  "training_script_sha256": "4de2b9bec3515cc9fbb6f5f855273a2e6f13e7b2858875ba018bbdb9833d3932",
+  "training_environment": "TOKENIZERS_PARALLELISM=false; RAYON_NUM_THREADS=1",
+  "artifacts": {
+    "first_sha256": "d7a32e99d5756f6ce2f09a5b0319ad5f934f0ce1066074eb1178bba7e905ec45",
+    "second_sha256": "5dd55cd957dd864c7c7c859afdbf3eca874b898086c10598a0e2acf828c94e4e"
+  },
+  "vocabulary": {
+    "first_size": 8000,
+    "second_size": 8000,
+    "tokens_only_in_first": 0,
+    "tokens_only_in_second": 0,
+    "shared_tokens_with_different_ids": 150
+  },
+  "validation": {
+    "tr:encyclopedia": {
+      "documents": 88,
+      "different_token_ids": 2,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "tr:synthetic_documents": {
+      "documents": 84,
+      "different_token_ids": 1,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "tr:synthetic_dialogue": {
+      "documents": 129,
+      "different_token_ids": 0,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "en:encyclopedia": {
+      "documents": 66,
+      "different_token_ids": 4,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    }
+  },
+  "score_comparison": {
+    "same_token_set": true,
+    "tokens_with_different_scores": 3025,
+    "scores_differing_by_more_than_1e-8": 84,
+    "max_absolute_score_delta": 0.007799999999999585
+  },
+  "score_rounding_diagnostic": {
+    "4": {
+      "canonical_vocab_matches_across_artifacts": false,
+      "validation_documents_with_segmentation_change_vs_first": 0,
+      "validation_documents_with_token_count_change_vs_first": 0
+    },
+    "3": {
+      "canonical_vocab_matches_across_artifacts": false,
+      "validation_documents_with_segmentation_change_vs_first": 0,
+      "validation_documents_with_token_count_change_vs_first": 0
+    },
+    "2": {
+      "canonical_vocab_matches_across_artifacts": false,
+      "validation_documents_with_segmentation_change_vs_first": 10,
+      "validation_documents_with_token_count_change_vs_first": 0
+    },
+    "1": {
+      "canonical_vocab_matches_across_artifacts": true,
+      "validation_documents_with_segmentation_change_vs_first": 38,
+      "validation_documents_with_token_count_change_vs_first": 3
+    }
+  },
+  "limitations": [
+    "Only the supplied corpus, validation split, artifacts, and tokenizers version were checked.",
+    "Validation was previously used and is a reproducibility diagnostic, not independent quality evidence.",
+    "A rounded-score match does not prove equivalence on unseen text; score rounding can change tokenization.",
+    "Do not regenerate a tokenizer after model embeddings or adapters depend on its token IDs."
+  ]
+}
