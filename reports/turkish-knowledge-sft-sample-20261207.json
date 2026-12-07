@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-07",
+  "dataset": "Uunan/turkish-knowledge-sft",
+  "hub_revision": "ee6e20f207a9ef9cadc10b00072c6ef2a02f9817",
+  "method": "12 evenly spaced windows x 25 rows from default/train; sampled text never written or printed",
+  "reported_rows": 300366,
+  "windows_received": 12,
+  "rows_received": 300,
+  "request_errors": [],
+  "valid_user_assistant_pairs": 295,
+  "role_sequences": {
+    "user+assistant": 300
+  },
+  "missing_or_empty_pairs": 5,
+  "duplicate_counts_in_sample": {
+    "unique_user_prompts": 295,
+    "unique_assistant_responses": 295,
+    "unique_exact_pairs": 295
+  },
+  "utf8_bytes": {
+    "user": {
+      "min": 66,
+      "median": 128,
+      "p95": 196,
+      "max": 277
+    },
+    "assistant": {
+      "min": 257,
+      "median": 1459,
+      "p95": 3050,
+      "max": 5129
+    }
+  },
+  "turkish_character_rows": {
+    "user": 295,
+    "assistant": 295
+  },
+  "rows_exact_overlap_with_current_corpus": 0,
+  "rows_with_limited_privacy_pattern": 0,
+  "limited_privacy_pattern_matches_by_type": {},
+  "assistant_messages_with_nonempty_thinking_field": 295,
+  "interpretation": "A 300-row screen only; it does not validate factual correctness, diversity, privacy, benchmark leakage, or SFT improvement. The card describes the data as synthetic and Apache-2.0 but does not name the generator model in the inspected sections. Keep `thinking` out of any target text. Not approved for training until content sampling, deduplication, verified held-out evaluation, source/license review, and task-specific quality assessment."
+}
