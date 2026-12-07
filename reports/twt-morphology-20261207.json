@@ -2,8 +2,8 @@
   "dataset": "Google Research Turkish Web Treebank",
   "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a",
   "tokenizers_version": "0.23.2",
-  "script_sha256": "31511487c5bc379046ae58a14c6318ae2e7bc4c069c00cae88aa4b9f597ba7b4",
-  "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test intentionally withheld",
+  "script_sha256": "dcd4be9b9baebbabb5be8ab2d8060fe94dd641c56cdf9ea582a9338625ddc3a3",
+  "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test excluded from scoring",
   "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.",
   "files": {
     "web": {
@@ -163,5 +163,9 @@
         }
       }
     }
+  },
+  "annotation_reconstruction_validated_sentences": {
+    "web": 2287,
+    "wiki": 2079
   }
 }

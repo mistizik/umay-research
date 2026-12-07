@@ -41,7 +41,7 @@ Türkçenin eklemeli yapısını ölçmek için elle etiketlenmiş kaynaklar, ge
 
 ### TWT biçimbirim sınırı ön ölçümü — 7 Aralık 2026
 
-TWT `web` ve `wiki` bölümleri sabit `40838e5cbe3f2882d4e768a3d782e6219e50b52a` revizyonundan indirildi ve SHA-256 ile kaydedildi. Resmî sıra kuralı her dosyada ayrı uygulandı: cümle sıra numarası mod 10 için 0–7 train, 8 dev, 9 test. Karar verme aşamasında test bölümü özellikle okunmadı. Tek bir tokenizer token sınırı ile gold çekim grubu sınırının tam aynı Unicode konumunda olup olmadığı sayıldı. Token sayıları sadece en az bir iç çekim sınırı olan yüzey kelimelerinden gelir. Split lemma düzeyinde gruplanmadı; aynı lemma train ve dev'de bulunabilir. Rapor: [twt-morphology-20261207.json](reports/twt-morphology-20261207.json); tekrar çalıştırma için README'deki Nix shell komutunu `twt_morphology_probe.py` ile kullan.
+TWT `web` ve `wiki` bölümleri sabit `40838e5cbe3f2882d4e768a3d782e6219e50b52a` revizyonundan indirildi ve SHA-256 ile kaydedildi. Resmî sıra kuralı her dosyada ayrı uygulandı: cümle sıra numarası mod 10 için 0–7 train, 8 dev, 9 test. Test bölümü tokenizer puanlamasına katılmadı. Tek bir tokenizer token sınırı ile gold çekim grubu sınırının tam aynı Unicode konumunda olup olmadığı sayıldı. Token sayıları sadece en az bir iç çekim sınırı olan yüzey kelimelerinden gelir. Split lemma düzeyinde gruplanmadı; aynı lemma train ve dev'de bulunabilir. Rapor: [twt-morphology-20261207.json](reports/twt-morphology-20261207.json); tekrar çalıştırma için README'deki Nix shell komutunu `twt_morphology_probe.py` ile kullan.
 
 | Aday | Web dev: morfem sınırı recall / tokenizer sınırı precision | Wiki dev: recall / precision | Roundtrip hatası (dev) |
 |---|---:|---:|---:|

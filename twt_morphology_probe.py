@@ -39,6 +39,7 @@ def split_for(sentence_index):
 
 def evaluate(tokenizer, paths):
     rows = {"web": [], "wiki": []}
+    validated_sentences = {"web": 0, "wiki": 0}
     for source, path in paths.items():
         sentence_index = 0
         for block in path.read_text(encoding="utf-8").strip().split("\n\n"):
@@ -48,7 +49,12 @@ def evaluate(tokenizer, paths):
             sentence_index += 1
             if split == "test":
                 continue
-            for surface, gold in words(block):
+            parsed_words = list(words(block))
+            expected_text = next((line[len("# text = "):] for line in block.splitlines() if line.startswith("# text = ")), None)
+            if expected_text is None or " ".join(surface for surface, _ in parsed_words) != expected_text:
+                raise ValueError(f"{source} sentence {sentence_index - 1} does not reconstruct its annotated text")
+            validated_sentences[source] += 1
+            for surface, gold in parsed_words:
                 if not gold:
                     continue
                 encoded = tokenizer.encode(surface, add_special_tokens=False)
@@ -73,7 +79,7 @@ def evaluate(tokenizer, paths):
                 "tokens": sum(r["tokens"] for r in selected),
                 "roundtrip_failures": sum(not r["roundtrip"] for r in selected),
             }
-    return output
+    return output, validated_sentences
 
 
 def main():
@@ -86,11 +92,13 @@ def main():
     from tokenizers import Tokenizer
 
     paths = {key: args.treebank / f"{key}.conllu" for key in ("web", "wiki")}
-    report = {"dataset": "Google Research Turkish Web Treebank", "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a", "tokenizers_version": tokenizers.__version__, "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test intentionally withheld", "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.", "files": {k: {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for k, p in paths.items()}, "tokenizers": {}}
+    report = {"dataset": "Google Research Turkish Web Treebank", "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a", "tokenizers_version": tokenizers.__version__, "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test excluded from scoring", "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.", "files": {k: {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for k, p in paths.items()}, "tokenizers": {}}
     for name in ("bpe", "wordpiece", "unigram"):
         path = args.tokenizers / f"{name}.json"
         tokenizer = Tokenizer.from_file(str(path))
-        report["tokenizers"][name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "results": evaluate(tokenizer, paths)}
+        results, validated = evaluate(tokenizer, paths)
+        report["annotation_reconstruction_validated_sentences"] = validated
+        report["tokenizers"][name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "results": results}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))

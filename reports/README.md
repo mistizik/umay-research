@@ -2,7 +2,7 @@
 
 ## TWT morfoloji sınırı tokenizer ön ölçümü — 7 Aralık 2026
 
-`twt_morphology_probe.py` BPE, WordPiece ve Unigram tokenizer'larını aynı TWT `web` ve `wiki` örneklerinde, altın iç-sözcük çekim grubu sınırlarına göre ölçer. Kullanılan dosya karmaları ve tokenizer SHA-256 değerleri [makinece okunur raporda](twt-morphology-20261207.json) bulunur. Split, Google okuyucusuyla aynı biçimde her dosya için ayrı ve cümle sırası mod 10 ile belirlendi; test bölümü bu çalışmada özellikle dışarıda bırakıldı.
+`twt_morphology_probe.py` BPE, WordPiece ve Unigram tokenizer'larını aynı TWT `web` ve `wiki` örneklerinde, altın iç-sözcük çekim grubu sınırlarına göre ölçer. Kullanılan dosya karmaları ve tokenizer SHA-256 değerleri [makinece okunur raporda](twt-morphology-20261207.json) bulunur. Split, Google okuyucusuyla aynı biçimde her dosya için ayrı ve cümle sırası mod 10 ile belirlendi; test bölümü puanlamaya katılmadı. Puanlanan cümlelerde yüzey biçimlerinin CoNLL-U'daki `# text` alanını tam kurduğu doğrulanır.
 
 Dev sonuçları: web/wiki morfem sınırı recall BPE 0,7538/0,7473; WordPiece 0,7064/0,6915; Unigram 0,8052/0,7815. Token sınırı precision sırasıyla BPE 0,3741/0,3659; WordPiece 0,3050/0,3007; Unigram 0,3566/0,3511. Dev'de üçünde de geri dönüş hatası görülmedi. Token sayıları yalnızca iç çekim sınırı olan yüzey kelimelerine aittir. Cümle split'i lemma düzeyinde gruplanmadığından aynı lemma train ve dev'de bulunabilir. Bu proxy Unigram'ın daha fazla etiketli sınırı yakaladığını gösterir, fakat daha fazla subword sınırı da üretir; model başarımına eşit değildir ve tokenizer seçmeye yetmez. Sınırlamalar ve yöntem [TOKENIZER-PILOT.md](../TOKENIZER-PILOT.md) içinde.
 
