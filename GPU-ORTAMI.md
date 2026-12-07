@@ -82,7 +82,7 @@ Uzak ortam `$HOME/mistizik/ml-env` altında; PyTorch ve tokenizer bağımlılık
 
 ## Uzak RTX 4060 erişim kontrolü — 7 Aralık 2026
 
-Eşit-token tokenizer pilotunu yeniden çalıştırmak için yapılan son LAN kontrolünde eğitim bilgisayarı `192.168.1.29` üzerindeki SSH 22 ve 2222 portları kapalı/filtreli göründü; bu turda CUDA ortamı veya GPU telemetrisi alınamadı. Veri sunucusu `192.168.1.23:22` erişilebilirdi ve FineWeb2 indiricisi orada ayrı olarak çalışıyordu. Bu nedenle yeni tokenizer GPU koşusu yapılmadı; daha önce raporlanan RTX 4060 ve Colab L4 ölçümleri tarihli eski denemelerdir.
+Eşit-token tokenizer pilotunu yeniden çalıştırmak için yapılan ilk LAN kontrolünde eğitim bilgisayarı `192.168.1.29` üzerindeki SSH 22 ve 2222 portları kapalı/filtreli göründü. Daha sonraki kontrolde host ping'e yanıt verdi, TCP 22 ve 2222 açık bulundu. Aynı yerel anahtarla `ubuntu@192.168.1.29` ve `root@192.168.1.29` port 22 üzerinden bağlanırken anahtar doğrulaması reddedildi; `ubuntu@192.168.1.29:2222` SSH banner aşamasında zaman aşımına uğradı. Bu nedenle uzak komut çalıştırılmadı ve güncel GPU telemetrisi alınamadı. Önceki RTX 4060 smoke ölçümleri tarihli sonuçlardır; mevcut GPU boşta/aktif durumu bilinmiyor. Kullanıcının ayrıca paylaştığı veri sunucusu `192.168.1.23:22` farklı makinedir; onun kimlik bilgileri burada denenmedi.
 
 ## 4-bit LoRA ortam testi
 
