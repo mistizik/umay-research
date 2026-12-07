@@ -40,10 +40,19 @@ def encode_rows(rows, tokenizer, max_length):
             messages, tokenize=True, add_generation_prompt=False,
             enable_thinking=False,
         )
-        if isinstance(prompt, dict):
-            prompt = prompt["input_ids"]
-        if isinstance(full, dict):
-            full = full["input_ids"]
+        def token_ids(value):
+            if hasattr(value, "ids"):
+                value = value.ids
+            elif hasattr(value, "input_ids"):
+                value = value.input_ids
+            elif isinstance(value, dict):
+                value = value["input_ids"]
+            if hasattr(value, "tolist"):
+                value = value.tolist()
+            if value and isinstance(value[0], list):
+                value = value[0]
+            return list(value)
+        prompt, full = token_ids(prompt), token_ids(full)
         boundary = 0
         while boundary < min(len(prompt), len(full)) and prompt[boundary] == full[boundary]:
             boundary += 1
