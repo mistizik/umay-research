@@ -19,6 +19,14 @@ Umay 1.0'ı sıfırdan 12B model olarak eğitmek yerine, izinleri ve Türkçe ba
 | [Qwen3-14B](https://huggingface.co/Qwen/Qwen3-14B) | Apache-2.0; 14,8B; 100+ dil beyanı; 32k native, 131k YaRN. | 12B hedefinden büyük ve 128k için uzatılmış RoPE ayarı gerekir; Türkçe belge başarısı ayrıca ölçülmeli. |
 | [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | Apache-2.0; 9B dil modeli; 262k native; model kartı 201 dil/diyalekt kapsaması ve hibrit Gated DeltaNet/GQA mimarisi bildiriyor. | 12B hedefinden küçük. Model kartındaki çok dilli sonuçlar toplu ölçümlerdir, Türkçe özel sonucu değildir; 4-bit QLoRA ve kullanılacak eğitim kütüphaneleri için uyumluluk/sığma deneyi gerekir. |
 
+### Uzun bağlam için yeni aday: Qwen3.5-9B — 7 Aralık 2026
+
+Güncel [resmî kart](https://huggingface.co/Qwen/Qwen3.5-9B) Qwen3.5-9B'yi 9B parametreli, 262.144 native context'li, görüntü kodlayıcısı olan hibrit bir model olarak tanımlıyor: 32 katman, her dört katmanda üç Gated DeltaNet bloğu ve bir Gated Attention bloğu; dikkat katmanlarında 4 KV başlığı ve 256 boyutlu başlık kullanıyor. Kart ayrıca 201 dil/diyalekt desteği ve çok dilli toplu benchmarklar bildiriyor; bu, Türkçe özel başarım veya 8 GB çalışma garantisi değildir.
+
+Yalnızca klasik dikkat katmanlarının BF16 K/V önbelleğini hesaplarsak, 8 dikkat katmanı × 4 KV başlığı × 256 boyut × K/V × 2 bayt × 128k token ≈ **4 GiB**; 256k'da yaklaşık **8 GiB** eder. Bu mimari bilgiden türetilmiş alt bileşen hesabıdır; DeltaNet durumları, görüntü kodlayıcı, model ağırlıkları, geçici tensörler, CUDA/çalıştırma alanı ve bellek parçalanması dahil değildir. Dolayısıyla hibrit katmanlar Mistral NeMo'nun 40 tam dikkat katmanına kıyasla uzun bağlam belleği için umut verici olsa da 9B modelin 8 GB kartta 128k çalışacağı veya QLoRA ile eğitileceği sonucu çıkmaz. KV quantization/offload ya da framework optimizasyonları ayrıca uygulanıp ölçülmelidir.
+
+Bu nedenle Qwen3.5-9B'yi 12B Mistral NeMo'ya karşı **aday** olarak tutalım: önce güncel Transformers/PEFT/4-bit QLoRA uyumluluğunu kısa adımla, sonra 8 GB sınırında eğitim belleğini, ardından farklı bağlam uzunluklarında gerçek Türkçe belge anlama görevlerini ölç. Vendor benchmarkları ve native context etiketi bu kontrollü karşılaştırmanın yerini tutmaz.
+
 Bu yayımlanmış kart özellikleri Umay için performans kanıtı değildir. Adayları aynı Türkçe/İngilizce gizli belge ve muhakeme testinde, lisansları ve tokenizerları korunarak ölç; karar için yalnızca yayımlanmış genel benchmarklara dayanma. 8 GB hedef cihazda 12B ağırlık ve 128k KV/aktivasyon alanının birlikte sığacağı henüz kanıtlanmış değil.
 
 ## Tokenizer ile temel model uyumu
