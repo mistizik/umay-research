@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Generate reproducible greedy outputs for the Umay chat smoke cases."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+
+def tree_sha256(path):
+    root = Path(path)
+    digest = hashlib.sha256()
+    for item in sorted(p for p in root.rglob("*") if p.is_file()):
+        relative = item.relative_to(root).as_posix().encode("utf-8")
+        digest.update(len(relative).to_bytes(4, "big"))
+        digest.update(relative)
+        digest.update(bytes.fromhex(hashlib.sha256(item.read_bytes()).hexdigest()))
+    return digest.hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", required=True, help="Hugging Face model ID")
+    parser.add_argument("--revision", required=True, help="Immutable Hub commit SHA")
+    parser.add_argument("--adapter", type=Path, help="Optional local PEFT adapter")
+    parser.add_argument("--cases", type=Path, default=Path("benchmarks/umay-chat-smoke-v0.1.jsonl"))
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--max-new-tokens", type=int, default=128)
+    parser.add_argument("--disable-thinking", action="store_true", help="Pass enable_thinking=False to a compatible chat template")
+    args = parser.parse_args()
+    if len(args.revision) != 40 or any(c not in "0123456789abcdef" for c in args.revision.lower()):
+        parser.error("--revision must be a full 40-character immutable commit SHA")
+    if args.max_new_tokens < 1:
+        parser.error("--max-new-tokens must be positive")
+    if args.adapter and not args.adapter.is_dir():
+        parser.error("--adapter must point to an existing local directory")
+
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    cases = [json.loads(line) for line in args.cases.read_text(encoding="utf-8").splitlines() if line]
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+    load_kwargs = {"revision": args.revision, "low_cpu_mem_usage": True}
+    if torch.cuda.is_available():
+        load_kwargs.update(device_map="auto", torch_dtype=torch.float16, attn_implementation="sdpa")
+    else:
+        load_kwargs.update(torch_dtype=torch.float32)
+    model = AutoModelForCausalLM.from_pretrained(args.model, **load_kwargs)
+    if not torch.cuda.is_available():
+        model.to("cpu")
+    adapter_hash = None
+    if args.adapter:
+        from peft import PeftModel
+        adapter_hash = tree_sha256(args.adapter)
+        model = PeftModel.from_pretrained(model, str(args.adapter))
+    model.eval()
+    device = next(model.parameters()).device
+    common = {
+        "model": args.model,
+        "revision": args.revision,
+        "adapter_sha256": adapter_hash,
+        "cases_sha256": hashlib.sha256(args.cases.read_bytes()).hexdigest(),
+        "max_new_tokens": args.max_new_tokens,
+        "do_sample": False,
+        "disable_thinking": args.disable_thinking,
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as stream:
+        for case in cases:
+            messages = [{"role": "system", "content": case["system"]}, {"role": "user", "content": case["user"]}]
+            template_kwargs = {"tokenize": True, "add_generation_prompt": True, "return_dict": True, "return_tensors": "pt"}
+            if args.disable_thinking:
+                template_kwargs["enable_thinking"] = False
+            batch = tokenizer.apply_chat_template(messages, **template_kwargs)
+            batch = {key: value.to(device) for key, value in batch.items()}
+            with torch.inference_mode():
+                generated = model.generate(**batch, max_new_tokens=args.max_new_tokens, do_sample=False,
+                                           pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id)
+            output = tokenizer.decode(generated[0, batch["input_ids"].shape[-1]:], skip_special_tokens=True)
+            stream.write(json.dumps({"case_id": case["case_id"], "output": output, **common}, ensure_ascii=False) + "\n")
+    print(json.dumps({"cases": len(cases), "output": str(args.output), **common}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

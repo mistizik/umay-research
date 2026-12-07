@@ -25,6 +25,12 @@ Kaynak durumu ve lisanslarla ilgili bulgular [KAYNAKLAR.md](KAYNAKLAR.md#türkç
 6. Tekrarlı eğitim tohumları ve eşleştirilmiş örnek belirsizliği, mümkün olduğunda önceden belirlenmiş bootstrap yöntemiyle gösterilir. Küçük pilotlardan kesin üstünlük iddiası çıkarılmaz.
 7. Eğitim ve test kaynakları arasındaki birebir/yakın tekrar araması, kaynak ailesi örtüşmesini ve kamu benchmark kontaminasyonunu tamamen dışlamaz; rapor bu sınırı açıkça belirtir.
 
+## Umay sohbet duman testi v0.1
+
+`benchmarks/umay-chat-smoke-v0.1.jsonl` selamlama, basit matematik, para toplama, iki yönlü çeviri, yazım düzeltme, belgeye bağlı alan çıkarımı, eksik bilgi, çelişkiyi işaretleme, biçim talimatı ve kısa özet için 12 sabit geliştirme istemi içerir. Dosya SHA-256: `7478416a803e1f4bff430b4ddec0086feef0bff2e8bf516803cbfa135aaf6b91`. `generate_umay_chat_predictions.py` tam model commit SHA'sını zorunlu tutarak sabit istemlerden greedy yanıt üretir ve temel model, adapter SHA-256, istem dosyası SHA-256 ve çözümleme ayarlarını her tahmin satırına yazar. Örnek: `python generate_umay_chat_predictions.py --model Qwen/Qwen3-0.6B --revision c1899de289a04d12100db370d81485cdf75e47ca --disable-thinking --output /tmp/umay-base.jsonl`; adapter kıyası için `--adapter /path/to/adapter` eklenir. Ardından `python umay_chat_eval.py --predictions /tmp/umay-base.jsonl --output /tmp/umay-base-score.json` çalıştırılır.
+
+Bu küçük, yayımlanmış duman testi genel kalite benchmark'ı değildir: bazı kelime/format kontrolleri false positive/negative üretebilir, doğal dil yeterliğini ve belge kanıtının anlamsal desteğini ölçmez; tüm çıktılarda insan incelemesi gerekir. Eğitim verisi veya istem ayarı seçmek için kullanılmamalı ve bu setin puanıyla yayın iddiası kurulmamalıdır. 8 Aralık pilotunun örnek çıktıları bu testten önce alınmış olduğundan geriye dönük puan üretmedim.
+
 ## Fatrocu için gereken ürün testleri
 
 Test belgeleri her biri tek bir değişmez kimlik ve altın cevapla saklanan, sentetik veya kullanımı açıkça izinli örneklerden kurulmalı. Başlangıç görevleri:

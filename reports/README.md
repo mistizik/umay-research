@@ -490,3 +490,5 @@ Bu, netleştirici soru/yönlendirme davranışı için **dar bir SFT adayıdır*
 ## Umay 0.6B SFT pilot — 8 Aralık 2026
 
 T4 üzerinde 2.000 eğitim/1.000 değerlendirme örneğiyle 250 LoRA adımı tamamlandı. Aynı kaynaklı masked cross-entropy 2,6330’dan 2,4874’e indi; ancak üç istemlik sohbet kontrolünde selamlama tutarsız, belge yanıtı tekrarlı ve çeviri yanlıştı. Kalite kapısı geçilmedi; bu ağırlıklar gerçek kullanım için uygun değil. Adapter yalnızca Colab runtime’ında üretildi, repoya konmadı ve henüz yerel diske indirilemedi. Ayrıntılar: [pilot raporu](umay-0.6b-sft-pilot-20261208.json).
+
+Sonraki koşuların aynı sabit istemlerle hızlı ve tekrarlanabilir kontrolü için [Umay sohbet duman testi v0.1](../MODEL-EVALUASYON-PLANI.md#umay-sohbet-duman-testi-v01) eklendi. Bu, önceki üç örneklik gözleme göre kapsamı artırır; model kalite benchmark'ı değildir, otomatik kontroller yalnızca hata sinyalidir ve her örnek insan tarafından incelenmelidir. Pilot adapter Colab runtime'ı kapatıldığında kayboldu; rapor ve deney kodu depoda, ağırlıklar yok.
