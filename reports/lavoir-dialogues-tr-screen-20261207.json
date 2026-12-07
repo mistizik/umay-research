@@ -99,6 +99,12 @@
   "schema_target_recomputation": {
     "schema_source": "Pinned Hub revision c3131e58f600d054d07817f39920128071057d50; local schema SHA-256 values recorded per workflow.",
     "method": "Enumerated the Cartesian product of categorical slot priors, applied ordered first-match routing rules, conditioned profiles on each row's evidence, and compared the resulting posterior with target.",
+    "reproduction": {
+      "script": "audit_lavoir_posteriors.py",
+      "script_sha256": "7bb8cfe358a99e2fc72b78ffd64124597fefdfe044b403dff3e53f9457c23ccc",
+      "command_template": "python audit_lavoir_posteriors.py <schema.json> <train.jsonl> --output <new-report.json>",
+      "outputs": "Aggregate counts and input hashes only; no row text or identifiers."
+    },
     "tolerance": 1e-08,
     "workflows": [
       {
