@@ -47,7 +47,7 @@
     "This was inference, not QLoRA training; no backward pass, optimizer step, dataset, or quality evaluation was involved.",
     "Only final-position logits were requested, but the model forward still had to build its cache for the full input.",
     "The failed forward did not measure the maximum usable context length; no shorter-context search was performed.",
-    "The cell printed a secondary cleanup NameError after catching the OOM because outputs were deleted before assignment. The primary OOM measurements above are the relevant result; the cleanup code should be corrected before rerunning.",
+    "The cell printed a secondary cleanup NameError after catching the OOM because outputs were deleted before assignment. The primary OOM measurements above are the relevant result; the cleanup code was corrected in the auto-saved Kaggle draft after the run, and the failed test was not rerun.",
     "This is one pinned model and software path; it does not establish a universal 8 GB context limit or model-quality result."
   ]
 }
