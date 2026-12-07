@@ -1,0 +1,69 @@
+{
+  "purpose": "independent deterministic-label audit of pinned test split; not a model score",
+  "dataset": "GoktugD/turkish-datetime-normalization-500k",
+  "revision": "df5d926ba8564bb89549b330c99b2c9ee6ba542f",
+  "split": "test",
+  "parquet_file": "turkish-datetime-test-df5d926.parquet",
+  "parquet_sha256": "2bab52b739dbd0b87b879dc5ad232021a86a3d18a38cdda49a74b3ca82a9f85b",
+  "rows": 5000,
+  "unique_ids": 5000,
+  "unique_record_fingerprints": 5000,
+  "unique_normalized_input_texts": 5000,
+  "ordered_record_fingerprints_sha256": "7d0b8437d2ca24efdd565fe5be5adc0b543f5b49126a7e25aee1048dc29a9465",
+  "exact_overlap_with_model_corpora": {
+    "corpus-20261204T154601Z": {
+      "manifest_sha256": "945ef704adf3738f724ea022d8e644a6b9ce1dc06e5fd0406281f579dfe56064",
+      "verified_documents": {
+        "train": 1649,
+        "validation": 376,
+        "test": 328
+      },
+      "exact_normalized_text_overlaps": {
+        "train": 0,
+        "validation": 0,
+        "test": 0
+      }
+    },
+    "corpus-20261206T094310Z": {
+      "manifest_sha256": "8e66409bb9532e7f7452bb878cb7364114370df83404d7f816e966675f9c8fc8",
+      "verified_documents": {
+        "train": 2825,
+        "validation": 367,
+        "test": 404
+      },
+      "exact_normalized_text_overlaps": {
+        "train": 0,
+        "validation": 0,
+        "test": 0
+      }
+    }
+  },
+  "template_counts": {
+    "turkish-datetime-normalization-500k:test:context-10": 2500,
+    "turkish-datetime-normalization-500k:test:context-11": 2500
+  },
+  "input_date_format_counts": {
+    "month_name_with_year": 1667,
+    "month_name_without_year": 1666,
+    "numeric_date": 1667
+  },
+  "target_year_counts": {
+    "2020": 5000
+  },
+  "timezone_counts": {
+    "Europe/Istanbul": 5000
+  },
+  "fully_specified_targets": 3334,
+  "year_missing_from_input": 1666,
+  "target_match_errors": {
+    "year_when_present": 0,
+    "month": 0,
+    "day": 0,
+    "hour_minute": 0,
+    "timezone_or_offset": 0
+  },
+  "split_errors": 0,
+  "provenance_errors": 0,
+  "interpretation": "The explicit date/time fields were independently checked. Rows without an input year have an underdetermined year and must not be counted as fully answerable unless a year-default rule is made explicit in the prompt/task spec.",
+  "limitations": "Synthetic templates only; no human linguistic review, ambiguous real-world dates, OCR, relative expressions, DST edge cases, or model performance were evaluated. Input text is not written to the report."
+}
