@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-07",
+  "dataset": "moganai/mogan-turkish-web",
+  "hub_revision": "4f1337fed9cdc6d6c0cc7bcc59fb1bafd491c0d0",
+  "method": "12 evenly spaced windows x 50 rows; rows API only; sampled text never written to disk or printed",
+  "reported_rows": 32462870,
+  "windows_requested": 12,
+  "windows_received": 6,
+  "text_rows_received": 300,
+  "request_errors": [
+    {
+      "offset": 2951165,
+      "type": "HTTPError",
+      "error": "HTTP Error 422: Unprocessable Content"
+    },
+    {
+      "offset": 8853496,
+      "type": "HTTPError",
+      "error": "HTTP Error 422: Unprocessable Content"
+    },
+    {
+      "offset": 11804662,
+      "type": "HTTPError",
+      "error": "HTTP Error 422: Unprocessable Content"
+    },
+    {
+      "offset": 17706993,
+      "type": "HTTPError",
+      "error": "HTTP Error 422: Unprocessable Content"
+    },
+    {
+      "offset": 23609324,
+      "type": "HTTPError",
+      "error": "HTTP Error 422: Unprocessable Content"
+    },
+    {
+      "offset": 26560489,
+      "type": "HTTPError",
+      "error": "HTTP Error 422: Unprocessable Content"
+    }
+  ],
+  "utf8_bytes": {
+    "min": 225,
+    "median": 2716.5,
+    "p95": 8040,
+    "max": 202978
+  },
+  "unique_normalized_texts": 300,
+  "exact_matches_with_current_train": 0,
+  "turkish_specific_character_rows": 300,
+  "language_score": {
+    "min": 0.8005910515785217,
+    "median": 0.9903443455696106,
+    "p05": 0.962329089641571
+  },
+  "had_pii_masked_counts": {
+    "False": 296,
+    "True": 4
+  },
+  "limited_privacy_pattern_rows": 1,
+  "limited_privacy_pattern_matches_by_type": {
+    "tr_mobile": 1
+  },
+  "top_source_domains": [
+    [
+      "nasilalinirogren.com.tr",
+      44
+    ],
+    [
+      "impactbeautyconcept.es",
+      44
+    ],
+    [
+      "vergi360.com",
+      33
+    ],
+    [
+      "technotech.com.tr",
+      25
+    ],
+    [
+      "ankara.diyanet.gov.tr",
+      24
+    ],
+    [
+      "antalya.diyanet.gov.tr",
+      22
+    ],
+    [
+      "vergialgi.com",
+      17
+    ],
+    [
+      "blog.asligold.com",
+      14
+    ],
+    [
+      "technotoday.com.tr",
+      14
+    ],
+    [
+      "aslihangunduz.com",
+      13
+    ],
+    [
+      "www.aslikarabulut.com",
+      8
+    ],
+    [
+      "narven.com.tr",
+      6
+    ]
+  ],
+  "assessment": "Small systematic sample only. PII pattern hits are unverified signals; zero hits would not prove privacy clearance. Common Crawl/ODC-BY rights, semantic quality, comprehensive privacy, and benchmark leakage remain unassessed; not approved for training.",
+  "fallback_single_rows": {
+    "attempted": 6,
+    "received": 0,
+    "counts": {},
+    "top_domains": [],
+    "errors": [
+      {
+        "offset": 2951165,
+        "type": "HTTPError",
+        "error": "HTTP Error 422: Unprocessable Content"
+      },
+      {
+        "offset": 8853496,
+        "type": "HTTPError",
+        "error": "HTTP Error 422: Unprocessable Content"
+      },
+      {
+        "offset": 11804662,
+        "type": "HTTPError",
+        "error": "HTTP Error 422: Unprocessable Content"
+      },
+      {
+        "offset": 17706993,
+        "type": "HTTPError",
+        "error": "HTTP Error 422: Unprocessable Content"
+      },
+      {
+        "offset": 23609324,
+        "type": "HTTPError",
+        "error": "HTTP Error 422: Unprocessable Content"
+      },
+      {
+        "offset": 26560489,
+        "type": "HTTPError",
+        "error": "HTTP Error 422: Unprocessable Content"
+      }
+    ],
+    "purpose": "One-row retries at offsets where the 50-row API request returned HTTP 422; not a replacement for the missed windows."
+  }
+}

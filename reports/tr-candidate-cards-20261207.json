@@ -16,7 +16,15 @@
       },
       "assessment": "Potentially useful Turkish continued-pretraining candidate with better source metadata and explicit PII-mask flag than the current FineWeb2 card. Still Common-Crawl-derived and ODC-BY; upstream page-level rights, residual privacy risk, quality, and benchmark leakage are unresolved.",
       "training_clearance": "not_assessed",
-      "sample_review": "not_performed"
+      "sample_review": {
+        "report": "mogan-turkish-web-sample-20261207.json",
+        "revision": "4f1337fed9cdc6d6c0cc7bcc59fb1bafd491c0d0",
+        "received": 300,
+        "method_note": "Twelve evenly spaced 50-row windows were requested; six returned HTTP 422, and one-row retries at those offsets also returned 422.",
+        "limited_privacy_pattern_rows": 1,
+        "had_pii_masked_true": 4,
+        "sample_assessment": "Promising sample-level language/source metadata, but one unverified Turkish mobile-number pattern signal remained and half the requested windows were inaccessible through the Viewer API. Not an approval."
+      }
     },
     {
       "dataset": "tascib/turkish-instruction",
