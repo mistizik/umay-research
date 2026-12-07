@@ -154,6 +154,8 @@ python audit_fineweb2.py /home/architect/mistizik-data/quarantine/turkishfineweb
 
 7 Aralık'taki ilk devam kontrolünde bu ortamın SSH anahtarı reddedildi. Ardından kullanıcı tarafından sağlanmış SSH parolasıyla salt okunur erişim sağlandı ve indirme süreci aşağıdaki güncel anlık görüntüde doğrulandı.
 
+7 Aralık 07:21:03 UTC'deki boyut denetiminde sabit manifestteki 203/203 Parquet shard'ı mevcuttu ve her birinin boyutu manifestle eşleşiyordu (70.466.784.085 bayt). Dizin toplamı 70.573.032.588 bayttı; buna Parquet dışındaki indirme günlükleri ve hazırlık dosyaları dahildir. Tam hash/Parquet denetimi 07:19:28 UTC'de hâlâ çalışıyor, `0197.parquet` dosyasını okuyordu ve rapor yazmamıştı. Anlık ölçüm [ilerleme raporunda](reports/fineweb2-audit-progress-20261207.json); bu, tam denetimin sonucu değildir.
+
 ### Uzak indirme ilerlemesi — 7 Aralık devam kontrolü
 
 `architect@192.168.1.23` üzerinde salt okunur SSH kontrolüyle `wget` PID 3419206 canlı doğrulandı. 2026-12-06 22:27:08 UTC anında 203 parçanın 99'u beklenen tam boyuttaydı (36.144.393.887 bayt), `0099.parquet` kısmi, 103 parça henüz yoktu; toplam klasör 36.335.734.868 bayt, dosya sistemi boşluğu 361.042.677.760 bayttı. Wget geçen 51 dakikayı ve son parçalarda 10,4–10,9 MB/s hızları raporladı; komutta hız sınırı yok. Bu yalnızca o anın görüntüsüdür.

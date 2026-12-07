@@ -1,0 +1,31 @@
+{
+  "observed_at_utc": "2026-12-07T07:21:03Z",
+  "dataset": "moganai/turkishfineweb2-cleaned",
+  "hub_revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+  "conversion_revision": "51e5b11dce7fe8fd7a8da239908888f2134cbbfc",
+  "download": {
+    "manifest_shards": 203,
+    "manifest_bytes": 70466784085,
+    "present_shards": 203,
+    "shards_matching_manifest_size": 203,
+    "missing_shards": 0,
+    "size_mismatch_shards": 0,
+    "directory_regular_file_bytes_including_logs": 70573032588
+  },
+  "full_audit": {
+    "status": "running",
+    "last_observed_utc": "2026-12-07T07:19:28Z",
+    "current_shard": "0197.parquet",
+    "output_report_written": false,
+    "process_elapsed_seconds": 27565,
+    "cpu_percent": 95.5,
+    "rss_kib": 1002428
+  },
+  "text_retained": false,
+  "training_clearance": "not_assessed",
+  "limitations": [
+    "The 203 shard size check does not verify file hashes or Parquet readability; those checks are part of the still-running full audit.",
+    "This progress snapshot is not the completed audit result.",
+    "Neither size checks nor the planned structural and heuristic audit establish rights, privacy, content quality, benchmark independence, or training suitability."
+  ]
+}
