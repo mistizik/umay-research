@@ -203,6 +203,12 @@ Colab L4'te aynı sabitlenmiş checkpoint ile alınan [2k/4k tek-adım ölçüml
 
 Kaggle'daki [T4×2 BF16 kontrolü](kaggle-t4x2-bf16-20261207.json) iki kartı ve BF16 matris işlemini doğruladı; model yüklemesi veya QLoRA adımı yapılmadı. GPU oturumu testten sonra durduruldu. Bu sonuç yalnızca Kaggle'ın kısa donanım kontrolünde kullanılabildiğini gösterir; 8 GB hedefi veya eğitim kapasitesini kanıtlamaz.
 
+### Qwen3.5-9B-Base QLoRA bellek denemesi — 7 Aralık 2026
+
+Kaggle T4×2 ortamında tek T4'te BF16 compute/NF4 double-quant QLoRA yüklemesi denendi. 14,56 GiB kartın PyTorch allocator'ı %49 ile (yaklaşık 7,14 GiB) sınırlandı. 19,3 GB checkpoint indirildi; model ağırlıkları 4-bit'e dönüştürülürken süreç yaklaşık 7,23 GiB kullanımda ek 24 MiB ayıramayıp OOM verdi. Model ve LoRA kurulumu tamamlanmadığından forward/backward veya optimizer adımı çalışmadı. [Rapor](kaggle-qwen35-9b-qlora-8gicap-20261207.json), Kaggle oturumunun deneme sonrası kapatıldığını da kaydeder.
+
+Bu, 8 GB hedefin simülasyonudur; gerçek RTX 4060 testi değildir. Model sürümü sabitlenmedi; ikinci T4, CPU offload, alternatif 4-bit yükleyici ve daha küçük temel modeller denenmedi. Sonuç bu checkpoint/yükleme biçiminin 7,14 GiB sınırda sığmadığını gösterir; model kalitesi veya daha fazla bellekle eğitim mümkünlüğü hakkında sonuç çıkarmaz.
+
 
 ## 7 Aralık korpus kalite özeti
 
