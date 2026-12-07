@@ -2,9 +2,10 @@
   "dataset": "Google Research Turkish Web Treebank",
   "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a",
   "tokenizers_version": "0.23.2",
-  "script_sha256": "dcd4be9b9baebbabb5be8ab2d8060fe94dd641c56cdf9ea582a9338625ddc3a3",
+  "script_sha256": "d21691bb1be61a343cd8ca230514bca40cff319e3e03177aa08b5ed96f0bcebe",
   "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test excluded from scoring",
   "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.",
+  "lemma_holdout": "Secondary dev-only slice excludes lemmas seen in any source's official train sentences; it is a diagnostic subset, not the official split or a model-quality score.",
   "files": {
     "web": {
       "bytes": 2924696,
@@ -39,6 +40,16 @@
             "token_boundary_precision": 0.3740610916374562,
             "tokens": 2715,
             "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 36,
+            "gold_morph_boundaries": 43,
+            "token_boundaries_inside_surface_words": 112,
+            "exactly_aligned_boundaries": 32,
+            "morph_boundary_recall": 0.7441860465116279,
+            "token_boundary_precision": 0.2857142857142857,
+            "tokens": 148,
+            "roundtrip_failures": 0
           }
         },
         "wiki": {
@@ -61,7 +72,31 @@
             "token_boundary_precision": 0.36585365853658536,
             "tokens": 4600,
             "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 90,
+            "gold_morph_boundaries": 121,
+            "token_boundaries_inside_surface_words": 365,
+            "exactly_aligned_boundaries": 98,
+            "morph_boundary_recall": 0.8099173553719008,
+            "token_boundary_precision": 0.2684931506849315,
+            "tokens": 477,
+            "roundtrip_failures": 0
           }
+        }
+      },
+      "lemma_holdout": {
+        "web": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1073,
+          "dev_lemmas_unseen_in_any_train_source": 163,
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 36
+        },
+        "wiki": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1653,
+          "dev_lemmas_unseen_in_any_train_source": 389,
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 90
         }
       }
     },
@@ -88,6 +123,16 @@
             "token_boundary_precision": 0.30501089324618735,
             "tokens": 3031,
             "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 36,
+            "gold_morph_boundaries": 43,
+            "token_boundaries_inside_surface_words": 125,
+            "exactly_aligned_boundaries": 34,
+            "morph_boundary_recall": 0.7906976744186046,
+            "token_boundary_precision": 0.272,
+            "tokens": 163,
+            "roundtrip_failures": 0
           }
         },
         "wiki": {
@@ -110,7 +155,31 @@
             "token_boundary_precision": 0.3007047768206735,
             "tokens": 5056,
             "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 90,
+            "gold_morph_boundaries": 121,
+            "token_boundaries_inside_surface_words": 386,
+            "exactly_aligned_boundaries": 100,
+            "morph_boundary_recall": 0.8264462809917356,
+            "token_boundary_precision": 0.25906735751295334,
+            "tokens": 499,
+            "roundtrip_failures": 0
           }
+        }
+      },
+      "lemma_holdout": {
+        "web": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1073,
+          "dev_lemmas_unseen_in_any_train_source": 163,
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 36
+        },
+        "wiki": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1653,
+          "dev_lemmas_unseen_in_any_train_source": 389,
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 90
         }
       }
     },
@@ -137,6 +206,16 @@
             "token_boundary_precision": 0.35656836461126007,
             "tokens": 2963,
             "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 36,
+            "gold_morph_boundaries": 43,
+            "token_boundaries_inside_surface_words": 121,
+            "exactly_aligned_boundaries": 36,
+            "morph_boundary_recall": 0.8372093023255814,
+            "token_boundary_precision": 0.2975206611570248,
+            "tokens": 157,
+            "roundtrip_failures": 0
           }
         },
         "wiki": {
@@ -159,7 +238,31 @@
             "token_boundary_precision": 0.3511326860841424,
             "tokens": 4920,
             "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 90,
+            "gold_morph_boundaries": 121,
+            "token_boundaries_inside_surface_words": 389,
+            "exactly_aligned_boundaries": 107,
+            "morph_boundary_recall": 0.8842975206611571,
+            "token_boundary_precision": 0.2750642673521851,
+            "tokens": 498,
+            "roundtrip_failures": 0
           }
+        }
+      },
+      "lemma_holdout": {
+        "web": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1073,
+          "dev_lemmas_unseen_in_any_train_source": 163,
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 36
+        },
+        "wiki": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1653,
+          "dev_lemmas_unseen_in_any_train_source": 389,
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 90
         }
       }
     }
