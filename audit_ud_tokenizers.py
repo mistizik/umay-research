@@ -83,7 +83,6 @@ def main():
         is_sp = name == 'sentencepiece_unigram'
         total_bytes = total_tokens = roundtrip_failures = unknown = 0
         by_features = defaultdict(lambda: {'words': 0, 'pieces': 0, 'split_words': 0})
-        by_upos = defaultdict(lambda: {'words': 0, 'pieces': 0, 'split_words': 0})
         for row in rows:
             text = row['text']
             if is_sp:
@@ -99,13 +98,13 @@ def main():
             total_bytes += len(text.encode('utf-8'))
             total_tokens += len(ids)
             roundtrip_failures += decoded != text
-            for form, upos, feature_count in row['words']:
+            for form, _, feature_count in row['words']:
                 pieces = tokenizer.encode(form, out_type=int) if is_sp else tokenizer.encode(form, add_special_tokens=False).ids
                 bucket = str(feature_count) if feature_count < 3 else '3+'
-                for group in (by_features[bucket], by_upos[upos]):
-                    group['words'] += 1
-                    group['pieces'] += len(pieces)
-                    group['split_words'] += len(pieces) > 1
+                group = by_features[bucket]
+                group['words'] += 1
+                group['pieces'] += len(pieces)
+                group['split_words'] += len(pieces) > 1
         summarize = lambda groups: {key: {**value,
             'pieces_per_word': value['pieces'] / value['words'],
             'split_word_fraction': value['split_words'] / value['words']} for key, value in sorted(groups.items())}
@@ -118,7 +117,6 @@ def main():
             'sentence_roundtrip_failures': roundtrip_failures,
             'unknown_tokens': unknown,
             'morph_feature_buckets': summarize(by_features),
-            'upos': summarize(by_upos),
         }
     report = {
         'purpose': 'Exploratory tokenizer efficiency/roundtrip diagnostic on held-out UD Turkish BOUN development text; no tokenizer selection or training approval.',
