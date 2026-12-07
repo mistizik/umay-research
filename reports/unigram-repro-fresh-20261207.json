@@ -1,0 +1,61 @@
+{
+  "purpose": "Fresh repeated-process Unigram reproducibility probe; not a tokenizer quality benchmark.",
+  "created_utc": "2026-12-07T07:00:40.109373+00:00",
+  "corpus": "corpus-20261206T094310Z",
+  "train_sha256": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+  "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+  "tokenizers_version": "0.23.2",
+  "python_version": "3.14.8",
+  "train_script_sha256": "4de2b9bec3515cc9fbb6f5f855273a2e6f13e7b2858875ba018bbdb9833d3932",
+  "compare_script_sha256": "7532bf59277bbb13dc8972c92515e75e3bcabdfec127d985e3b7d73b3cd85626",
+  "artifacts": {
+    "a_sha256": "60840bc6c7495fc4e801527d34e09a93ed396922c9131e8904579f3332bea636",
+    "b_sha256": "288b7c118ccc9d09c7df21593ad54f2f03f9ec4c1a1621ad28365991f7b89436"
+  },
+  "vocabulary": {
+    "size_a": 8000,
+    "size_b": 8000,
+    "token_sets_identical": true,
+    "tokens_with_different_ids": 142,
+    "tokens_with_different_scores": 2087,
+    "max_absolute_score_delta": 0.007799999999999585,
+    "scores_differing_by_more_than_1e_8": 86
+  },
+  "validation": {
+    "tr:encyclopedia": {
+      "documents": 88,
+      "different_token_ids": 3,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "tr:synthetic_documents": {
+      "documents": 84,
+      "different_token_ids": 1,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "tr:synthetic_dialogue": {
+      "documents": 129,
+      "different_token_ids": 0,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    },
+    "en:encyclopedia": {
+      "documents": 66,
+      "different_token_ids": 4,
+      "different_token_strings": 0,
+      "different_token_counts": 0,
+      "different_decoded_text": 0
+    }
+  },
+  "finding": "Same token strings and validation token counts/decodes in this run; token IDs and some learned scores vary. This means the serialized Unigram model is not bitwise reproducible with this setup, despite identical input files and tokenizers version.",
+  "cause_status": "Unresolved. The v0.23.2 UnigramTrainer API exposes no seed parameter; upstream source uses hash maps and floating-point reductions, which are plausible contributors but this probe does not isolate causality.",
+  "limits": [
+    "Only two fresh processes with one corpus and one library version.",
+    "The validation sample is small and previously used; this is a reproducibility diagnostic, not independent quality evidence.",
+    "Do not overwrite or silently regenerate a tokenizer once model embeddings/adapters depend on its token IDs."
+  ]
+}

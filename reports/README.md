@@ -54,6 +54,8 @@ Aynı eğitim ve doğrulama dosyalarıyla yapılan [yeniden eğitimde](tokenizer
 
 7 Aralık'ta `benchmark.py`, aynı sabit korpus ve `tokenizers==0.23.2` ile Python 3.14.8'de yeniden çalıştırıldı; önceki rapor Python 3.14.4 kullanmıştı. BPE ve WordPiece dosya SHA-256'ları ve validation özetleri birebir eşleşti. Unigram dosya özeti değişti, ancak dil/kaynak başına token sayıları, bilinmeyenler ve geri dönüş ölçüleri aynı kaldı. [Yeniden üretim raporu](tokenizer-repro-20261207.json), iki sürümü ve her yöntemin özetlerini kaydeder. Unigram hash farkı tek başına model çıktısının değiştiğini göstermez; fakat yeni eğitimde önceki model embedding'leriyle kullanılacak tokenizer dosyası ayrıca sabitlenmelidir.
 
+İki yeni ayrı süreçte yaptığım [taze tekrar](unigram-repro-fresh-20261207.json) aynı sonuca işaret ediyor: unigram token string kümeleri aynı kaldı, ancak 8.000 öğenin 142'sinin ID'si ve 2.087 tokenın skoru farklı çıktı; en büyük skor farkı 0,0078. İncelenen 367 doğrulama parçasında 8'inin token ID dizisi değişti, ama bu örnekte token string bölünmesi, token sayısı ve çözümleme aynı kaldı. `UnigramTrainer` dokümanında seed parametresi yok; [v0.23.2 kaynak kodunda](https://github.com/huggingface/tokenizers/blob/v0.23.2/tokenizers/src/models/unigram/trainer.rs) hash map kullanımı ve paralel kayan nokta hesapları görülüyor. Bunlar olası katkılar; sebep bu deneyle izole edilmedi. BPE/WordPiece birebir dosya tekrarı verirken Unigram vermedi. Bu nedenle karşılaştırma sırasında eğitilen Unigram artifact'ı saklanmalı; aynı konfigürasyonla yeniden eğitim, mevcut modelin tokenizer'ının yerine konmamalı.
+
 Tekrar etmek için aynı korpusu ve kütüphane sürümünü kullanın, her eğitim komutunu ayrı süreçte ve farklı bir çıktı adıyla çalıştırın:
 
 ```sh
