@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-07",
+  "dataset": "GoktugD/turkish-structured-summarization-1.5m",
+  "hub_revision": "8a3abeb962936ed5cada06f3c4a943f193001f3e",
+  "audit_script_sha256": "b6f630823b0cd93ccc6ebba08ecf3e2d08bd4cbecb01b3acaab609b913a04c89",
+  "manifest_sha256": "c4f64f65894042144446b0d43c58b0797f6d341c1b88707604bfcbc4bf7384f9",
+  "generator_sha256": "38b7e8061db2634a80d7f77ee75d8eeed3bccf7a30e29407dd79fd87f4d5cf6c",
+  "base_generator_sha256": "8c0e517cba6a74e5d00ffaa712b30d42b8ac9ba4f3213dd481a5b539ee6fa9f7",
+  "license_file_sha256": "f84bd7ff452ae783695d45370c97a130c69a853c19decfb65f15206a8d28d445",
+  "provenance_file_sha256": "92bf7050b47922bddb0d58d5b7d2cd0c779d979fdc4648668c986a9bc7b8d598",
+  "publisher_quality_report_sha256": "f828392987ddaba74feba991ea3df45ae7af7ffa4abebd44f74bdd9fa845d146",
+  "publisher_quality_metrics_sha256": "8ae274367565f570eff95e8ab85b311dec06685594ae01d7d4c2ac5be964f490",
+  "publisher_independent_human_review": false,
+  "pyarrow_version": "24.0.0",
+  "rows": {
+    "train": 1470000,
+    "validation": 15000,
+    "test": 15000
+  },
+  "total_rows": 1500000,
+  "unique_ids": 1500000,
+  "unique_content_fingerprints": 1500000,
+  "files": [
+    {
+      "file": "data/train-00000-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8971501,
+      "sha256": "2786190276edee7e4acf2b0b79b4b7ab81acc393a465c6640df394130f867aca"
+    },
+    {
+      "file": "data/train-00001-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8971760,
+      "sha256": "087aa39c9b3601c81c8888f87817ad1dff717db32b50535314502ea48f5928d0"
+    },
+    {
+      "file": "data/train-00002-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8973342,
+      "sha256": "490c42505855afc792b953c15312c685c3e1750fd1ec80193969fd6f0cfe05ef"
+    },
+    {
+      "file": "data/train-00003-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8972806,
+      "sha256": "abdc67160030a333c352ca596b3ca613220759657547bccf27e53446b515bfdf"
+    },
+    {
+      "file": "data/train-00004-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8972328,
+      "sha256": "884fae26e32ad56991a3b63c7929a5da6fb5adc2078e86b60e733f9efed5c59a"
+    },
+    {
+      "file": "data/train-00005-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8971736,
+      "sha256": "453940fbbd5b90d5feadf59a20ff41cc4c64e7c1a18bbe5e4015bbd292cc75a8"
+    },
+    {
+      "file": "data/train-00006-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8971541,
+      "sha256": "34631388817301a0ac6a23181ad350b5c46d75b2a8c9700b64f5691f763ae4d4"
+    },
+    {
+      "file": "data/train-00007-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8972831,
+      "sha256": "5e8b8d9f71ff1ab7270163578e0008a567324c8d73964b310ebf7075505f793c"
+    },
+    {
+      "file": "data/train-00008-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8972765,
+      "sha256": "c4c0448fd8d95895c699a25c4eeade4138d6e25e30e5887c1ae1546cad3404f4"
+    },
+    {
+      "file": "data/train-00009-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8973841,
+      "sha256": "26c046be729ca78274dc9592c16258d99ca6ab80381d6f52f75eff8a54d6e2eb"
+    },
+    {
+      "file": "data/train-00010-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8973725,
+      "sha256": "4a2259bf56ae9378ee2bb5cce7369859561a8ca6f490993f54c7a512ba863736"
+    },
+    {
+      "file": "data/train-00011-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8972449,
+      "sha256": "9a3698564d3e0ac7920c5eb7c734975eed11b9983e02a067cdeb14bfe8ce3b37"
+    },
+    {
+      "file": "data/train-00012-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8972712,
+      "sha256": "b8ca2839771c4c9f4a6576f3d49a886f35c9bad98efc32aaa58741f86cd00811"
+    },
+    {
+      "file": "data/train-00013-of-00015.parquet",
+      "split": "train",
+      "rows": 100000,
+      "bytes": 8972366,
+      "sha256": "a9112d969b25ca4a5a599e4496596a543f81c7468cd81422e85eae056ef14951"
+    },
+    {
+      "file": "data/train-00014-of-00015.parquet",
+      "split": "train",
+      "rows": 70000,
+      "bytes": 6301850,
+      "sha256": "e7ef780ae7dbed6a2b840121cfdc60d46bc23bbe671421e6f4fdefdff08d16bc"
+    },
+    {
+      "file": "data/validation-00000-of-00001.parquet",
+      "split": "validation",
+      "rows": 15000,
+      "bytes": 1050442,
+      "sha256": "10f920434815ee509c85722985683b700d0e620991a37a128429ad332d28c9b2"
+    },
+    {
+      "file": "data/test-00000-of-00001.parquet",
+      "split": "test",
+      "rows": 15000,
+      "bytes": 1047327,
+      "sha256": "c896adf216f0867348e05260ae97e190265dba9571fea8da9323ff8152444ab5"
+    }
+  ],
+  "context_template_ids_by_split": {
+    "train": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "validation": [
+      8,
+      9
+    ],
+    "test": [
+      10,
+      11
+    ]
+  },
+  "context_template_id_overlap": {
+    "train_validation": [],
+    "train_test": [],
+    "validation_test": []
+  },
+  "normalized_summary_template_count_by_split": {
+    "train": 1,
+    "validation": 1,
+    "test": 1
+  },
+  "summary_template_counts": {
+    "test:turkish-structured-summarization-1.5m:test:context-10": 7500,
+    "test:turkish-structured-summarization-1.5m:test:context-11": 7500,
+    "train:turkish-structured-summarization-1.5m:train:context-00": 183750,
+    "train:turkish-structured-summarization-1.5m:train:context-01": 183750,
+    "train:turkish-structured-summarization-1.5m:train:context-02": 183750,
+    "train:turkish-structured-summarization-1.5m:train:context-03": 183750,
+    "train:turkish-structured-summarization-1.5m:train:context-04": 183750,
+    "train:turkish-structured-summarization-1.5m:train:context-05": 183750,
+    "train:turkish-structured-summarization-1.5m:train:context-06": 183750,
+    "train:turkish-structured-summarization-1.5m:train:context-07": 183750,
+    "validation:turkish-structured-summarization-1.5m:validation:context-08": 7500,
+    "validation:turkish-structured-summarization-1.5m:validation:context-09": 7500
+  },
+  "distinct_split_groups_by_split": {
+    "train": 1470000,
+    "validation": 4320,
+    "test": 4320
+  },
+  "split_group_repetitions_by_split": {
+    "train": 0,
+    "validation": 10680,
+    "test": 10680
+  },
+  "independent_checks": {
+    "manifest_sizes_and_sha256": "all matched pinned generation_metadata.json",
+    "content_fingerprint": "recomputed from NFC-normalized, casefolded document/summary/domain with IDs masked",
+    "summary_fact_presence": "person, city, organization, object and topic must occur in both source and target; ID must occur in both",
+    "document_sentence_count": "exactly three sentences by terminal punctuation split"
+  },
+  "errors": {
+    "fingerprint": 0,
+    "provenance": 0,
+    "split": 0,
+    "summary_fact_presence": 0,
+    "document_sentence_count": 0,
+    "sample_record_fingerprints": []
+  },
+  "document_character_range": [
+    219,
+    301
+  ],
+  "summary_character_range": [
+    104,
+    147
+  ],
+  "audit_status": "passed",
+  "training_assessment": "specialized synthetic summarization SFT candidate only; not broad-language pretraining evidence",
+  "limitations": [
+    "Publisher claims CC0-1.0 and deterministic synthetic generation; this is not legal advice or a rights opinion.",
+    "Automated slot consistency does not establish natural Turkish quality, useful summary selection, or human preference.",
+    "One normalized target template per split is narrow task behavior even though input context template IDs are split-disjoint.",
+    "No model was trained; dataset utility and transfer to real invoices, public-sector documents, or conversation remain unmeasured.",
+    "The publisher quality report says independent human review was not performed."
+  ]
+}
