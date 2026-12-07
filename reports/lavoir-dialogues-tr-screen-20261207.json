@@ -121,7 +121,7 @@
     "oracle_voi_recomputed": false,
     "oracle_voi_note": "VOI is not independently verified in this audit; retain the publisher-provided values as unverified targets."
   },
-  "assessment": "Strong narrow SFT/evaluation candidate for clarifying-question behavior in public-service routing (especially e-Devlet, SGK, and municipality); not general Turkish pretraining data. The held-out splits have not been downloaded or used for training. Candidate only, not approved for Umay training.",
+  "assessment": "Strong narrow SFT/evaluation candidate for clarifying-question behavior in public-service routing, subject to review of how latent evidence and probabilistic targets are represented; not general Turkish pretraining data. The held-out splits have not been downloaded or used for training. Candidate only, not approved for Umay training.",
   "limitations": [
     "The publisher describes the conversations as synthetic and names the generating/checking models; this audit did not independently verify all values or semantic correctness.",
     "A zero count for the limited privacy patterns is not proof of no personal data.",
@@ -129,5 +129,40 @@
     "Target posteriors were independently recomputed from the pinned workflow schemas and matched all 41,300 probabilities across 8,260 rows within 1e-8. Oracle VOI values were not independently recomputed and remain unverified.",
     "The test splits are from the same synthetic generation pipeline; unseen-workflow evaluation is useful but not a real-world generalization claim.",
     "CC BY 4.0 attribution must be preserved for distributed derivatives; the dataset license does not change the Mistizik project license."
-  ]
+  ],
+  "surface_prompt_reuse_audit": {
+    "report": "lavoir-prompt-reuse-audit-20261207.json",
+    "normalization": "NFKC Unicode normalization followed by strip; compares state[0].text only within each input file.",
+    "files": [
+      {
+        "file": "e_devlet_destek.jsonl",
+        "sha256": "500c8b2167d89853f21a55d37ab74a6b296fe08ce7cbedeff917dc851f82dcaf",
+        "rows": 4108,
+        "unique_normalized_prompts": 743,
+        "repeated_prompt_groups": 742,
+        "rows_in_repeated_prompt_groups": 4107,
+        "max_rows_per_prompt": 11,
+        "repeated_prompts_with_multiple_gold_labels": 403,
+        "repeated_prompts_with_multiple_target_distributions": 444,
+        "repeated_prompt_and_evidence_groups": 942,
+        "same_prompt_and_evidence_groups_with_multiple_gold_labels": 428,
+        "same_prompt_and_evidence_groups_with_multiple_target_distributions": 0
+      },
+      {
+        "file": "sgk_işlemleri.jsonl",
+        "sha256": "8c05bdeadd4d3ac6cea60a6b3d4050300c3378516ccf5f4612d3c16b2872763f",
+        "rows": 4152,
+        "unique_normalized_prompts": 749,
+        "repeated_prompt_groups": 749,
+        "rows_in_repeated_prompt_groups": 4152,
+        "max_rows_per_prompt": 11,
+        "repeated_prompts_with_multiple_gold_labels": 402,
+        "repeated_prompts_with_multiple_target_distributions": 453,
+        "repeated_prompt_and_evidence_groups": 941,
+        "same_prompt_and_evidence_groups_with_multiple_gold_labels": 431,
+        "same_prompt_and_evidence_groups_with_multiple_target_distributions": 0
+      }
+    ],
+    "interpretation": "Repeated prompts with differing hard gold labels are ambiguous if the model input omits latent state. The target distribution is stable within identical prompt+evidence groups in this sample; a training representation that exposes applicable evidence and uses target distributions should be evaluated before use."
+  }
 }

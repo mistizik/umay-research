@@ -1,0 +1,45 @@
+{
+  "observed_at_utc": "2026-12-07T18:55:41+00:00",
+  "purpose": "Exact normalized user-prompt reuse and label-conflict screen; no prompt text or IDs retained.",
+  "audit_script_sha256": "1a165e58e621b8423edae9d5647a3d38081308fcb97ed9a4523aa3b81303e854",
+  "normalization": "NFKC Unicode normalization followed by strip; compares state[0].text only within each input file.",
+  "label_fields": [
+    "gold",
+    "target"
+  ],
+  "files": [
+    {
+      "file": "e_devlet_destek.jsonl",
+      "sha256": "500c8b2167d89853f21a55d37ab74a6b296fe08ce7cbedeff917dc851f82dcaf",
+      "rows": 4108,
+      "unique_normalized_prompts": 743,
+      "repeated_prompt_groups": 742,
+      "rows_in_repeated_prompt_groups": 4107,
+      "max_rows_per_prompt": 11,
+      "repeated_prompts_with_multiple_gold_labels": 403,
+      "repeated_prompts_with_multiple_target_distributions": 444,
+      "repeated_prompt_and_evidence_groups": 942,
+      "same_prompt_and_evidence_groups_with_multiple_gold_labels": 428,
+      "same_prompt_and_evidence_groups_with_multiple_target_distributions": 0
+    },
+    {
+      "file": "sgk_işlemleri.jsonl",
+      "sha256": "8c05bdeadd4d3ac6cea60a6b3d4050300c3378516ccf5f4612d3c16b2872763f",
+      "rows": 4152,
+      "unique_normalized_prompts": 749,
+      "repeated_prompt_groups": 749,
+      "rows_in_repeated_prompt_groups": 4152,
+      "max_rows_per_prompt": 11,
+      "repeated_prompts_with_multiple_gold_labels": 402,
+      "repeated_prompts_with_multiple_target_distributions": 453,
+      "repeated_prompt_and_evidence_groups": 941,
+      "same_prompt_and_evidence_groups_with_multiple_gold_labels": 431,
+      "same_prompt_and_evidence_groups_with_multiple_target_distributions": 0
+    }
+  ],
+  "limitations": [
+    "Only the supplied train files are included; this does not check split leakage against any held-out files.",
+    "Repeated prompt with differing labels is an ambiguity signal, not proof that a label is semantically wrong; hidden profile/evidence fields may explain some differences.",
+    "No human semantic review, source-rights clearance, or model-quality result is implied."
+  ]
+}
