@@ -93,6 +93,18 @@ Dev ve lemma gruplu ölçümler kaydedildikten sonra, üç sabit tokenizer aynı
 
 Bu kaynakları ilk aşamada eğitim dışında tut. Test cümlelerini veya biçimlerini eğitim korpusuna, tokenizer öğrenme metnine ya da prompt örneklerine katma; mümkünse aynı lemma/paradigmanın biçimlerini bölümler arasında ayır. Tokenizer için altın biçimbirim sınırlarında parçalanma, biçim başına token sayısı ve geri dönüş kaybını; model için lemma+özellikten doğru biçim üretme ve etiket çözümleme doğruluğunu ayrı raporla. Kaynak lisansı, önerilen split ve içerik özetleri deneyden önce kaydedilmeli; bu kaynaklar henüz eğitim veya yeniden dağıtım için onaylanmış değildir.
 
+### Bağımsız UD Turkish-BOUN test kaynağı — 7 Aralık 2026
+
+[UD Turkish-BOUN](https://universaldependencies.org/treebanks/tr_boun/index.html) test split'i, resmi [UniversalDependencies deposu](https://github.com/UniversalDependencies/UD_Turkish-BOUN/tree/09521f40c90904df85524b8e0b43afba6e4c7823) `09521f40c90904df85524b8e0b43afba6e4c7823` commit'inden ölçüldü. Treebank CC BY-SA 4.0 lisansı bildirir; ham CoNLL-U dosyası yerel, git dışı önbellekte kaldı ve rapor yalnızca toplu sayı içerir. Test 979 cümlede 12.015 görünür sözcükten oluştu; 194 CoNLL-U multiword-token satırı tek yazılış olarak değerlendirildi, bileşenlerin UD özellik adları yalnızca karmaşıklık kovası için birleştirildi. Bu UD özellikleri altın morfem sınırı değildir.
+
+| Tokenizer | Token/UTF-8 bayt | Token/yazılı sözcük | Birden çok tokena bölünen sözcük | Decode hatası |
+|---|---:|---:|---:|---:|
+| BPE | 0,4011 | 2,451 | %70,24 | 0 |
+| WordPiece | 0,4542 | 2,776 | %78,23 | 0 |
+| Unigram | 0,4316 | 2,638 | %70,91 | 0 |
+
+2.000 tekrarlı eşleştirilmiş cümle bootstrap'ında BPE'ye göre token/UTF-8 bayt farkı WordPiece için +0,0532 (95% aralık +0,0513 ila +0,0550), Unigram için +0,0306 (+0,0287 ila +0,0326) çıktı. Unigram'ın bölünmüş-sözcük oranı farkı +0,0067 (+0,0030 ila +0,0102), WordPiece'in farkı +0,0799 (+0,0746 ila +0,0852) idi. Bu, TWT dışındaki tek bir Türkçe haber/kurgu dışı test kaynağında sıkıştırma ve sözcük bölünmesi tanısıdır; TWT biçimbilim sınırı sonuçlarıyla farklı ölçüyü paylaşmaz, genel dil başarısı veya tokenizer seçimi kanıtı değildir. [Tam rapor](reports/ud-turkish-boun-tokenizer-20261207.json); kaynakla tekrarlama aracı [ud_boun_tokenizer_probe.py](ud_boun_tokenizer_probe.py).
+
 Model seçimi yalnızca bu ölçümlerin birlikte yorumlanmasıyla yapılmalı. Bu deneyler kendi tokenizer'ıyla sıfırdan küçük dil modeli kıyasını destekler; hazır bir QLoRA temel modelinde tokenizer değiştirilmesini kanıtlamaz. Bunun için [temel model/tokenizer aktarım planı](EGITIM-STRATEJISI.md#tokenizer-ile-temel-model-uyumu) ayrı tutulur.
 
 - Veri: `corpus-20261204T154713Z`, 2.677 eğitim, 404 test kaydı; özellikler ve uyarılar [CORPUS-RAPOR.md](CORPUS-RAPOR.md) içinde.

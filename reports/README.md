@@ -10,6 +10,20 @@ Geliştirme ölçümleri sabitlendikten sonra, daha önce puanlanmamış resmi t
 
 Tekrar komutu, `tokenizers` paketini sağlayan Nix ortamında ayrı bir çıktı adıyla çalıştırılabilir: `nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ])' --command python twt_morphology_probe.py --score-official-test --output /tmp/twt-morphology-reproduced.json`. Resmî test split'i cümle düzeyinde ayrıdır, ancak aynı lemma'ların bir bölümü train'de de yer alır; bu yüzden rapor test lemma örtüşmesini kaydeder ve ek, lemma-gruplu holdout tanısını ayrı tutar.
 
+## UD Turkish-BOUN bağımsız tokenizer verimlilik tanısı — 7 Aralık 2026
+
+[Resmi UD Turkish-BOUN deposunun](https://github.com/UniversalDependencies/UD_Turkish-BOUN/tree/09521f40c90904df85524b8e0b43afba6e4c7823) sabit test split'iyle yapılan [karşılaştırma](ud-turkish-boun-tokenizer-20261207.json) TWT dışı 979 test cümlesi ve 12.015 yazılı sözcük kullandı. BPE / WordPiece / Unigram token/UTF-8 bayt oranı 0,4011 / 0,4542 / 0,4316; sözcük başına token 2,451 / 2,776 / 2,638 çıktı. Üçünde de encode/decode hatası yoktu. BPE bu ölçüde daha sıkı paketlerken Unigram WordPiece'ten daha az böldü. UD FEATS morfolojik kategori etiketleridir, altın morfem-sınırı değildir; bu rapor token verimliliği/kelime bölünmesi tanısıdır, model kalitesi veya nihai tokenizer seçimi değil.
+
+Kaynak kartı [CC BY-SA 4.0](https://github.com/UniversalDependencies/UD_Turkish-BOUN/blob/09521f40c90904df85524b8e0b43afba6e4c7823/LICENSE.txt) bildirir. Ham test dosyası `data/` altında git dışı kaldı; raporda metin değil toplu istatistik ve hash'ler vardır. Sabit CoNLL-U dosyasıyla `python ud_boun_tokenizer_probe.py --test <tr_boun-ud-test.conllu> --output /tmp/ud-boun-reproduced.json` komutu ve Nix ortamında `tokenizers` bağımlılığı kullanılarak tekrarlanabilir.
+
+Sabit kaynağı yeniden almak ve raporu üretmek için:
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/UniversalDependencies/UD_Turkish-BOUN.git data/cache/ud-turkish-boun
+git -C data/cache/ud-turkish-boun checkout --detach 09521f40c90904df85524b8e0b43afba6e4c7823
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ])' --command python ud_boun_tokenizer_probe.py --test data/cache/ud-turkish-boun/tr_boun-ud-test.conllu --output /tmp/ud-boun-reproduced.json
+```
+
 Dev sonuçları: web/wiki morfem sınırı recall BPE 0,7538/0,7473; WordPiece 0,7064/0,6915; Unigram 0,8052/0,7815. Token sınırı precision sırasıyla BPE 0,3741/0,3659; WordPiece 0,3050/0,3007; Unigram 0,3566/0,3511. Dev'de üçünde de geri dönüş hatası görülmedi. Cümle kümeli, eşleştirilmiş 2.000 tekrarlı bootstrap'ta Unigram-BPE recall farkı web'de +0,0515 (95% aralık +0,0258 ila +0,0766), wiki'de +0,0342 (+0,0117 ila +0,0569); precision farkı web'de -0,0175 (-0,0305 ila -0,0045), wiki'de -0,0147 (-0,0265 ila -0,0033) çıktı. Bu aralıklar yalnızca bu önceden eğitilmiş tokenizer'ların TWT dev cümlelerindeki sınır uyumu farkını ölçer; token sayısı, aşağı-akış dil modeli başarısı, bağımsız örneklem veya nihai tokenizer seçimi değildir. Token sayıları yalnızca iç çekim sınırı olan yüzey kelimelerine aittir. Resmî cümle split'i lemma düzeyinde gruplanmadığından aynı lemma train ve dev'de bulunabilir. Ek bir dev tanısı, iki kaynağın resmî eğitim cümlelerinde bulunmayan lemma'ları seçti: web'de 36 ve wiki'de 90 biçimbilimli kelime örneği. Bu küçük dilimde web/wiki recall BPE 0,7442/0,8099; WordPiece 0,7907/0,8264; Unigram 0,8372/0,8843. Üçünde de decode kayıpsızdı. Sayılar küçük ve bu hâlâ yalnızca sınır uyumu proxy'si; tokenizer kalitesi veya model başarımı sonucu değil. Yöntem ve sınırlamalar [TOKENIZER-PILOT.md](../TOKENIZER-PILOT.md) içinde.
 
 ## Umay eğitim stratejisi — 7 Aralık 2026

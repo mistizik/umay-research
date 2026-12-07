@@ -1,0 +1,184 @@
+{
+  "dataset": "UniversalDependencies/UD_Turkish-BOUN",
+  "revision": "09521f40c90904df85524b8e0b43afba6e4c7823",
+  "split": "test",
+  "license": "CC BY-SA 4.0; dataset text is not included in this report",
+  "test_file": "tr_boun-ud-test.conllu",
+  "test_file_sha256": "c7f234f6a7c1b7025f8cab9025239286836e971b653fb1dd3f266a84ac74dbeb",
+  "tokenizers_version": "0.23.2",
+  "script_sha256": "49da71f1791405f8d16ea592038de346c3497aa9eb38270f29b0440ee9c62682",
+  "interpretation": "Independent-source tokenizer efficiency diagnostic on official held-out sentences; UD FEATS are feature labels, not gold morpheme boundaries or model quality.",
+  "tokenizers": {
+    "bpe": {
+      "tokenizer_sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "results": {
+        "sentences": 979,
+        "orthographic_words": 12015,
+        "tokens": 29454,
+        "utf8_bytes": 73439,
+        "tokens_per_utf8_byte": 0.4010675526627541,
+        "tokens_per_word": 2.4514357053682896,
+        "word_split_rate": 0.7023720349563046,
+        "multiword_token_count": 194,
+        "tokens_per_word_p50": 2,
+        "tokens_per_word_p95": 5,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0,
+        "feature_count_buckets": {
+          "0": {
+            "words": 3927,
+            "tokens_per_utf8_byte": 0.5266813186813187,
+            "tokens_per_word": 1.5255920550038198,
+            "word_split_rate": 0.3396995161701044
+          },
+          "1": {
+            "words": 759,
+            "tokens_per_utf8_byte": 0.437219730941704,
+            "tokens_per_word": 1.284584980237154,
+            "word_split_rate": 0.2134387351778656
+          },
+          "2": {
+            "words": 81,
+            "tokens_per_utf8_byte": 0.40640809443507586,
+            "tokens_per_word": 2.9753086419753085,
+            "word_split_rate": 1.0
+          },
+          "3+": {
+            "words": 7248,
+            "tokens_per_utf8_byte": 0.37553383636332943,
+            "tokens_per_word": 3.069398454746137,
+            "word_split_rate": 0.9467439293598234
+          }
+        }
+      }
+    },
+    "wordpiece": {
+      "tokenizer_sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "results": {
+        "sentences": 979,
+        "orthographic_words": 12015,
+        "tokens": 33357,
+        "utf8_bytes": 73439,
+        "tokens_per_utf8_byte": 0.45421370116695486,
+        "tokens_per_word": 2.776279650436954,
+        "word_split_rate": 0.7822721598002497,
+        "multiword_token_count": 194,
+        "tokens_per_word_p50": 3,
+        "tokens_per_word_p95": 5,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0,
+        "feature_count_buckets": {
+          "0": {
+            "words": 3927,
+            "tokens_per_utf8_byte": 0.5992087912087912,
+            "tokens_per_word": 1.735676088617265,
+            "word_split_rate": 0.4341736694677871
+          },
+          "1": {
+            "words": 759,
+            "tokens_per_utf8_byte": 0.6103139013452915,
+            "tokens_per_word": 1.7931488801054019,
+            "word_split_rate": 0.6956521739130435
+          },
+          "2": {
+            "words": 81,
+            "tokens_per_utf8_byte": 0.4620573355817875,
+            "tokens_per_word": 3.382716049382716,
+            "word_split_rate": 1.0
+          },
+          "3+": {
+            "words": 7248,
+            "tokens_per_utf8_byte": 0.4204182913860333,
+            "tokens_per_word": 3.4362582781456954,
+            "word_split_rate": 0.9775110375275938
+          }
+        }
+      }
+    },
+    "unigram": {
+      "tokenizer_sha256": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "results": {
+        "sentences": 979,
+        "orthographic_words": 12015,
+        "tokens": 31699,
+        "utf8_bytes": 73439,
+        "tokens_per_utf8_byte": 0.4316371410286088,
+        "tokens_per_word": 2.6382854764877237,
+        "word_split_rate": 0.7091136079900124,
+        "multiword_token_count": 194,
+        "tokens_per_word_p50": 3,
+        "tokens_per_word_p95": 5,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0,
+        "feature_count_buckets": {
+          "0": {
+            "words": 3927,
+            "tokens_per_utf8_byte": 0.5588571428571428,
+            "tokens_per_word": 1.6187929717341483,
+            "word_split_rate": 0.3496307613954673
+          },
+          "1": {
+            "words": 759,
+            "tokens_per_utf8_byte": 0.45022421524663675,
+            "tokens_per_word": 1.3227931488801055,
+            "word_split_rate": 0.230566534914361
+          },
+          "2": {
+            "words": 81,
+            "tokens_per_utf8_byte": 0.44013490725126475,
+            "tokens_per_word": 3.2222222222222223,
+            "word_split_rate": 0.9753086419753086
+          },
+          "3+": {
+            "words": 7248,
+            "tokens_per_utf8_byte": 0.4064246045812866,
+            "tokens_per_word": 3.321881898454746,
+            "word_split_rate": 0.9510209713024282
+          }
+        }
+      }
+    }
+  },
+  "paired_bootstrap_vs_bpe": {
+    "wordpiece": {
+      "tokens_per_utf8_byte": {
+        "candidate_minus_baseline": 0.05314614850420074,
+        "bootstrap_95_interval": [
+          0.05134382397994708,
+          0.0550125850157982
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 979
+      },
+      "word_split_rate": {
+        "candidate_minus_baseline": 0.07990012484394504,
+        "bootstrap_95_interval": [
+          0.07460809791264988,
+          0.08516483516483508
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 979
+      }
+    },
+    "unigram": {
+      "tokens_per_utf8_byte": {
+        "candidate_minus_baseline": 0.03056958836585466,
+        "bootstrap_95_interval": [
+          0.028661396221358715,
+          0.03262925598991173
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 979
+      },
+      "word_split_rate": {
+        "candidate_minus_baseline": 0.006741573033707815,
+        "bootstrap_95_interval": [
+          0.0030004286326618113,
+          0.010168165819319563
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 979
+      }
+    }
+  }
+}
