@@ -38,7 +38,7 @@ Yüksek etkili mali alanlarda sıfır kritik aritmetik/kimlik hatası küçük p
 
 ## Fatrocu geliştirme fixture'ı v0.1
 
-`benchmarks/fatrocu/dev-v0.1.jsonl`, sabit 24 sentetik Türkçe fatura metni ve altın JSON alanlarını içerir. SHA-256: `f00414337378b0ce0800c156fef769cb9c6df6e099ccf106888391f5cdb8975d`. Üretici ve puanlayıcı `fatrocu_eval.py`, davranış testleri `test_fatrocu_eval.py` içindedir. Ölçüler JSON ayrıştırma, durum kararı, eksik/çelişkili örnekleri incelemeye yönlendirme, alan bazında eşleşme, ±0,01 TL aritmetik toleransı ve alıntının belgede birebir bulunmasıdır. Alıntı alt dizesi kontrolü anlamsal desteği doğrulamaz; insan değerlendirmesi gereklidir. Bu açık geliştirme setini eğitim verisine katma. Nihai karşılaştırma için ayrı, erişimi sınırlı ve henüz yayımlanmamış test örnekleri gerekir.
+`benchmarks/fatrocu/dev-v0.1.jsonl`, sabit 24 sentetik Türkçe fatura metni ve altın JSON alanlarını içerir. SHA-256: `98d931d392a66c0bf615a2d3b70353440400920960722b12503d6af36125a151`. Üretici, sabit prompt ve puanlayıcı `fatrocu_eval.py`, davranış testleri `test_fatrocu_eval.py` içindedir. Ölçüler JSON ayrıştırma, durum kararı, eksik/çelişkili örnekleri incelemeye yönlendirme, alan bazında eşleşme, ±0,01 TL aritmetik toleransı ve alıntının belgede birebir bulunmasıdır. Alıntı alt dizesi kontrolü anlamsal desteği doğrulamaz; insan değerlendirmesi gereklidir. Bu açık geliştirme setini eğitim verisine katma. Nihai karşılaştırma için ayrı, erişimi sınırlı ve henüz yayımlanmamış test örnekleri gerekir.
 
 ## Çalışma sırası ve tamamlanma ölçütü
 

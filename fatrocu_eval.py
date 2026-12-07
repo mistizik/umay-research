@@ -9,6 +9,10 @@ from pathlib import Path
 SUPPLIERS = ('Örnek Tedarikçi Alfa', 'Örnek Tedarikçi Beta', 'Örnek Tedarikçi Gama')
 ITEMS = ('A4 kağıt', 'Dosya klasörü', 'Toner kartuşu', 'Masa lambası', 'USB bellek')
 VAT_RATES = (Decimal('0.01'), Decimal('0.10'), Decimal('0.20'))
+BENCHMARK_VERSION = 'fatrocu-dev-v0.1'
+PROMPT_VERSION = 'fatrocu-extract-v0.1'
+SYSTEM_PROMPT = ('Türkçe fatura metnini dikkatle incele. Belgede olmayan değeri uydurma; '
+                 'eksik veya birbiriyle çelişen toplam varsa insan incelemesi iste.')
 
 
 def money(value):
@@ -18,6 +22,18 @@ def money(value):
 def tr_money(value):
     whole, fraction = f'{money(value):,.2f}'.split('.')
     return whole.replace(',', '.') + ',' + fraction + ' TL'
+
+
+def build_prompts(case):
+    user = (
+        'Fatura alanlarını çıkar ve yalnızca şemaya uyan tek bir JSON nesnesi döndür; açıklama veya Markdown ekleme. '
+        'status yalnızca "complete" ya da "review" olabilir. Belgedeki açık toplam eksikse veya toplam/notlar '
+        'çelişiyorsa status="review" seç ve total değerini null yap; hesaplayarak belgedeki çelişkiyi kapatma. '
+        'Tutarı TRY cinsinden sayı olarak ver. Tarihi YYYY-MM-DD biçimine çevir. evidence_quote, kararını destekleyen '
+        'belgeden birebir alıntı olmalı. JSON şeması: {"status":"complete|review","invoice_number":string|null,'
+        '"date":"YYYY-MM-DD"|null,"supplier":string|null,"subtotal":number|null,"vat":number|null,'
+        '"total":number|null,"evidence_quote":string}.\n\nBELGE:\n' + case['document'])
+    return {'system': SYSTEM_PROMPT, 'user': user}
 
 
 def make_cases():
@@ -68,6 +84,8 @@ def make_cases():
                      f'Elle yazılmış not: Ödenecek tutar {tr_money(total + Decimal("10.00"))} olmalı.']
         expected_status = 'complete' if kind == 'complete' else 'review'
         cases.append({
+            'benchmark_version': BENCHMARK_VERSION,
+            'prompt_version': PROMPT_VERSION,
             'case_id': f'fatrocu-dev-v0.1-{index:03d}',
             'category': kind,
             'document': '\n'.join(rows),
@@ -133,6 +151,8 @@ def score_predictions(cases, predictions):
                 pass
     n = len(cases)
     return {
+        'benchmark_version': BENCHMARK_VERSION,
+        'prompt_version': PROMPT_VERSION,
         'cases': n,
         'valid_json': valid_json,
         'json_parse_rate': valid_json / n if n else 0,

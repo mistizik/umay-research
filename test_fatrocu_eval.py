@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from fatrocu_eval import make_cases, score_predictions
+from fatrocu_eval import make_cases, build_prompts, score_predictions
 
 
 class FatrocuEvalTest(unittest.TestCase):
@@ -10,8 +10,12 @@ class FatrocuEvalTest(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(len(first), 24)
         self.assertEqual(len({case['case_id'] for case in first}), 24)
+        self.assertEqual(first[0]['benchmark_version'], 'fatrocu-dev-v0.1')
+        self.assertEqual(first[0]['prompt_version'], 'fatrocu-extract-v0.1')
         self.assertEqual(sum(case['expected']['status'] == 'complete' for case in first), 18)
         self.assertEqual(sum(case['expected']['status'] == 'review' for case in first), 6)
+        self.assertEqual(build_prompts(first[0]), build_prompts(second[0]))
+        self.assertIn(first[0]['document'], build_prompts(first[0])['user'])
 
     def test_scores_exact_fields_math_review_and_verbatim_evidence(self):
         cases = make_cases()
@@ -23,6 +27,7 @@ class FatrocuEvalTest(unittest.TestCase):
             }, ensure_ascii=False)})
         result = score_predictions(cases, predictions)
         self.assertEqual(result['json_parse_rate'], 1)
+        self.assertEqual(result['benchmark_version'], 'fatrocu-dev-v0.1')
         self.assertEqual(result['status_accuracy'], 1)
         self.assertEqual(result['review_recall'], 1)
         self.assertEqual(result['evidence_quote_substring_rate'], 1)

@@ -8,7 +8,7 @@ Generate a fresh copy without overwriting an existing file:
 python fatrocu_eval.py generate --output benchmarks/fatrocu/dev-v0.1.jsonl
 ```
 
-For each `case_id`, ask the model to return one JSON object with `status` (`complete` or `review`), `invoice_number`, ISO `date`, `supplier`, numeric `subtotal`, `vat`, and `total` in TRY, plus `evidence_quote` copied verbatim from the source document. Store one prediction per JSONL row as `{"case_id":"...","output":"<JSON string>"}`. Then score it:
+Use the fixed `fatrocu-extract-v0.1` prompt version for every case. Pass the following exact system message and the user message returned by `build_prompts(case)` in `fatrocu_eval.py` through the base model's standard chat template. Decode greedily (`temperature=0`, `top_p=1`, `max_new_tokens=256`); record the model/checkpoint and chat-template revision in any evaluation report. The required JSON fields are `status` (`complete` or `review`), `invoice_number`, ISO `date`, `supplier`, numeric `subtotal`, `vat`, and `total` in TRY, plus `evidence_quote` copied verbatim from the source document. Store one prediction per JSONL row as `{"case_id":"...","output":"<JSON string>"}`. Then score it:
 
 ```sh
 python fatrocu_eval.py score --dataset benchmarks/fatrocu/dev-v0.1.jsonl --predictions predictions.jsonl --output reports/fatrocu-dev-v0.1-scores.json
