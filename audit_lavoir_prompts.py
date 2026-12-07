@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 import unicodedata
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -24,7 +24,6 @@ def audit_file(path):
                     (message['role'], unicodedata.normalize('NFKC', message['text']).strip())
                     for message in row['state']
                 )
-                first_message = state[0]
                 gold = row['gold']
                 target = tuple(sorted(row['target'].items()))
                 evidence = json.dumps(row['evidence'], ensure_ascii=False, sort_keys=True)
@@ -32,6 +31,7 @@ def audit_file(path):
                 raise ValueError(f'{path}:{line_number}: unexpected state/label schema') from exc
             if not state or any(not text for _, text in state):
                 raise ValueError(f'{path}:{line_number}: empty normalized conversation turn')
+            first_message = state[0]
             groups[state].append((gold, target))
             state_evidence_groups[(state, evidence)].append((gold, target))
             first_message_groups[first_message].append(row['kind'])
