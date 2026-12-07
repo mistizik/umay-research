@@ -18,7 +18,7 @@
 
 ## 128k çıkarım için 8 GiB sınır denemesi — 7 Aralık 2026
 
-Kaggle T4 üzerinde Qwen3.5-4B-Base'ın sabitlenmiş 4-bit NF4/BF16 checkpoint'iyle, PyTorch allocator 8 GiB'e ayarlanıp sentetik 131.072-token girişte cache'li forward denendi. Tek parça prefill 2 GiB ek alan isteğinde OOM oldu; 4.096-token bloklarla prefill de 512 MiB isteğinde OOM oldu. Ayrıntılar [raporda](reports/kaggle-qwen35-4b-inference-128k-8gicap-20261207.json). Bu 14,56 GiB T4'te simüle edilmiş bir inference sınırıdır; gerçek 8 GB kart, 12B model ya da eğitim deneyi değildir. 2.560-token QLoRA adımının geçmesi 128k bağlamı doğrulamaz. Kaggle oturumu durduruldu.
+Kaggle T4 üzerinde Qwen3.5-4B-Base'ın sabitlenmiş 4-bit NF4/BF16 checkpoint'iyle, PyTorch allocator 8 GiB'e ayarlanıp sentetik 131.072-token girişte cache'li forward denendi. Tek parça prefill 2 GiB ek alan isteğinde OOM oldu; 4.096-token bloklarla prefill de 512 MiB isteğinde OOM oldu. Aynı blok boyuyla `DynamicCache(offloading=True)` kullanılması da OOM'u önlemedi (512 MiB istek, 16,79 sn); bu koşuda offload'un etkin çalıştığı ayrıca doğrulanmadı. Ayrıntılar [raporda](reports/kaggle-qwen35-4b-inference-128k-8gicap-20261207.json). Bu 14,56 GiB T4'te simüle edilmiş bir inference sınırıdır; gerçek 8 GB kart, 12B model ya da eğitim deneyi değildir. 2.560-token QLoRA adımının geçmesi 128k bağlamı doğrulamaz. Kaggle oturumu durduruldu.
 
 ## Mistral NeMo 12B bağlam ve BF16 eğitimi
 

@@ -60,12 +60,33 @@
     "peak_pytorch_reserved_gib": 7.92,
     "gpu_session_stopped_after_attempt": true
   },
+  "cpu_cache_offload_attempt": {
+    "status": "failed_out_of_memory",
+    "same_model_revision_and_allocator_cap": true,
+    "sequence_length": 131072,
+    "prefill_chunk_tokens": 4096,
+    "cache_enabled": true,
+    "cache_class": "DynamicCache",
+    "cache_offloading_requested": true,
+    "cache_offloading_effectiveness_confirmed": false,
+    "input": "Repeated synthetic Turkish text; no corpus data",
+    "error_type": "OutOfMemoryError",
+    "additional_allocation_requested_mib": 512.0,
+    "free_gpu_gib_at_failure": 6.56,
+    "process_memory_in_use_gib_at_failure": 8.0,
+    "pytorch_allocated_gib_at_failure": 7.73,
+    "pytorch_reserved_unallocated_mib_at_failure": 131.16,
+    "elapsed_seconds": 16.79,
+    "peak_pytorch_allocated_gib": 7.73,
+    "peak_pytorch_reserved_gib": 7.85,
+    "gpu_session_stopped_after_attempt": true
+  },
   "limitations": [
     "The 8 GiB target was simulated with a PyTorch allocator cap on a 14.56 GiB T4, not measured on an 8 GB RTX 4060.",
     "This was inference, not QLoRA training; no backward pass, optimizer step, dataset, or quality evaluation was involved.",
     "Only final-position logits were requested, but the model forward still had to build its cache for the full input.",
     "The failed forward did not measure the maximum usable context length; no shorter-context search was performed.",
-    "Chunked prefill with 4096-token blocks also OOMed at 128k under the same allocator cap; smaller chunks or cache quantization/offload were not tested.",
+    "Chunked prefill with 4096-token blocks also OOMed at 128k under the same allocator cap. A DynamicCache CPU-offload attempt with 4096-token chunks also OOMed; the run did not verify whether offloading was effective for this hybrid model. Smaller chunks and cache quantization were not tested.",
     "The cell printed a secondary cleanup NameError after catching the OOM because outputs were deleted before assignment. The primary OOM measurements above are the relevant result; the cleanup code was corrected in the auto-saved Kaggle draft after the run, and the failed test was not rerun.",
     "This is one pinned model and software path; it does not establish a universal 8 GB context limit or model-quality result."
   ]
