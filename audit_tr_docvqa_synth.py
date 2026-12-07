@@ -86,6 +86,9 @@ def audit(root):
     errors = Counter()
     doc_by_id, source_by_id, image_paths = {}, {}, set()
     questions_by_doc, seen_questions = Counter(), set()
+    templates_by_split = {split: set() for split in SPLITS}
+    question_texts_by_split = {split: set() for split in SPLITS}
+    fields_by_split = {split: set() for split in SPLITS}
     answer_value_checks = Counter()
     doc_counts, question_counts, type_counts = Counter(), Counter(), Counter()
     hashes, manifest_paths = {}, set()
@@ -156,6 +159,10 @@ def audit(root):
                     answer_value_checks['unverifiable_type'] += 1
             if not isinstance(row.get('question'), str) or not row['question'].strip() or not isinstance(row.get('answer'), str) or not row['answer'].strip():
                 errors['empty_question_or_answer'] += 1
+            if isinstance(row.get('question'), str) and isinstance(row.get('field'), str):
+                templates_by_split[split].add((row['question'], row['field']))
+                question_texts_by_split[split].add(row['question'])
+                fields_by_split[split].add(row['field'])
             questions_by_doc[doc_id] += 1
 
     for doc_id, doc in doc_by_id.items():
@@ -216,11 +223,17 @@ def audit(root):
                 arithmetic['offer_grand_total_mismatch'] += cents(Decimal(str(row['net_total'])) + Decimal(str(row['vat_total']))) != cents(row['grand_total'])
             arithmetic[f'{doc_type}_payable_mismatch'] += cents(row['grand_total']) != cents(row['payable_amount'])
 
-    return {'method': 'Join all public split annotations, document metadata, source records, and CSV manifest; validate IDs, splits, field references, image paths and declared QA counts. Match every answer against its source-record value exactly or with Turkish date/currency normalization. Independently recompute invoice/offer line and total arithmetic with decimal half-up cents. No image pixels/OCR or real-world validity are assessed.',
+    template_overlaps = {f'{left}_{right}': len(templates_by_split[left] & templates_by_split[right])
+                         for left, right in (('train', 'val'), ('train', 'test'), ('val', 'test'))}
+    return {'method': 'Join all public split annotations, document metadata, source records, and CSV manifest; validate IDs, splits, field references, image paths and declared QA counts. Match every answer against its source-record value exactly or with Turkish date/currency normalization. Count exact question/field templates shared between splits. Independently recompute invoice/offer line and total arithmetic with decimal half-up cents. No image pixels/OCR or real-world validity are assessed.',
             'input_sha256': dict(sorted(hashes.items())),
             'documents_by_split': dict(sorted(doc_counts.items())),
             'questions_by_split': dict(sorted(question_counts.items())),
             'documents_by_split_and_type': dict(sorted(type_counts.items())),
+            'question_template_counts_by_split': {split: len(templates_by_split[split]) for split in SPLITS},
+            'unique_question_text_counts_by_split': {split: len(question_texts_by_split[split]) for split in SPLITS},
+            'unique_field_counts_by_split': {split: len(fields_by_split[split]) for split in SPLITS},
+            'shared_question_field_template_counts': template_overlaps,
             'document_count': len(doc_by_id), 'source_record_count': len(source_by_id),
             'question_count': len(seen_questions), 'unique_image_path_count': len(image_paths),
             'structural_errors': dict(sorted(errors.items())),

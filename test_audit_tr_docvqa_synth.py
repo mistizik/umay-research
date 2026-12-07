@@ -36,6 +36,7 @@ class TRDocVQASynthAuditTest(unittest.TestCase):
             report=audit(root)
             self.assertTrue(report['passed_structural_checks'])
             self.assertEqual(report['question_count'],1)
+            self.assertEqual(report['question_template_counts_by_split'],{'train':1,'val':0,'test':0})
             self.assertEqual(report['structural_errors'],{})
 
     def test_detects_missing_source_field(self):
@@ -61,6 +62,30 @@ class TRDocVQASynthAuditTest(unittest.TestCase):
             report=audit(root)
             self.assertFalse(report['passed_structural_checks'])
             self.assertEqual(report['structural_errors']['annotation_field_missing_from_source_record'],1)
+
+    def test_reports_question_templates_shared_across_splits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for folder in ('documents','annotations','source_records','manifests'):
+                (root/folder).mkdir()
+            manifest=[]; sources=[]
+            for split in ('train','val','test'):
+                doc_id=f'invoice_{split}'
+                doc={'document_id':doc_id,'document_type':'invoice','image_path':f'images/{doc_id}.png','split':split,'num_questions':1}
+                qa={'question_id':f'{doc_id}_q1','document_id':doc_id,'document_type':'invoice','image_path':doc['image_path'],'question':'Satıcı kim?','answer':'ACME','field':'seller.name','split':split}
+                (root/f'documents/{split}_documents.jsonl').write_text(json.dumps(doc)+'\n')
+                (root/f'annotations/{split}.jsonl').write_text(json.dumps(qa)+'\n')
+                sources.append({'document_id':doc_id,'seller':{'name':'ACME'},'items':[],'subtotal':0,'vat_total':0,'grand_total':0,'payable_amount':0})
+                manifest.append({k:doc[k] for k in ('document_id','split','document_type','image_path')})
+            (root/'source_records/invoices.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in sources))
+            for kind in ('contracts','offers'):
+                (root/f'source_records/{kind}.jsonl').write_text('')
+            with (root/'manifests/all_manifest.csv').open('w',newline='') as stream:
+                writer=csv.DictWriter(stream,fieldnames=('document_id','split','document_type','image_path'))
+                writer.writeheader(); writer.writerows(manifest)
+            report=audit(root)
+            self.assertTrue(report['passed_source_value_checks'])
+            self.assertEqual(report['shared_question_field_template_counts'],{'train_val':1,'train_test':1,'val_test':1})
 
 
 if __name__ == '__main__': unittest.main()

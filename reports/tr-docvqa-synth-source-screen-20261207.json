@@ -31,7 +31,7 @@
     "report": "tr-docvqa-synth-content-audit-20261207.json",
     "download_directory": "data/quarantine-tr-docvqa-synth-1f1ee4ba/",
     "image_files_downloaded": 0,
-    "audit_result": "15,000 documents and all 235,000 normalized QA answers matched their source-record fields; see the separate report for structural, arithmetic, and hash results."
+    "audit_result": "15,000 documents and all 235,000 normalized QA answers matched their source-record fields. Each split has the same 53 question/field templates; see the separate report for structural, arithmetic, template-overlap, and hash results."
   },
   "limitations": [
     "File counts and sizes are from all 16 pages of the pinned Hub tree manifest; this is not a local download or content-integrity check.",
