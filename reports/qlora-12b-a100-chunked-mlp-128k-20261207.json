@@ -48,7 +48,42 @@
     "The host-memory growth prevented determining whether MLP chunking would finish a 128k full-token step on this configuration.",
     "No loss, backward pass, optimizer update, adapter checkpoint, or quality benchmark completed in the long-context probe.",
     "The short smoke used synthetic repeated text and proves mechanics only, not Turkish quality or Umay readiness.",
-    "Colab's A100 runtime was reset; its downloaded model cache and in-memory variables were discarded."
+    "Colab's A100 runtime was reset; its downloaded model cache and in-memory variables were discarded.",
+    "Separate notebook cells show a 128k sequence completing a one-target loss/backward/optimizer step, and a 64k full-token step. Neither establishes 128k full-token training; both use synthetic repeated text, and the 128k one-target run leaves little reported memory headroom."
   ],
-  "next_experiment": "Do not repeat the same CPU-offload schedule. First inspect an exact-gradient sequence-wise method such as SeCO and its reference implementation; verify correctness on a toy model, then run short-to-long tests while measuring host and GPU memory. Separately continue short-context adaptation on approved real data; 128k context support and 128k full-token training are distinct goals."
+  "next_experiment": "Use Transformers activation_checkpointing_enable(every_n_layers=2, offload=True) as a built-in CPU-RAM/GPU-RAM tradeoff; first run the synthetic full-token objective at 16k/32k/64k and log peak allocated/reserved VRAM plus host RAM. Only attempt 128k if the lower-length run leaves safe GPU and host headroom. Compare against every_n_layers=1 and a toy gradient-parity check. If this still cannot fit full-token 128k, assess SeCO after checking its implementation license and model-interface constraints.",
+  "additional_notebook_cell_observations": {
+    "128k_last_token_loss_step": {
+      "sequence_length": 131072,
+      "status": "passed",
+      "scope": "Full 128k sequence forward with logits/loss restricted to the final next-token target; backward and one QLoRA optimizer step completed. This is not a full-token causal-LM training objective.",
+      "synthetic_text": "Repeated short Turkish financial-document string; no corpus or quality evidence.",
+      "attention_implementation": "sdpa",
+      "activation_checkpoint_offload": true,
+      "loss_tokens": 1,
+      "loss": 40.49488830566406,
+      "step_seconds": 644.92,
+      "peak_allocated_gib": 72.62,
+      "peak_reserved_gib": 88.25,
+      "free_vram_after_gib": 5.75,
+      "system_ram_available_after_gib": 8.27,
+      "trainable_parameters": 2457600
+    },
+    "64k_full_token_step": {
+      "sequence_length": 65536,
+      "status": "passed",
+      "scope": "Full-token shifted causal loss with 128-token vocabulary-logit chunks; backward and one QLoRA optimizer step completed.",
+      "synthetic_text": "Repeated short Turkish financial-document string; no corpus or quality evidence.",
+      "attention_implementation": "sdpa",
+      "activation_checkpoint_offload": true,
+      "loss_tokens": 65535,
+      "loss": 0.012406998313963413,
+      "step_seconds": 144.28,
+      "peak_allocated_gib": 52.79,
+      "peak_reserved_gib": 58.31,
+      "free_vram_after_gib": 35.69,
+      "system_ram_available_after_gib": 5.16,
+      "trainable_parameters": 2457600
+    }
+  }
 }

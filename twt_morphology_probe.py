@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import random
 from pathlib import Path
 
 
@@ -40,8 +41,42 @@ def split_for(sentence_index):
     return "train"
 
 
+def paired_sentence_bootstrap(records, baseline, candidate, numerator, denominator, iterations=2000, seed=42):
+    """Paired cluster bootstrap for a ratio metric, resampling dev sentences."""
+    shared = sorted(set(records[baseline]) & set(records[candidate]))
+    if not shared or iterations < 1:
+        raise ValueError("paired bootstrap needs shared sentence clusters and positive iterations")
+
+    def score(items, sampled):
+        top = sum(items[key][numerator] for key in sampled)
+        bottom = sum(items[key][denominator] for key in sampled)
+        return top / bottom if bottom else None
+
+    point_a = score(records[baseline], shared)
+    point_b = score(records[candidate], shared)
+    if point_a is None or point_b is None:
+        raise ValueError("paired bootstrap metric has a zero denominator")
+    rng = random.Random(seed)
+    differences = []
+    for _ in range(iterations):
+        sampled = [rng.choice(shared) for _ in shared]
+        a, b = score(records[baseline], sampled), score(records[candidate], sampled)
+        if a is not None and b is not None:
+            differences.append(b - a)
+    differences.sort()
+    return {
+        "baseline": baseline,
+        "candidate": candidate,
+        "difference_candidate_minus_baseline": point_b - point_a,
+        "bootstrap_95_interval": [differences[int((len(differences) - 1) * .025)], differences[int((len(differences) - 1) * .975)]],
+        "bootstrap_iterations": len(differences),
+        "paired_dev_sentence_clusters": len(shared),
+    }
+
+
 def evaluate(tokenizer, paths):
     rows = {"web": [], "wiki": []}
+    sentence_metrics = {"web": {}, "wiki": {}}
     lemmas = {"web": {"train": set(), "dev": set()}, "wiki": {"train": set(), "dev": set()}}
     validated_sentences = {"web": 0, "wiki": 0}
     for source, path in paths.items():
@@ -58,6 +93,8 @@ def evaluate(tokenizer, paths):
             if expected_text is None or " ".join(surface for surface, _, _ in parsed_words) != expected_text:
                 raise ValueError(f"{source} sentence {sentence_index - 1} does not reconstruct its annotated text")
             validated_sentences[source] += 1
+            if split == "dev":
+                sentence_metrics[source][sentence_index] = {"gold": 0, "pred": 0, "aligned": 0}
             for surface, gold, lemma in parsed_words:
                 if lemma:
                     lemmas[source][split].add(lemma)
@@ -66,7 +103,12 @@ def evaluate(tokenizer, paths):
                 encoded = tokenizer.encode(surface, add_special_tokens=False)
                 offsets = [end for start, end in encoded.offsets if end < len(surface)]
                 boundaries = set(offsets)
-                rows[source].append({"split": split, "lemma": lemma, "surface": surface, "gold": set(gold), "pred": boundaries, "tokens": len(encoded.ids), "roundtrip": tokenizer.decode(encoded.ids, skip_special_tokens=False) == surface})
+                rows[source].append({"split": split, "sentence": sentence_index, "lemma": lemma, "surface": surface, "gold": set(gold), "pred": boundaries, "tokens": len(encoded.ids), "roundtrip": tokenizer.decode(encoded.ids, skip_special_tokens=False) == surface})
+                if split == "dev":
+                    counts = sentence_metrics[source][sentence_index]
+                    counts["gold"] += len(gold)
+                    counts["pred"] += len(boundaries)
+                    counts["aligned"] += len(set(gold) & boundaries)
     train_lemmas = set().union(*(lemmas[source]["train"] for source in rows))
     output = {}
     holdout = {}
@@ -96,7 +138,7 @@ def evaluate(tokenizer, paths):
                 "tokens": sum(r["tokens"] for r in selected),
                 "roundtrip_failures": sum(not r["roundtrip"] for r in selected),
             }
-    return output, validated_sentences, holdout
+    return output, validated_sentences, holdout, sentence_metrics
 
 
 def main():
@@ -110,12 +152,28 @@ def main():
 
     paths = {key: args.treebank / f"{key}.conllu" for key in ("web", "wiki")}
     report = {"dataset": "Google Research Turkish Web Treebank", "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a", "tokenizers_version": tokenizers.__version__, "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test excluded from scoring", "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.", "lemma_holdout": "Secondary dev-only slice excludes lemmas seen in any source's official train sentences; it is a diagnostic subset, not the official split or a model-quality score.", "files": {k: {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for k, p in paths.items()}, "tokenizers": {}}
+    dev_sentence_counts = {}
     for name in ("bpe", "wordpiece", "unigram"):
         path = args.tokenizers / f"{name}.json"
         tokenizer = Tokenizer.from_file(str(path))
-        results, validated, holdout = evaluate(tokenizer, paths)
+        results, validated, holdout, sentence_metrics = evaluate(tokenizer, paths)
         report["annotation_reconstruction_validated_sentences"] = validated
         report["tokenizers"][name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "results": results, "lemma_holdout": holdout}
+        dev_sentence_counts[name] = sentence_metrics
+    report["paired_dev_sentence_bootstrap_vs_bpe"] = {}
+    for source in paths:
+        report["paired_dev_sentence_bootstrap_vs_bpe"][source] = {}
+        for candidate in ("wordpiece", "unigram"):
+            report["paired_dev_sentence_bootstrap_vs_bpe"][source][candidate] = {
+                "morph_boundary_recall": paired_sentence_bootstrap(
+                    {name: dev_sentence_counts[name][source] for name in ("bpe", candidate)},
+                    "bpe", candidate, "aligned", "gold", seed=42,
+                ),
+                "token_boundary_precision": paired_sentence_bootstrap(
+                    {name: dev_sentence_counts[name][source] for name in ("bpe", candidate)},
+                    "bpe", candidate, "aligned", "pred", seed=43,
+                ),
+            }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))

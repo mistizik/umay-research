@@ -1,6 +1,6 @@
 import unittest
 
-from twt_morphology_probe import split_for, words
+from twt_morphology_probe import paired_sentence_bootstrap, split_for, words
 
 
 class TreebankWordParsingTest(unittest.TestCase):
@@ -23,6 +23,21 @@ class TreebankWordParsingTest(unittest.TestCase):
 3\tımız\t_\tNOUN\tNN\t_\t1\tig\t_\t_
 4\tgeldi\tgel\tVERB\tVB\t_\t0\troot\t_\t_"""
         self.assertEqual(" ".join(surface for surface, _, _ in words(sample)), "kitaplarımız geldi")
+
+    def test_paired_sentence_bootstrap_is_deterministic_and_uses_clusters(self):
+        records = {
+            "bpe": {0: {"aligned": 1, "gold": 2}, 1: {"aligned": 2, "gold": 2}},
+            "unigram": {0: {"aligned": 2, "gold": 2}, 1: {"aligned": 2, "gold": 2}},
+        }
+        result = paired_sentence_bootstrap(records, "bpe", "unigram", "aligned", "gold", iterations=100, seed=3)
+        self.assertEqual(result["difference_candidate_minus_baseline"], 0.25)
+        self.assertEqual(result["bootstrap_95_interval"], [0.0, 0.5])
+        self.assertEqual(result["paired_dev_sentence_clusters"], 2)
+        self.assertEqual(result, paired_sentence_bootstrap(records, "bpe", "unigram", "aligned", "gold", iterations=100, seed=3))
+
+    def test_paired_sentence_bootstrap_rejects_missing_clusters(self):
+        with self.assertRaises(ValueError):
+            paired_sentence_bootstrap({"bpe": {}, "unigram": {}}, "bpe", "unigram", "aligned", "gold")
 
 
 if __name__ == "__main__":

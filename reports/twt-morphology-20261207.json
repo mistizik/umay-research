@@ -2,7 +2,7 @@
   "dataset": "Google Research Turkish Web Treebank",
   "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a",
   "tokenizers_version": "0.23.2",
-  "script_sha256": "d21691bb1be61a343cd8ca230514bca40cff319e3e03177aa08b5ed96f0bcebe",
+  "script_sha256": "961545c85c0af0970e4245fc67d375375e5d78c7e4935f670253356f68a1ae76",
   "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test excluded from scoring",
   "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.",
   "lemma_holdout": "Secondary dev-only slice excludes lemmas seen in any source's official train sentences; it is a diagnostic subset, not the official split or a model-quality score.",
@@ -270,5 +270,107 @@
   "annotation_reconstruction_validated_sentences": {
     "web": 2287,
     "wiki": 2079
+  },
+  "paired_dev_sentence_bootstrap_vs_bpe": {
+    "web": {
+      "wordpiece": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.04742684157416743,
+          "bootstrap_95_interval": [
+            -0.07363184079601992,
+            -0.02146341463414625
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.06905019839126886,
+          "bootstrap_95_interval": [
+            -0.08422858595272392,
+            -0.05550886417143619
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        }
+      },
+      "unigram": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": 0.05146316851664989,
+          "bootstrap_95_interval": [
+            0.025844930417495027,
+            0.07660878447395292
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": -0.017492727026196142,
+          "bootstrap_95_interval": [
+            -0.03051591711616697,
+            -0.00451646917051618
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        }
+      }
+    },
+    "wiki": {
+      "wordpiece": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.055822328931572573,
+          "bootstrap_95_interval": [
+            -0.07854785478547854,
+            -0.032890940565493354
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.06514888171591188,
+          "bootstrap_95_interval": [
+            -0.07771820010561381,
+            -0.05315577373750946
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        }
+      },
+      "unigram": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": 0.03421368547418968,
+          "bootstrap_95_interval": [
+            0.011716461628588193,
+            0.056919642857142794
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": -0.01472097245244297,
+          "bootstrap_95_interval": [
+            -0.02651718818228954,
+            -0.0032884612500187482
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        }
+      }
+    }
   }
 }
