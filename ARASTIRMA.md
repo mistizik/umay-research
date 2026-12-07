@@ -25,6 +25,12 @@ Fatrocu, belge ve fiş işlemede olası ilk uygulama/harness adayıdır; bunun e
 
 Mevcut `benchmark.py`, doğrulanmış corpus klasörünün train ve varsayılan olarak validation dosyalarını kullanır; test seçeneği açıkça belirtilmelidir. İlk tarihli koşu için [TOKENIZER-PILOT.md](TOKENIZER-PILOT.md), sonraki ön deneyler için [raporlar](reports/README.md) dosyasına bakın. Bunlar yayınlanabilir benchmark veya kesin model kalite sonucu değildir. Bilinmeyen token ve metin geri dönüş hataları dahil raporlanır. Doküman hash bölmesi ve yakın tekrar filtreleri tüm kaynak sızıntılarını çözmez.
 
+## Türkçe model değerlendirme kapsamı
+
+Tokenizer pilotu ile Umay model kalitesi değerlendirmesini ayrı tut. [TurkBench](https://arxiv.org/abs/2601.07020), 8.151 örnek ve 21 alt görevle bilgi, anlama, muhakeme, içerik güvenliği, Türkçe dilbilgisi/sözcük bilgisi ve talimat takibini kapsıyor; çalışma EACL 2026 SIGTURK'te kabul edilmiş. [Cetvel](https://arxiv.org/abs/2508.16431) 23 görevi yedi başlık altında topluyor; resmî [KUIS-AI uygulaması](https://github.com/KUIS-AI/Cetvel) soru-cevap, çoktan seçmeli, çıkarım, sınıflandırma, çeviri, özetleme ve dilbilgisi düzeltme görevlerini yürütüyor.
+
+İlk aşamada bu paketleri yeniden üretmek yerine, lisansları ve gizli test erişimi doğrulanabildiği ölçüde temel model ve Umay değerlendirmesi için dış kıyas olarak kullan. Her görev için kaynak sürümünü, lisansı, split'i, istem şablonunu ve puanlama kodunu sabitle; test sorularını tokenizer/model eğitimine veya prompt örneklerine katma. Bu genel Türkçe kıyaslar hedefimizdeki uzun muhasebe belgeleri, alan çıkarımı, kanıta dayalı cevap ve kritik hata ölçümlerini tek başına kapsamıyor. Bunlar için ayrıca izinli ya da sentetik belgelerle, ham içerikleri yayımlanmayan sabit bir Fatrocu değerlendirme kümesi gerekir. Önceki kıyas veri kümeleri eğitim kaynaklarıyla örtüşebilir; bağımsızlık varsayma.
+
 ## Daha uzun vade
 
 Kullanıcının planladığı model ailesi: Umay → Erlik → Ülgen → Kayra → Tengri. İsim sırası teknik özellik veya performans vaadi değildir. Tengri için agent becerileri hedefleniyor. Umay yeterli seviyeye ulaştığında, deney kayıtları ve eğitim işlerini tekrar çalıştırmayı kolaylaştıran bir harness geliştirilecek; kapsamı o aşamada gerçek ihtiyaçlara göre belirlenecek.
@@ -51,7 +57,7 @@ Mevcut korpus `reports/corpus-quality-audit-20261207.json` ile bütünlük ve s�
 
 7 Aralık 2026'da veri yazımındaki sabit 20 GB tavan kaldırıldı. Yazıcı, gerçek dosya sistemi boş alanı 5 GB rezervin altına inecekse yazmayı durdurur. Bu değişiklik mevcut `corpus.py` örnekleme hattını tam-dataset indiricisine dönüştürmez; seçilmiş sayfalardan kısa pencereler almaya devam eder.
 
-FineWeb2 için sabit ana revizyonun Hub LFS SHA-256 değerlerini ve dönüştürülmüş shard'larla eşleşmesini kaydeden [kaynak hash aracı](pin_fineweb2_hashes.py) ile indirilen baytları bu hash'lerle doğrulayan, ham metin saklamayan [tam korpus denetim aracı](audit_fineweb2.py) eklendi. Canlı Hub API'sinde 203/203 shard'ın boyut ve hash'i eşleşti; kaynak hash'leri uzak manifestte. PyArrow 24 ile tam/kısmi/hash uyuşmazlığı fixture testleri ve hash pinleme testleri geçti. 70 GB tarama iki disk geçişi yaptığı için yalnızca indirme bittikten sonra çalıştırılmalı; henüz yapılmadı. Son ilerleme [KAYNAKLAR.md](KAYNAKLAR.md) içinde.
+FineWeb2 için sabit ana revizyonun Hub LFS SHA-256 değerlerini ve dönüştürülmüş shard'larla eşleşmesini kaydeden [kaynak hash aracı](pin_fineweb2_hashes.py) ile indirilen baytları bu hash'lerle doğrulayan, ham metin saklamayan [tam korpus denetim aracı](audit_fineweb2.py) eklendi. Canlı Hub API'sinde 203/203 shard'ın boyut ve hash'i eşleşti; kaynak hash'leri uzak manifestte. PyArrow 24 ile tam/kısmi/hash uyuşmazlığı fixture testleri ve hash pinleme testleri geçti. İki geçişli 70 GB tam tarama 7 Aralık 2026'da uzak sunucuda başlatıldı; son doğrulamada hâlâ sürüyordu ve rapor oluşmamıştı. Son ilerleme [KAYNAKLAR.md](KAYNAKLAR.md) içinde.
 
 12B QLoRA için araştırma temelli aşamalı eğitim planı [EGITIM-STRATEJISI.md](EGITIM-STRATEJISI.md) dosyasına eklendi. Öneri, tokenizer/veri/model seçimlerini kanıtla ayrı ayrı doğrulamayı ve 128k bağlamı eğitim dizisi varsaymamayı esas alır; model veya veri henüz eğitim onayı almış değildir.
 
