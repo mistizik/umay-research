@@ -1,0 +1,586 @@
+{
+  "dataset": "Google Research Turkish Web Treebank",
+  "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a",
+  "tokenizers_version": "0.23.2",
+  "script_sha256": "a620a5d14c7c64ab67eb0ce5a7e4b550870458dd4a5d93bc8c159106b3a54ecf",
+  "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test excluded from scoring",
+  "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.",
+  "lemma_holdout": "Secondary dev-only slice excludes lemmas seen in any source's official train sentences; it is a diagnostic subset, not the official split or a model-quality score.",
+  "files": {
+    "web": {
+      "bytes": 2924696,
+      "sha256": "d6f92b12b74f367a36e30dd3d644d7a0bb01a991584602e6e69f1191664f86bf"
+    },
+    "wiki": {
+      "bytes": 4442922,
+      "sha256": "58f049fae8d0653ba0940a58168c17c7cebbc50f88cad2985d12d34ac1b9acde"
+    }
+  },
+  "tokenizers": {
+    "bpe": {
+      "sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "results": {
+        "web": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 5732,
+            "gold_morph_boundaries": 7728,
+            "token_boundaries_inside_surface_words": 16039,
+            "exactly_aligned_boundaries": 5832,
+            "morph_boundary_recall": 0.7546583850931677,
+            "token_boundary_precision": 0.36361369162666,
+            "tokens": 21772,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 717,
+            "gold_morph_boundaries": 991,
+            "token_boundaries_inside_surface_words": 1997,
+            "exactly_aligned_boundaries": 747,
+            "morph_boundary_recall": 0.7537840565085772,
+            "token_boundary_precision": 0.3740610916374562,
+            "tokens": 2715,
+            "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 36,
+            "gold_morph_boundaries": 43,
+            "token_boundaries_inside_surface_words": 112,
+            "exactly_aligned_boundaries": 32,
+            "morph_boundary_recall": 0.7441860465116279,
+            "token_boundary_precision": 0.2857142857142857,
+            "tokens": 148,
+            "roundtrip_failures": 0
+          },
+          "lemma_group_holdout": {
+            "word_instances_with_internal_morph_boundaries": 1126,
+            "gold_morph_boundaries": 1530,
+            "token_boundaries_inside_surface_words": 3324,
+            "exactly_aligned_boundaries": 1119,
+            "morph_boundary_recall": 0.7313725490196078,
+            "token_boundary_precision": 0.33664259927797835,
+            "tokens": 4450,
+            "roundtrip_failures": 0
+          }
+        },
+        "wiki": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 8373,
+            "gold_morph_boundaries": 11507,
+            "token_boundaries_inside_surface_words": 23694,
+            "exactly_aligned_boundaries": 8800,
+            "morph_boundary_recall": 0.7647518901538194,
+            "token_boundary_precision": 0.3714020427112349,
+            "tokens": 32160,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 1164,
+            "gold_morph_boundaries": 1666,
+            "token_boundaries_inside_surface_words": 3403,
+            "exactly_aligned_boundaries": 1245,
+            "morph_boundary_recall": 0.7472989195678271,
+            "token_boundary_precision": 0.36585365853658536,
+            "tokens": 4600,
+            "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 90,
+            "gold_morph_boundaries": 121,
+            "token_boundaries_inside_surface_words": 365,
+            "exactly_aligned_boundaries": 98,
+            "morph_boundary_recall": 0.8099173553719008,
+            "token_boundary_precision": 0.2684931506849315,
+            "tokens": 477,
+            "roundtrip_failures": 0
+          },
+          "lemma_group_holdout": {
+            "word_instances_with_internal_morph_boundaries": 1434,
+            "gold_morph_boundaries": 1979,
+            "token_boundaries_inside_surface_words": 4449,
+            "exactly_aligned_boundaries": 1470,
+            "morph_boundary_recall": 0.7427993936331481,
+            "token_boundary_precision": 0.33041132838840187,
+            "tokens": 5911,
+            "roundtrip_failures": 0
+          }
+        }
+      },
+      "lemma_holdout": {
+        "web": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1073,
+          "dev_lemmas_unseen_in_any_train_source": 163,
+          "lemma_group_split": {
+            "rule": "SHA-256(UTF-8 lemma) first 8 bytes modulo 5; bucket 0 is holdout",
+            "official_test_sentences_scored": 0,
+            "reference_lemmas": 1146,
+            "heldout_lemmas": 280,
+            "disjoint_lemma_groups": true,
+            "eligible_lemmas": 1426
+          },
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 36
+        },
+        "wiki": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1653,
+          "dev_lemmas_unseen_in_any_train_source": 389,
+          "lemma_group_split": {
+            "rule": "SHA-256(UTF-8 lemma) first 8 bytes modulo 5; bucket 0 is holdout",
+            "official_test_sentences_scored": 0,
+            "reference_lemmas": 1694,
+            "heldout_lemmas": 465,
+            "disjoint_lemma_groups": true,
+            "eligible_lemmas": 2159
+          },
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 90
+        }
+      }
+    },
+    "wordpiece": {
+      "sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "results": {
+        "web": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 5732,
+            "gold_morph_boundaries": 7728,
+            "token_boundaries_inside_surface_words": 18416,
+            "exactly_aligned_boundaries": 5469,
+            "morph_boundary_recall": 0.7076863354037267,
+            "token_boundary_precision": 0.2969700260642919,
+            "tokens": 24271,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 717,
+            "gold_morph_boundaries": 991,
+            "token_boundaries_inside_surface_words": 2295,
+            "exactly_aligned_boundaries": 700,
+            "morph_boundary_recall": 0.7063572149344097,
+            "token_boundary_precision": 0.30501089324618735,
+            "tokens": 3031,
+            "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 36,
+            "gold_morph_boundaries": 43,
+            "token_boundaries_inside_surface_words": 125,
+            "exactly_aligned_boundaries": 34,
+            "morph_boundary_recall": 0.7906976744186046,
+            "token_boundary_precision": 0.272,
+            "tokens": 163,
+            "roundtrip_failures": 0
+          },
+          "lemma_group_holdout": {
+            "word_instances_with_internal_morph_boundaries": 1126,
+            "gold_morph_boundaries": 1530,
+            "token_boundaries_inside_surface_words": 3751,
+            "exactly_aligned_boundaries": 1153,
+            "morph_boundary_recall": 0.75359477124183,
+            "token_boundary_precision": 0.3073846974140229,
+            "tokens": 4884,
+            "roundtrip_failures": 0
+          }
+        },
+        "wiki": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 8373,
+            "gold_morph_boundaries": 11507,
+            "token_boundaries_inside_surface_words": 27028,
+            "exactly_aligned_boundaries": 8048,
+            "morph_boundary_recall": 0.6994003649952203,
+            "token_boundary_precision": 0.2977652804499038,
+            "tokens": 35743,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 1164,
+            "gold_morph_boundaries": 1666,
+            "token_boundaries_inside_surface_words": 3831,
+            "exactly_aligned_boundaries": 1152,
+            "morph_boundary_recall": 0.6914765906362546,
+            "token_boundary_precision": 0.3007047768206735,
+            "tokens": 5056,
+            "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 90,
+            "gold_morph_boundaries": 121,
+            "token_boundaries_inside_surface_words": 386,
+            "exactly_aligned_boundaries": 100,
+            "morph_boundary_recall": 0.8264462809917356,
+            "token_boundary_precision": 0.25906735751295334,
+            "tokens": 499,
+            "roundtrip_failures": 0
+          },
+          "lemma_group_holdout": {
+            "word_instances_with_internal_morph_boundaries": 1434,
+            "gold_morph_boundaries": 1979,
+            "token_boundaries_inside_surface_words": 5005,
+            "exactly_aligned_boundaries": 1480,
+            "morph_boundary_recall": 0.7478524507326932,
+            "token_boundary_precision": 0.2957042957042957,
+            "tokens": 6483,
+            "roundtrip_failures": 0
+          }
+        }
+      },
+      "lemma_holdout": {
+        "web": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1073,
+          "dev_lemmas_unseen_in_any_train_source": 163,
+          "lemma_group_split": {
+            "rule": "SHA-256(UTF-8 lemma) first 8 bytes modulo 5; bucket 0 is holdout",
+            "official_test_sentences_scored": 0,
+            "reference_lemmas": 1146,
+            "heldout_lemmas": 280,
+            "disjoint_lemma_groups": true,
+            "eligible_lemmas": 1426
+          },
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 36
+        },
+        "wiki": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1653,
+          "dev_lemmas_unseen_in_any_train_source": 389,
+          "lemma_group_split": {
+            "rule": "SHA-256(UTF-8 lemma) first 8 bytes modulo 5; bucket 0 is holdout",
+            "official_test_sentences_scored": 0,
+            "reference_lemmas": 1694,
+            "heldout_lemmas": 465,
+            "disjoint_lemma_groups": true,
+            "eligible_lemmas": 2159
+          },
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 90
+        }
+      }
+    },
+    "unigram": {
+      "sha256": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "results": {
+        "web": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 5732,
+            "gold_morph_boundaries": 7728,
+            "token_boundaries_inside_surface_words": 17712,
+            "exactly_aligned_boundaries": 6109,
+            "morph_boundary_recall": 0.7905020703933747,
+            "token_boundary_precision": 0.3449074074074074,
+            "tokens": 23510,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 717,
+            "gold_morph_boundaries": 991,
+            "token_boundaries_inside_surface_words": 2238,
+            "exactly_aligned_boundaries": 798,
+            "morph_boundary_recall": 0.805247225025227,
+            "token_boundary_precision": 0.35656836461126007,
+            "tokens": 2963,
+            "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 36,
+            "gold_morph_boundaries": 43,
+            "token_boundaries_inside_surface_words": 121,
+            "exactly_aligned_boundaries": 36,
+            "morph_boundary_recall": 0.8372093023255814,
+            "token_boundary_precision": 0.2975206611570248,
+            "tokens": 157,
+            "roundtrip_failures": 0
+          },
+          "lemma_group_holdout": {
+            "word_instances_with_internal_morph_boundaries": 1126,
+            "gold_morph_boundaries": 1530,
+            "token_boundaries_inside_surface_words": 3639,
+            "exactly_aligned_boundaries": 1228,
+            "morph_boundary_recall": 0.8026143790849674,
+            "token_boundary_precision": 0.33745534487496565,
+            "tokens": 4775,
+            "roundtrip_failures": 0
+          }
+        },
+        "wiki": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 8373,
+            "gold_morph_boundaries": 11507,
+            "token_boundaries_inside_surface_words": 25962,
+            "exactly_aligned_boundaries": 9060,
+            "morph_boundary_recall": 0.7873468323629096,
+            "token_boundary_precision": 0.3489715738386873,
+            "tokens": 34493,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 1164,
+            "gold_morph_boundaries": 1666,
+            "token_boundaries_inside_surface_words": 3708,
+            "exactly_aligned_boundaries": 1302,
+            "morph_boundary_recall": 0.7815126050420168,
+            "token_boundary_precision": 0.3511326860841424,
+            "tokens": 4920,
+            "roundtrip_failures": 0
+          },
+          "dev_lemma_unseen": {
+            "word_instances_with_internal_morph_boundaries": 90,
+            "gold_morph_boundaries": 121,
+            "token_boundaries_inside_surface_words": 389,
+            "exactly_aligned_boundaries": 107,
+            "morph_boundary_recall": 0.8842975206611571,
+            "token_boundary_precision": 0.2750642673521851,
+            "tokens": 498,
+            "roundtrip_failures": 0
+          },
+          "lemma_group_holdout": {
+            "word_instances_with_internal_morph_boundaries": 1434,
+            "gold_morph_boundaries": 1979,
+            "token_boundaries_inside_surface_words": 4729,
+            "exactly_aligned_boundaries": 1526,
+            "morph_boundary_recall": 0.7710965133906014,
+            "token_boundary_precision": 0.32268978642419116,
+            "tokens": 6197,
+            "roundtrip_failures": 0
+          }
+        }
+      },
+      "lemma_holdout": {
+        "web": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1073,
+          "dev_lemmas_unseen_in_any_train_source": 163,
+          "lemma_group_split": {
+            "rule": "SHA-256(UTF-8 lemma) first 8 bytes modulo 5; bucket 0 is holdout",
+            "official_test_sentences_scored": 0,
+            "reference_lemmas": 1146,
+            "heldout_lemmas": 280,
+            "disjoint_lemma_groups": true,
+            "eligible_lemmas": 1426
+          },
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 36
+        },
+        "wiki": {
+          "train_lemmas_all_sources": 7713,
+          "dev_lemmas": 1653,
+          "dev_lemmas_unseen_in_any_train_source": 389,
+          "lemma_group_split": {
+            "rule": "SHA-256(UTF-8 lemma) first 8 bytes modulo 5; bucket 0 is holdout",
+            "official_test_sentences_scored": 0,
+            "reference_lemmas": 1694,
+            "heldout_lemmas": 465,
+            "disjoint_lemma_groups": true,
+            "eligible_lemmas": 2159
+          },
+          "dev_morph_words_with_lemma_unseen_in_any_train_source": 90
+        }
+      }
+    }
+  },
+  "annotation_reconstruction_validated_sentences": {
+    "web": 2287,
+    "wiki": 2079
+  },
+  "paired_dev_sentence_bootstrap_vs_bpe": {
+    "web": {
+      "wordpiece": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.04742684157416743,
+          "bootstrap_95_interval": [
+            -0.07363184079601992,
+            -0.02146341463414625
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.06905019839126886,
+          "bootstrap_95_interval": [
+            -0.08422858595272392,
+            -0.05550886417143619
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        }
+      },
+      "unigram": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": 0.05146316851664989,
+          "bootstrap_95_interval": [
+            0.025844930417495027,
+            0.07660878447395292
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": -0.017492727026196142,
+          "bootstrap_95_interval": [
+            -0.03051591711616697,
+            -0.00451646917051618
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 254
+        }
+      }
+    },
+    "wiki": {
+      "wordpiece": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.055822328931572573,
+          "bootstrap_95_interval": [
+            -0.07854785478547854,
+            -0.032890940565493354
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.06514888171591188,
+          "bootstrap_95_interval": [
+            -0.07771820010561381,
+            -0.05315577373750946
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        }
+      },
+      "unigram": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": 0.03421368547418968,
+          "bootstrap_95_interval": [
+            0.011716461628588193,
+            0.056919642857142794
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": -0.01472097245244297,
+          "bootstrap_95_interval": [
+            -0.02651718818228954,
+            -0.0032884612500187482
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_dev_sentence_clusters": 231
+        }
+      }
+    }
+  },
+  "paired_lemma_group_holdout_bootstrap_vs_bpe": {
+    "web": {
+      "wordpiece": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": 0.022222222222222254,
+          "bootstrap_95_interval": [
+            -0.016393442622950727,
+            0.07014809041309433
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 280
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.029257901863955438,
+          "bootstrap_95_interval": [
+            -0.04806324379746202,
+            -0.009388638866859422
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 280
+        }
+      },
+      "unigram": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": 0.07124183006535956,
+          "bootstrap_95_interval": [
+            0.013758599124452764,
+            0.13959731543624165
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 280
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": 0.0008127455969872965,
+          "bootstrap_95_interval": [
+            -0.024418286810855394,
+            0.030001725271338986
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 280
+        }
+      }
+    },
+    "wiki": {
+      "wordpiece": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": 0.005053057099545177,
+          "bootstrap_95_interval": [
+            -0.05648535564853563,
+            0.05490196078431375
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 465
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "wordpiece",
+          "difference_candidate_minus_baseline": -0.03470703268410619,
+          "bootstrap_95_interval": [
+            -0.06608319750549213,
+            -0.009914175882593301
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 465
+        }
+      },
+      "unigram": {
+        "morph_boundary_recall": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": 0.028297119757453304,
+          "bootstrap_95_interval": [
+            -0.02422480620155043,
+            0.07848101265822793
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 465
+        },
+        "token_boundary_precision": {
+          "baseline": "bpe",
+          "candidate": "unigram",
+          "difference_candidate_minus_baseline": -0.00772154196421071,
+          "bootstrap_95_interval": [
+            -0.03004440953045978,
+            0.01371841102444643
+          ],
+          "bootstrap_iterations": 2000,
+          "paired_lemma_clusters": 465
+        }
+      }
+    }
+  }
+}

@@ -41,6 +41,14 @@ def split_for(sentence_index):
     return "train"
 
 
+def lemma_group(lemma):
+    """Stable 20% lexical holdout; the same annotated lemma always shares a group."""
+    if not lemma or lemma == "_":
+        raise ValueError("lemma-group assignment needs an annotated lemma")
+    bucket = int.from_bytes(hashlib.sha256(lemma.encode("utf-8")).digest()[:8], "big") % 5
+    return "holdout" if bucket == 0 else "reference"
+
+
 def paired_sentence_bootstrap(records, baseline, candidate, numerator, denominator, iterations=2000, seed=42):
     """Paired cluster bootstrap for a ratio metric, resampling dev sentences."""
     shared = sorted(set(records[baseline]) & set(records[candidate]))
@@ -112,17 +120,38 @@ def evaluate(tokenizer, paths):
     train_lemmas = set().union(*(lemmas[source]["train"] for source in rows))
     output = {}
     holdout = {}
+    lemma_holdout_counts = {}
     for source, items in rows.items():
         output[source] = {}
+        eligible = [r for r in items if r["lemma"]]
+        lemma_holdout_counts[source] = {}
+        for row in eligible:
+            if lemma_group(row["lemma"]) == "holdout":
+                values = lemma_holdout_counts[source].setdefault(row["lemma"], {"gold": 0, "pred": 0, "aligned": 0})
+                values["gold"] += len(row["gold"])
+                values["pred"] += len(row["pred"])
+                values["aligned"] += len(row["gold"] & row["pred"])
+        reference_lemmas = {r["lemma"] for r in eligible if lemma_group(r["lemma"]) == "reference"}
+        all_lemmas = reference_lemmas | set(lemma_holdout_counts[source])
         holdout[source] = {
             "train_lemmas_all_sources": len(train_lemmas),
             "dev_lemmas": len(lemmas[source]["dev"]),
             "dev_lemmas_unseen_in_any_train_source": len(lemmas[source]["dev"] - train_lemmas),
+            "lemma_group_split": {
+                "rule": "SHA-256(UTF-8 lemma) first 8 bytes modulo 5; bucket 0 is holdout",
+                "official_test_sentences_scored": 0,
+                "reference_lemmas": len(reference_lemmas),
+                "heldout_lemmas": len(lemma_holdout_counts[source]),
+                "disjoint_lemma_groups": not bool(reference_lemmas & set(lemma_holdout_counts[source])),
+                "eligible_lemmas": len(all_lemmas),
+            },
         }
-        for split in ("train", "dev", "dev_lemma_unseen"):
+        for split in ("train", "dev", "dev_lemma_unseen", "lemma_group_holdout"):
             if split == "dev_lemma_unseen":
                 selected = [r for r in items if r["split"] == "dev" and r["lemma"] and r["lemma"] not in train_lemmas]
                 holdout[source]["dev_morph_words_with_lemma_unseen_in_any_train_source"] = len(selected)
+            elif split == "lemma_group_holdout":
+                selected = [r for r in eligible if lemma_group(r["lemma"]) == "holdout"]
             else:
                 selected = [r for r in items if r["split"] == split]
             gold_n = sum(len(r["gold"]) for r in selected)
@@ -138,7 +167,7 @@ def evaluate(tokenizer, paths):
                 "tokens": sum(r["tokens"] for r in selected),
                 "roundtrip_failures": sum(not r["roundtrip"] for r in selected),
             }
-    return output, validated_sentences, holdout, sentence_metrics
+    return output, validated_sentences, holdout, sentence_metrics, lemma_holdout_counts
 
 
 def main():
@@ -153,13 +182,15 @@ def main():
     paths = {key: args.treebank / f"{key}.conllu" for key in ("web", "wiki")}
     report = {"dataset": "Google Research Turkish Web Treebank", "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a", "tokenizers_version": tokenizers.__version__, "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test excluded from scoring", "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.", "lemma_holdout": "Secondary dev-only slice excludes lemmas seen in any source's official train sentences; it is a diagnostic subset, not the official split or a model-quality score.", "files": {k: {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for k, p in paths.items()}, "tokenizers": {}}
     dev_sentence_counts = {}
+    lemma_holdout_counts = {}
     for name in ("bpe", "wordpiece", "unigram"):
         path = args.tokenizers / f"{name}.json"
         tokenizer = Tokenizer.from_file(str(path))
-        results, validated, holdout, sentence_metrics = evaluate(tokenizer, paths)
+        results, validated, holdout, sentence_metrics, lemma_metrics = evaluate(tokenizer, paths)
         report["annotation_reconstruction_validated_sentences"] = validated
         report["tokenizers"][name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "results": results, "lemma_holdout": holdout}
         dev_sentence_counts[name] = sentence_metrics
+        lemma_holdout_counts[name] = lemma_metrics
     report["paired_dev_sentence_bootstrap_vs_bpe"] = {}
     for source in paths:
         report["paired_dev_sentence_bootstrap_vs_bpe"][source] = {}
@@ -174,6 +205,19 @@ def main():
                     "bpe", candidate, "aligned", "pred", seed=43,
                 ),
             }
+    report["paired_lemma_group_holdout_bootstrap_vs_bpe"] = {}
+    for source in paths:
+        report["paired_lemma_group_holdout_bootstrap_vs_bpe"][source] = {}
+        for candidate in ("wordpiece", "unigram"):
+            report["paired_lemma_group_holdout_bootstrap_vs_bpe"][source][candidate] = {}
+            for metric in ("morph_boundary_recall", "token_boundary_precision"):
+                result = paired_sentence_bootstrap(
+                    {name: lemma_holdout_counts[name][source] for name in ("bpe", candidate)},
+                    "bpe", candidate, "aligned", "gold" if metric == "morph_boundary_recall" else "pred",
+                    seed=44 if metric == "morph_boundary_recall" else 45,
+                )
+                result["paired_lemma_clusters"] = result.pop("paired_dev_sentence_clusters")
+                report["paired_lemma_group_holdout_bootstrap_vs_bpe"][source][candidate][metric] = result
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))

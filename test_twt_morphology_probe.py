@@ -1,6 +1,6 @@
 import unittest
 
-from twt_morphology_probe import paired_sentence_bootstrap, split_for, words
+from twt_morphology_probe import lemma_group, paired_sentence_bootstrap, split_for, words
 
 
 class TreebankWordParsingTest(unittest.TestCase):
@@ -14,6 +14,14 @@ class TreebankWordParsingTest(unittest.TestCase):
 
     def test_official_sentence_split(self):
         self.assertEqual([split_for(i) for i in range(10)], ["train"] * 8 + ["dev", "test"])
+
+    def test_lemma_group_is_stable_and_source_independent(self):
+        self.assertEqual(lemma_group("kitap"), lemma_group("kitap"))
+        self.assertEqual(lemma_group("kitap"), "reference")
+
+    def test_lemma_group_rejects_missing_lemma(self):
+        with self.assertRaises(ValueError):
+            lemma_group("_")
 
     def test_surface_words_reconstruct_annotated_text(self):
         sample = """# sent_id = test:1
