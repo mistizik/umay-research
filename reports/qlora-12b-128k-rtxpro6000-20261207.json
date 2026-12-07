@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-07",
+  "model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "sequence_length": 131072,
+  "batch_size": 1,
+  "probe_scope": "One-token loss at the final position; tests 128k-context backward, not full-token language-model loss or throughput.",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "gpu_total_gib": 94.97,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.0",
+  "peft": "0.22.0",
+  "bitsandbytes": "0.50.2",
+  "load_seconds": 33.96,
+  "status": "failed",
+  "error_type": "OutOfMemoryError",
+  "error": "CUDA out of memory. Tried to allocate 7.00 GiB. GPU 0 has a total capacity of 94.97 GiB of which 5.39 GiB is free. Including non-PyTorch memory, this process has 89.57 GiB memory in use. Of the allocated memory 69.43 GiB is allocated by PyTorch, and 19.50 GiB is reserved by PyTorch but unallocated.",
+  "nvidia_smi_peak_mib": 94289,
+  "free_vram_after_gib": 5.39,
+  "limitations": [
+    "This was a synthetic smoke test, not training on the candidate corpus.",
+    "The attempted loss covered only the final token, so a full-token loss path was not tested.",
+    "Attention implementation was not explicitly pinned in the recorded load call.",
+    "CPU activation offload and chunked loss were not enabled.",
+    "The result does not prove that 128k inference is impossible or that another memory-efficient training configuration cannot fit."
+  ],
+  "next_experiment": "Repeat a controlled 128k batch-1 QLoRA probe with an explicitly selected memory-efficient attention implementation, activation checkpoint offload to CPU, and chunked full-token loss; record RAM, VRAM, step time, and loss. First verify the model/framework combination supports each option."
+}

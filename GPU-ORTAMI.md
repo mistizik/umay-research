@@ -54,6 +54,14 @@ Sabitlenmiş Mistral NeMo 12B 4-bit checkpoint'iyle batch 1, rank 4 q/v LoRA ve 
 
 Bu bulgu, doğal 128k bağlamlı hazır temel modeli kısa dizilerle QLoRA uyarlayıp adapter sonrası uzun bağlamı ayrı test etme yolunu destekler. 128k davranışının korunacağı henüz doğrulanmadı; gerçek veri, kayıp eğrisi, uzun koşu kararlılığı ve 128k belge görevleri açık işlerdir.
 
+## Colab G4 üzerinde 128k QLoRA bellek denemesi — 7 Aralık 2026
+
+Colab'da `NVIDIA RTX PRO 6000 Blackwell Server Edition` (94,97 GiB CUDA belleği) üzerinde aynı sabitlenmiş 12B 4-bit checkpoint, batch 1, rank 4 q/v LoRA ve gradient checkpointing ile 131.072 tokenlık sentetik bir geri yayılım denendi. Ölçüm Transformers 5.24.0, PEFT 0.22.0 ve bitsandbytes 0.50.2 kullandı. Deneme **OOM ile başarısız oldu**: 7 GiB daha ayırmak istediğinde 5,39 GiB boştu; `nvidia-smi` örneklemeli tepe 94.289 MiB idi. [Ham ölçüm](reports/qlora-12b-128k-rtxpro6000-20261207.json).
+
+Bu özel probe yalnızca son konumun loss'unu kullanarak 128k bağlamın geri yayılımını sınadı; tam dizideki dil-modeli loss'u ve eğitim throughput'u ölçülmedi. CPU aktivasyon offload veya chunked loss etkin değildi ve yüklemede attention uygulaması açıkça sabitlenmemişti. Bu nedenle sonuç, 128k/12B'nin her düzenlemede olanaksız olduğunu göstermez; ancak yaklaşık 95 GiB GPU'da bile mevcut kurulumun yetmediğini kanıtlar. Colab'daki G4 bağlantısı test sonrasında açık kaldı ve kaynak panelinde yaklaşık 89,6/95,6 GB VRAM kullanımı gösterdi; devam etmeden önce saklı GPU belleği temizlenmeli veya runtime yenilenmelidir.
+
+Bir sonraki karşılaştırmalı deneyde attention uygulamasını açıkça belirle; framework-model uyumluluğunu doğrulayarak gradient checkpoint aktivasyonlarını CPU'ya offload et ve tam-token loss'u parçalara böl. Hugging Face TRL'nin uzun-bağlam kılavuzu bu iki yöntemin belirli model/donanım düzenlerinde tek GPU belleğini düşürdüğünü bildiriyor; kılavuzdaki örnekler burada kullanılan G4 ve Mistral NeMo ile aynı değildir, bu yüzden Umay için sonuç ancak ölçümden sonra çıkarılabilir. Offload'un host RAM ve aktarım süresini de kaydet. [TRL uzun-bağlam eğitim kılavuzu](https://huggingface.co/docs/trl/main/long_context_training).
+
 ## 12B QLoRA donanım denemesi
 
 6 Aralık'ta [Mistral NeMo Instruct 12B'nin sabitlenmiş 4-bit bitsandbytes checkpoint'i](https://huggingface.co/unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit/tree/a8e82a934394c6858f5ee545fa55e1e8cc67065f) RTX 4060'da yüklendi. Gerçek korpus kullanmadan, yapay Türkçe örneği 128 tokene kesilerek batch 1, rank 4 q/v LoRA ve gradient checkpointing ile **tek optimizer adımı tamamlandı**; loss sonluydu ve 2.457.600 adaptör parametresi değişti. Model yükleme dahil geçen toplam süre 225,12 saniyeydi; bu tek adımın saf eğitim süresi değildir.
