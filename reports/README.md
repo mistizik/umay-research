@@ -349,6 +349,30 @@ nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.
 ```
 
 
+### BOUN dev üzerinde aynı küçük modelle tokenizer dil-modeli pilotu
+
+Sıkıştırma ölçüsünü model hedef kaybından ayırmak için aynı 5,47M parametreli küçük GPT-2 dört tokenizer ile ayrı ayrı eğitildi: 100 adım ve aday başına 102.300 tahmin tokenı; tohumlar 42, 43, 44. 979 BOUN dev cümlesi tanıda kullanıldı; bu tanı model/tokenizer-fit korpuslarının bütün split'lerinde sıfır normalize tam metin kesişimi verdi. 3 tohumun BOUN dev ortalama bits/byte (BPB) sonucu:
+
+| Aday | Ortalama BPB ± tohumlar arası SD | BPE'ye göre fark | Eşleştirilmiş hiyerarşik bootstrap %95 aralığı |
+|---|---:|---:|---:|
+| BPE | 3,347 ± 0,014 | — | — |
+| WordPiece | 3,416 ± 0,015 | +0,0892 | [+0,0341; +0,1300] |
+| HF Unigram | 3,293 ± 0,006 | −0,0667 | [−0,0913; −0,0457] |
+| SentencePiece Unigram | 3,308 ± 0,027 | −0,0098 | [−0,0835; +0,0587] |
+
+HF Unigram, bu sınırlı pilotta BPE'den daha düşük BPB verdi; BPE ise aynı BOUN dev metninde en az tokenizer parçasını kullandı. BPB bootstrap aralığı yalnızca 979 cümle ve üç küçük model başlangıcına koşulludur. Eşit tahmin-token bütçesinde görülen ham eğitim baytı da adaylara göre değişti (BPE yaklaşık 360–365 KB; HF Unigram 327–332 KB; SentencePiece Unigram 332–336 KB). Küçük modeller 100 adımda; bir Umay modeli, olgunlaşmış eğitim koşusu veya hakları onaylanmış veri hattı değildir. Dolayısıyla bu bulgu BPE seçimi için gerekçe oluşturmaz; token sıkıştırması ile öğrenme kaybının farklı sıralama verebildiğini gösterir.
+
+Tohum raporları [42](tokenizer-lm-pilot-ud-boun-dev-seed42-20261207.json), [43](tokenizer-lm-pilot-ud-boun-dev-seed43-20261207.json), [44](tokenizer-lm-pilot-ud-boun-dev-seed44-20261207.json), toplu [üç-tohum özeti](tokenizer-lm-pilot-ud-boun-dev-three-seed-20261207.json) ve [tam eşleşme taraması](ud-boun-lm-diagnostic-overlap-20261207.json) olarak saklanıyor. Ham BOUN cümleleri Git'e eklenmez; kaynak ve SHA, [tokenizer tanı raporunda](ud-boun-tokenizer-audit-20261207.json) bulunur. Aynı ortamda tekrar üretim:
+
+```sh
+python prepare_ud_diagnostic.py --output data/ud-boun-dev-diagnostic-09521f40
+python audit_tokenizer_diagnostic_overlap.py --probe data/ud-boun-dev-diagnostic-09521f40 --model-corpus data/corpus-20261206T192736Z --fit-corpus data/corpus-20261206T094310Z --output reports/ud-boun-lm-diagnostic-overlap-20261207.json
+for seed in 42 43 44; do
+  nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.torch ps.transformers ps.tokenizers ps.sentencepiece ])' --command python tokenizer_lm_pilot.py --corpus data/corpus-20261206T192736Z --fit-corpus data/corpus-20261206T094310Z --tokenizers data/tokenizer-repro-20261207 --sentencepiece-model data/sentencepiece-unigram-repro-20261207/first.model --sentencepiece-report reports/sentencepiece-unigram-seeded-repro-20261207.json --output reports/tokenizer-lm-pilot-ud-boun-dev-seed${seed}-20261207.json --steps 100 --budget-mode fixed_tokens --seed $seed --device cpu --diagnostic data/ud-boun-dev-diagnostic-09521f40
+done
+python summarize_tokenizer_lm_pilot.py --reports reports/tokenizer-lm-pilot-ud-boun-dev-seed42-20261207.json reports/tokenizer-lm-pilot-ud-boun-dev-seed43-20261207.json reports/tokenizer-lm-pilot-ud-boun-dev-seed44-20261207.json --output reports/tokenizer-lm-pilot-ud-boun-dev-three-seed-20261207.json
+```
+
 ## 7 Aralık korpus kalite özeti
 
 `corpus-20261206T192736Z` kümesinin [toplu kalite denetimi](corpus-quality-audit-20261207.json), manifest ve dosya bütünlüğü denetimini geçtiğini; 1.526 eğitim, 232 doğrulama ve 140 test kaydında toplam 782.046 UTF-8 bayt bulunduğunu kaydeder. Kayıtlar kısa, örneklenmiş metin pencereleridir. Dört kaynak yapılandırması vardır; İngilizce yalnızca Wikipedia, Türkçe ise Wikipedia ile sentetik belge ve diyaloglardan oluşur.

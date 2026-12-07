@@ -1,0 +1,39 @@
+{
+  "purpose": "exact normalized-text overlap check for a tokenizer diagnostic; not semantic deduplication",
+  "diagnostic_documents": 979,
+  "diagnostic_probe_sha256": "37ba4c0e179bd4c6924359b7bb3eb0cdf7d039a186efd221285a6e11f1b4540e",
+  "diagnostic_manifest_sha256": "dfc17f2b527bc9bfb35216651b98e4ffe94260655328add5908d2b57c499bd14",
+  "compared_corpora": {
+    "model_corpus": {
+      "path": "corpus-20261206T192736Z",
+      "manifest_sha256": "6937244681dd4db7109c9cb7f7a2d9f3727f5139247840d24ab41bb1b904e9c9",
+      "verified_documents": {
+        "train": 1526,
+        "validation": 232,
+        "test": 140
+      },
+      "overlaps": {
+        "train": 0,
+        "validation": 0,
+        "test": 0
+      }
+    },
+    "tokenizer_fit_corpus": {
+      "path": "corpus-20261206T094310Z",
+      "manifest_sha256": "8e66409bb9532e7f7452bb878cb7364114370df83404d7f816e966675f9c8fc8",
+      "verified_documents": {
+        "train": 2825,
+        "validation": 367,
+        "test": 404
+      },
+      "overlaps": {
+        "train": 0,
+        "validation": 0,
+        "test": 0
+      }
+    }
+  },
+  "normalization": "corpus.fingerprint (casefold and whitespace collapse)",
+  "status": "passed",
+  "limitations": "Zero exact overlap does not exclude paraphrase, related source passages, or broader source-family leakage. No document text or fingerprints are included."
+}
