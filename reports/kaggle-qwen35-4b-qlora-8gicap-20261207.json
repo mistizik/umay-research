@@ -1,0 +1,81 @@
+{
+  "generated_on": "2026-12-07",
+  "provider": "Kaggle notebook GPU runtime",
+  "purpose": "Synthetic one-step QLoRA memory and full-token loss-path probe under an 8 GiB PyTorch allocator cap; not Umay training or a quality evaluation.",
+  "model": {
+    "id": "Qwen/Qwen3.5-4B-Base",
+    "revision": "main",
+    "revision_pinned": false,
+    "quantization": "bitsandbytes NF4 with double quantization and BF16 compute",
+    "attention": "SDPA",
+    "gradient_checkpointing": true,
+    "lora": {
+      "rank": 4,
+      "alpha": 8,
+      "dropout": 0.0,
+      "target_module_names_selected_if_present": ["q_proj", "v_proj", "in_proj_qkv", "out_proj"]
+    }
+  },
+  "runtime": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "hardware": {
+    "provider_accelerator": "2x Tesla T4",
+    "gpu_used": 0,
+    "reported_total_gib_per_gpu": 14.56,
+    "simulated_allocator_cap_gib": 8.0,
+    "cap_method": "torch.cuda.set_per_process_memory_fraction using 8 GiB divided by the reported device memory",
+    "is_an_8_gib_physical_gpu_test": false
+  },
+  "training_step": {
+    "batch_size": 1,
+    "objective": "Shifted causal cross entropy over every next-token target, calculated in vocabulary-logit chunks",
+    "optimizer": "AdamW",
+    "optimizer_steps_per_successful_probe": 1,
+    "logit_chunk_tokens_for_successful_chunked_runs": 16,
+    "synthetic_input": "Repeated Turkish administrative-style sentence; no corpus data used",
+    "padding_note": "Some requested lengths used max-length padding, and pad-token labels were not masked; this is hardware-path evidence only."
+  },
+  "successful_sequences": [
+    {"tokens": 256, "loss_path": "model built-in loss", "loss": 9.434591293334961, "peak_allocated_gib": 7.82, "peak_reserved_gib": 7.96, "allocator_cap_gib": 8.0},
+    {"tokens": 512, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 6.37, "peak_allocated_gib": 4.82, "peak_reserved_gib": 6.07},
+    {"tokens": 768, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 9.83, "peak_allocated_gib": 4.90, "peak_reserved_gib": 6.08},
+    {"tokens": 896, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 11.91, "peak_allocated_gib": 5.03, "peak_reserved_gib": 6.08},
+    {"tokens": 960, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 13.23, "peak_allocated_gib": 5.09, "peak_reserved_gib": 6.08},
+    {"tokens": 992, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 14.38, "peak_allocated_gib": 5.07, "peak_reserved_gib": 6.08},
+    {"tokens": 1024, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 16.93, "peak_allocated_gib": 5.15, "peak_reserved_gib": 6.08},
+    {"tokens": 2048, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 37.53, "peak_allocated_gib": 6.15, "peak_reserved_gib": 6.60},
+    {"tokens": 2560, "loss_path": "16-token vocabulary chunks", "elapsed_seconds": 47.43, "peak_allocated_gib": 7.27, "peak_reserved_gib": 7.98}
+  ],
+  "failed_sequences": [
+    {"tokens": 1024, "logit_chunk_tokens": 64, "failure": "CUDA out of memory under the 8 GiB allocator cap; repeating with 16-token chunks passed."},
+    {"tokens": 3072, "logit_chunk_tokens": 16, "failure": "CUDA out of memory; allocation request was 576 MiB."},
+    {"tokens": 4096, "logit_chunk_tokens": 16, "failure": "CUDA out of memory; allocation request was 256 MiB."}
+  ],
+  "chunked_loss_diagnostic": {
+    "sequence_tokens": 256,
+    "loss_absolute_difference_vs_builtin": 9.5367431640625e-7,
+    "maximum_relative_gradient_vector_difference": 0.008713817223906517,
+    "minimum_gradient_cosine": 0.9999655485153198,
+    "strict_gradient_assertion": "failed; exact gradient parity is not established",
+    "interpretation": "Loss values matched closely and gradient directions were similar, but the largest observed relative gradient-vector difference was about 0.87%. This is a diagnostic, not proof that the custom loss path is interchangeable in a real training run."
+  },
+  "session": {
+    "notebook_draft_autosaved": true,
+    "published_notebook_version_created": false,
+    "gpu_session_stopped_after_probe": true
+  },
+  "limitations": [
+    "The 8 GiB limit is simulated on a 14.56 GiB T4 through the PyTorch allocator; it is not a real RTX 4060 test.",
+    "The tested base model is 4B, not the planned 12B Umay model.",
+    "Only one optimizer step was run per measured sequence length. Training throughput, stability, checkpointing, and learning were not tested.",
+    "Inputs were synthetic and repeated; no approved corpus, validation set, tokenizer comparison, or benchmark was involved.",
+    "The Hugging Face revision was loaded as main and was not pinned, so the exact checkpoint revision is not reproducible from this run alone.",
+    "The run does not establish 128k training or inference, nor any Turkish-language quality claim."
+  ]
+}

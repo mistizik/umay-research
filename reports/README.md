@@ -219,6 +219,12 @@ Kaggle T4×2 ortamında tek T4'te BF16 compute/NF4 double-quant QLoRA yüklemesi
 
 Bu, 8 GB hedefin simülasyonudur; gerçek RTX 4060 testi değildir. Model sürümü sabitlenmedi; ikinci T4, CPU offload, alternatif 4-bit yükleyici ve daha küçük temel modeller denenmedi. Sonuç bu checkpoint/yükleme biçiminin 7,14 GiB sınırda sığmadığını gösterir; model kalitesi veya daha fazla bellekle eğitim mümkünlüğü hakkında sonuç çıkarmaz.
 
+### Qwen3.5-4B-Base parçalı-loss QLoRA sınaması — 7 Aralık 2026
+
+Kaggle'daki aynı T4'te, 8 GiB'lik PyTorch allocator sınırı altında 4B temel model NF4 double-quant/BF16 ile yüklendi. 16-token sözlük-logit parçalarıyla sentetik tam-token causal-loss QLoRA adımları 512–2.560 token arasında geçti; 2.560 token adımı 47,43 saniye sürdü ve 7,98 GiB tepe ayrılmış bellek gördü. 3.072 ve 4.096 token OOM oldu. 1.024 tokenlık adım 64-token loss parçalarıyla OOM olurken 16-token parçalarla geçti. [Ayrıntılı kayıt](kaggle-qwen35-4b-qlora-8gicap-20261207.json).
+
+256 tokenlık tanıda parçalı ve yerleşik loss değerleri arasındaki mutlak fark 9,54×10⁻⁷ idi; en kötü LoRA tensöründeki gradyan vektörü farkı %0,87, en düşük kosinüs benzerliği 0,999966 çıktı. Bu nedenle gradyanlar aynı sayılmıyor; yönleri yakın olsa da sıkı eşitlik kontrolü başarısız oldu. Test 4B modelle, 14,56 GiB T4 üzerinde 8 GiB allocator sınırını simüle ederek ve tekrarlı sentetik metinle yapıldı. 12B Umay, 128k bağlam, gerçek veri, eğitim verimliliği veya model kalitesi hakkında kanıt değildir. Kaggle çalışma taslağı otomatik kaydedildi ve GPU oturumu kapatıldı.
+
 
 ## 7 Aralık korpus kalite özeti
 
