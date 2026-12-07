@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-07",
+  "dataset": "GoktugD/turkish-number-words-1m",
+  "hub_revision": "fdec892eebeb53dfed389018f46c0b12b1d270f9",
+  "split": "validation",
+  "parquet_file": "turkish-number-words-validation-fdec892.parquet",
+  "parquet_sha256": "1fab5a2ea0f5ad01f09b392611ad6830e7d684fa8fbf7b9f2abd47b88df066bb",
+  "pyarrow_version": "24.0.0",
+  "rows": 10000,
+  "unique_numbers": 10000,
+  "number_min": 98,
+  "number_max": 999998,
+  "ordered_record_fingerprints_sha256": "6fce4962930be57e00811af9f361754089dccc3737908623041f2f4c8f5176fa",
+  "provenance_errors": 0,
+  "split_errors": 0,
+  "independent_rule_check": "Python integer-to-Turkish words implementation for 0..999999; not copied from dataset generator.",
+  "exact_matches": 10000,
+  "mismatch_count": 0,
+  "mismatch_examples": [],
+  "interpretation": "All validation targets match the independent conversion rule.",
+  "limitations": "Narrow synthetic task only; no evidence for general Turkish, chat, currency/decimals, contextual inflection, or model learning. This validation split is used for audit; upstream test split remains untouched."
+}
