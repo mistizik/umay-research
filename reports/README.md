@@ -90,6 +90,16 @@ nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.
 
 7 Aralık'ta `train_unigram_repro.py` iki yeni ayrı süreçte aynı sabit train dosyası, Python 3.14.8, `tokenizers 0.23.2` ve `TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1` ile yeniden çalıştırıldı. [Yeni rapor](unigram-repro-current-pair-20261207.json) token setinin aynı, 150 tokenın ID'sinin ve 3.025 token skorunun farklı olduğunu; 367 validation örneğinin 7'sinde yalnızca ID dizisinin değiştiğini, token string bölünmesinin/sayısının ve decoded metnin aynı kaldığını gösteriyor. [`audit_unigram_repro.py`](../audit_unigram_repro.py) aynı denetimi ve skor yuvarlama tanısını ham metni yazmadan tekrar üretir. İki fit dosyasını bir ondalığa yuvarlamak ve sözlüğü token adına göre sıralamak dosya içeriğini eşitledi, fakat 38/367 validation örneğinin token bölünmesini, 3'ünün token sayısını değiştirdi. Bu nedenle skor yuvarlama kabul edilmedi; doğru model artifact'ını sabitlemenin yerini tutmuyor. Ölçüm deterministik Unigram eğitimini sağlamadı ve nedenleri izole etmedi.
 
+### Seeded SentencePiece Unigram reproducibility
+
+Bu tekrarlanabilirlik açığı için ayrı [SentencePiece Unigram deneyi](sentencepiece-unigram-seeded-repro-20261207.json) çalıştırıldı. SentencePiece'in güncel [eğitim seçenekleri](https://github.com/google/sentencepiece/blob/master/doc/options.md) Unigram EM için `random_seed` tanımlar ve sabit tohumun sürüm/platformlar arası kalıcı eşitlik garantisi olmadığını belirtir. Bu deneyin Nix ortamındaki `sentencepiece 0.2.1` Python binding'i `random_seed` argümanını kabul etmedi; `sentencepiece.set_random_generator_seed(42)` işleviyle, tek iş parçacığı ve sıralı girişle iki ayrı süreç eğitildi. İki `.vocab` SHA'sı ve token-ID/skor tablosu birebir aynı çıktı; `.model` dosyalarının SHA'sı, eğitim kaydındaki farklı output-prefix nedeniyle ayrıştı. Bu metadata alanını çıkaran normalize protobuf karması aynıydı. 367 validation belgesinde iki modelin ID dizileri, token stringleri, sayımları ve decode çıktıları eşleşti; bilinmeyen token/roundtrip hatası yoktu. Bu, yalnızca bu korpus, seed, sürüm ve ayar için kanıttır; HF byte-level adaylarıyla preprocessing eşit değildir, tokenizer seçimi veya model kalitesi sonucu değildir.
+
+Deneyi tekrar etmek için `sentencepiece` ve `protobuf` içeren Nix ortamında ayrı, yeni çıktı yolları ver:
+
+```sh
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.sentencepiece ps.protobuf ])' --command python sentencepiece_unigram_repro.py --corpus data/corpus-20261206T094310Z --output-dir data/sentencepiece-unigram-repro-rerun --report reports/sentencepiece-unigram-seeded-repro-rerun.json --seed 42
+```
+
 Güncel karşılaştırmayı yeniden üretmek için iki eğitim çıktısını ayrı isimlerle alın, sonra denetim aracını çalıştırın:
 
 ```sh

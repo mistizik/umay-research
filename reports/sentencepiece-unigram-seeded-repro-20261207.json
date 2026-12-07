@@ -1,0 +1,118 @@
+{
+  "purpose": "fresh-process reproducibility diagnostic for SentencePiece Unigram; not tokenizer selection",
+  "script_sha256": "5c0639a13d660cff3c770cbf79dd039c23f238678ed039beb1dbbd920b9f9682",
+  "corpus": "corpus-20261206T094310Z",
+  "train_jsonl_sha256": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+  "prepared_training_text_sha256": "a8e9cdaf7fb110691231faca17991d22797f1d5d31f4b4171bdf70c3a8583967",
+  "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+  "python_version": "3.14.8",
+  "sentencepiece_version": "0.2.1",
+  "protobuf_version": "7.36.2",
+  "seed": 42,
+  "seed_api": "sentencepiece.set_random_generator_seed",
+  "training_text_preparation": "Each JSONL text has CR and LF characters replaced by spaces and is written as one line.",
+  "training_options": {
+    "model_type": "unigram",
+    "vocab_size": 8000,
+    "character_coverage": 1.0,
+    "byte_fallback": true,
+    "normalization": "identity",
+    "add_dummy_prefix": false,
+    "remove_extra_whitespaces": false,
+    "shuffle_input_sentence": false,
+    "num_threads": 1
+  },
+  "models": {
+    "first": {
+      "model_sha256": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7",
+      "vocab_sha256": "c085bc9c4fb77e230f8ab908c9bf576b7d06b0a46def0dd7d933b292a1c11547",
+      "canonical_model_sha256_without_input_and_output_prefix": "3a03efecef71ac2822aae34c9ffcb00cde074c2dbfb74bd5138e9fe090062876"
+    },
+    "second": {
+      "model_sha256": "b4846794999c12103faa2f05ef964c236f00959cd87f298f5e8af53027316caa",
+      "vocab_sha256": "c085bc9c4fb77e230f8ab908c9bf576b7d06b0a46def0dd7d933b292a1c11547",
+      "canonical_model_sha256_without_input_and_output_prefix": "3a03efecef71ac2822aae34c9ffcb00cde074c2dbfb74bd5138e9fe090062876"
+    }
+  },
+  "same_piece_ids_and_scores": true,
+  "same_canonical_model": true,
+  "validation_changes": {
+    "documents": 367,
+    "different_token_ids": 0,
+    "different_piece_strings": 0,
+    "different_token_counts": 0,
+    "different_decoded_text": 0
+  },
+  "validation_metrics_by_group": {
+    "tr:encyclopedia": {
+      "documents": 88,
+      "bytes": 40643,
+      "tokens": [
+        12991,
+        12991
+      ],
+      "unknown_tokens": [
+        0,
+        0
+      ],
+      "roundtrip_failures": [
+        0,
+        0
+      ]
+    },
+    "tr:synthetic_documents": {
+      "documents": 84,
+      "bytes": 40627,
+      "tokens": [
+        15666,
+        15666
+      ],
+      "unknown_tokens": [
+        0,
+        0
+      ],
+      "roundtrip_failures": [
+        0,
+        0
+      ]
+    },
+    "tr:synthetic_dialogue": {
+      "documents": 129,
+      "bytes": 40639,
+      "tokens": [
+        10513,
+        10513
+      ],
+      "unknown_tokens": [
+        0,
+        0
+      ],
+      "roundtrip_failures": [
+        0,
+        0
+      ]
+    },
+    "en:encyclopedia": {
+      "documents": 66,
+      "bytes": 30463,
+      "tokens": [
+        11138,
+        11138
+      ],
+      "unknown_tokens": [
+        0,
+        0
+      ],
+      "roundtrip_failures": [
+        0,
+        0
+      ]
+    }
+  },
+  "limitations": [
+    "One corpus, one seed, one SentencePiece/library/platform combination; cross-version reproducibility is not established.",
+    "The validation split is a tokenizer diagnostic, not an independent quality benchmark.",
+    "This pretokenization/normalization differs from the Hugging Face byte-level candidates and is not a direct algorithm-only comparison.",
+    "Training data rights and privacy are not approved by this run."
+  ]
+}
