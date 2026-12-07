@@ -30,8 +30,10 @@ def encode_rows(rows, tokenizer, max_length):
     encoded = []
     for row in rows:
         messages = row["messages"]
+        # Mask the complete user turn. Qwen3's generation prompt adds a
+        # no-thinking marker that is absent from stored assistant turns.
         prompt = tokenizer.apply_chat_template(
-            messages[:1], tokenize=True, add_generation_prompt=True,
+            messages[:1], tokenize=True, add_generation_prompt=False,
             enable_thinking=False,
         )
         full = tokenizer.apply_chat_template(
@@ -43,7 +45,7 @@ def encode_rows(rows, tokenizer, max_length):
         if isinstance(full, dict):
             full = full["input_ids"]
         if full[:len(prompt)] != prompt:
-            raise ValueError("chat template prompt is not an exact prefix of full conversation")
+            raise ValueError("user-turn template is not an exact prefix of full conversation")
         if len(prompt) >= max_length:
             continue
         ids = torch.tensor(full[:max_length], dtype=torch.long)
