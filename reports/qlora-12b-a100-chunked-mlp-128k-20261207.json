@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-07",
+  "model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "gpu_total_gib": 79.25,
+  "system_ram_total_gib": 167.1,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.0",
+  "peft": "0.22.0",
+  "bitsandbytes": "0.50.2",
+  "attention_implementation": "sdpa",
+  "lora_rank": 4,
+  "lora_target_modules": [
+    "q_proj",
+    "v_proj"
+  ],
+  "short_context_smoke": {
+    "sequence_length": 2048,
+    "status": "passed",
+    "loss": 0.06308012455701828,
+    "step_seconds": 3.09,
+    "peak_allocated_gib": 14.881,
+    "peak_reserved_gib": 15.818,
+    "nvidia_smi_peak_mib": 16720,
+    "free_vram_after_gib": 62.91,
+    "trainable_parameters": 2457600
+  },
+  "long_context_probe": {
+    "sequence_length": 131072,
+    "batch_size": 1,
+    "probe_scope": "Synthetic full-token shifted causal-loss QLoRA step, with 128-token vocabulary-logit chunks; the cell did not reach loss/backward/optimizer step.",
+    "synthetic_text": "Repeated short Turkish financial-document string; no corpus or quality evidence.",
+    "mlp_sequence_chunk_tokens": 512,
+    "activation_checkpoint_offload": true,
+    "mlp_chunk_parity_check": "Asserted in the cell on one actual MLP layer before the long forward; cell proceeded to the long forward without a visible assertion failure, but no separate parity output was persisted.",
+    "status": "stopped_before_completion",
+    "stop_reason": "Colab system RAM reached 166.7 / 167.1 GiB. The cell did not produce a loss or optimizer step; the runtime was reset to prevent host-memory exhaustion.",
+    "elapsed_at_stop_seconds": 342,
+    "system_ram_observed_gib": 166.7,
+    "gpu_ram_observed_gib": 47.6,
+    "credits_before": 227.12,
+    "credits_after": 224.03,
+    "active_sessions_after": 0
+  },
+  "limitations": [
+    "The MLP-chunked long-context run is incomplete; observed GPU RAM is not a peak measurement.",
+    "The host-memory growth prevented determining whether MLP chunking would finish a 128k full-token step on this configuration.",
+    "No loss, backward pass, optimizer update, adapter checkpoint, or quality benchmark completed in the long-context probe.",
+    "The short smoke used synthetic repeated text and proves mechanics only, not Turkish quality or Umay readiness.",
+    "Colab's A100 runtime was reset; its downloaded model cache and in-memory variables were discarded."
+  ],
+  "next_experiment": "Do not repeat the same CPU-offload schedule. First inspect an exact-gradient sequence-wise method such as SeCO and its reference implementation; verify correctness on a toy model, then run short-to-long tests while measuring host and GPU memory. Separately continue short-context adaptation on approved real data; 128k context support and 128k full-token training are distinct goals."
+}
