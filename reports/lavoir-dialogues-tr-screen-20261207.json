@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-07",
+  "dataset": "moganai/lavoir-dialogues-tr",
+  "hub_revision": "c3131e58f600d054d07817f39920128071057d50",
+  "upstream_card": "https://huggingface.co/datasets/moganai/lavoir-dialogues-tr/tree/c3131e58f600d054d07817f39920128071057d50",
+  "publisher_license_metadata": "cc-by-4.0",
+  "publisher_license_source": "pinned Hugging Face card at the revision above",
+  "publisher_claims": {
+    "total_conversations": 57463,
+    "workflows": 16,
+    "train_rows_all_seen_workflows": 43784,
+    "test_seen_rows": 7140,
+    "test_zeroshot_rows_unseen_workflows": 6539,
+    "generation": "Qwen3.6-35B-A3B generated Turkish conversation text; Gemma-4-26B-A4B checked for leakage/missing facts; rules/labels computed from hand-written schemas"
+  },
+  "screening_method": {
+    "selected_files": "Pinned raw JSONL train files for e-Devlet and SGK only; downloaded from the exact Hub revision; Hub revision matched before and after.",
+    "test_splits_downloaded": false,
+    "rows_retained_locally": true,
+    "raw_text_in_report": false,
+    "dataset_viewer_attempt": "HTTP 429; replaced by direct download from pinned revision"
+  },
+  "local_training_candidate_files": [
+    {
+      "source_path": "data/train/e_devlet_destek.jsonl",
+      "local_path": "data/quarantine-lavoir-dialogues-tr-c3131e5/data/train/e_devlet_destek.jsonl",
+      "bytes": 12768791,
+      "sha256": "500c8b2167d89853f21a55d37ab74a6b296fe08ce7cbedeff917dc851f82dcaf",
+      "hub_git_oid": "6ab79e492c26f668173a3221991251c00ec6807a",
+      "hub_lfs": {
+        "oid": "500c8b2167d89853f21a55d37ab74a6b296fe08ce7cbedeff917dc851f82dcaf",
+        "size": 12768791,
+        "pointerSize": 133
+      }
+    },
+    {
+      "source_path": "data/train/sgk_işlemleri.jsonl",
+      "local_path": "data/quarantine-lavoir-dialogues-tr-c3131e5/data/train/sgk_işlemleri.jsonl",
+      "bytes": 12680212,
+      "sha256": "8c05bdeadd4d3ac6cea60a6b3d4050300c3378516ccf5f4612d3c16b2872763f",
+      "hub_git_oid": "bfcabee4248cc93cf78e9cf925ed5dda5f186f64",
+      "hub_lfs": {
+        "oid": "8c05bdeadd4d3ac6cea60a6b3d4050300c3378516ccf5f4612d3c16b2872763f",
+        "size": 12680212,
+        "pointerSize": 133
+      }
+    }
+  ],
+  "screened_splits": [
+    {
+      "workflow": "e_devlet_destek",
+      "split": "train",
+      "rows": 4108,
+      "unique_ids": 4108,
+      "duplicate_exact_rows": 0,
+      "workflow_or_split_mismatch_rows": 0,
+      "missing_required_field_rows": 0,
+      "invalid_state_or_turn_rows": 0,
+      "invalid_or_non_normalized_targets": 0,
+      "gold_absent_from_target_rows": 0,
+      "target_sum_range": [
+        0.9999999999999998,
+        1.0000000000000002
+      ],
+      "gold_counts": {
+        "kurum_yönlendirme": 940,
+        "güvenlik_birimi": 631,
+        "belge_birimi": 852,
+        "teknik_destek": 811,
+        "giriş_destek": 874
+      },
+      "limited_privacy_pattern_rows": {}
+    },
+    {
+      "workflow": "sgk_işlemleri",
+      "split": "train",
+      "rows": 4152,
+      "unique_ids": 4152,
+      "duplicate_exact_rows": 0,
+      "workflow_or_split_mismatch_rows": 0,
+      "missing_required_field_rows": 0,
+      "invalid_state_or_turn_rows": 0,
+      "invalid_or_non_normalized_targets": 0,
+      "gold_absent_from_target_rows": 0,
+      "target_sum_range": [
+        0.9999999999999998,
+        1.0000000000000004
+      ],
+      "gold_counts": {
+        "işveren_hizmetleri": 818,
+        "emeklilik": 1109,
+        "rapor_ödeme": 988,
+        "genel_sağlık": 780,
+        "prim_borç": 457
+      },
+      "limited_privacy_pattern_rows": {}
+    }
+  ],
+  "assessment": "Strong narrow SFT/evaluation candidate for clarifying-question behavior in public-service routing (especially e-Devlet, SGK, and municipality); not general Turkish pretraining data. The held-out splits have not been downloaded or used for training. Candidate only, not approved for Umay training.",
+  "limitations": [
+    "The publisher describes the conversations as synthetic and names the generating/checking models; this audit did not independently verify all values or semantic correctness.",
+    "A zero count for the limited privacy patterns is not proof of no personal data.",
+    "The text is model-generated and may be unnatural; the card itself notes cooperative users and limited styles.",
+    "Exact probability target sums and field structure were checked, but posterior and VOI values were not recomputed from the upstream schemas.",
+    "The test splits are from the same synthetic generation pipeline; unseen-workflow evaluation is useful but not a real-world generalization claim.",
+    "CC BY 4.0 attribution must be preserved for distributed derivatives; the dataset license does not change the Mistizik project license."
+  ]
+}
