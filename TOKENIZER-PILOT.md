@@ -35,9 +35,21 @@ Bu ön sonuçlardan tokenizer seçilmemeli. Yeni kıyas, önceki test/diagnostic
 
 Türkçenin eklemeli yapısını ölçmek için elle etiketlenmiş kaynaklar, genel metin kaybının yanında ayrı bir değerlendirme katmanı sağlar:
 
-- [Turkish Web Treebank (TWT)](https://github.com/google-research-datasets/turkish-treebanks): 4.851 cümlede bölümleme ve biçimbilim etiketleri; depo Apache-2.0 bildiriyor. Depo, karşılaştırılabilirlik için her 9. cümleyi geliştirme ve her 10. cümleyi test bölümü olarak öneriyor. Kaynağın Wikipedia ve web bölümleri ayrı raporlanmalı.
+- [Turkish Web Treebank (TWT)](https://github.com/google-research-datasets/turkish-treebanks): 4.851 cümlede bölümleme ve biçimbilim etiketleri; depo Apache-2.0 bildiriyor. Resmî okuyucunun kuralı sıra indeksi mod 10 için 0–7 train, 8 dev, 9 test. Kaynağın Wikipedia ve web bölümleri ayrı raporlanmalı.
 - [UD Turkish BOUN](https://universaldependencies.org/treebanks/tr_boun/index.html): 9.761 elle etiketlenmiş cümle; lemma ve biçimbilim özellikleri insan tarafından düzeltilmiş. Lisans CC BY-SA 4.0; atıf ve aynı lisans koşulları, olası yeniden dağıtım öncesinde ele alınmalı.
 - [SIGMORPHON 2024 Inflection Shared Task](https://github.com/sigmorphon/2024InflectionST): 380 Türkçe fiil lemması ve ortalama 211,2 biçimli paradigma ile çekim biçimi üretme/tanıma için dar kapsamlı ek sınaması. Genel Türkçe başarımını temsil etmez; veri lisansı ve görev bölmeleri kullanılmadan önce ayrıca doğrulanmalı.
+
+### TWT biçimbirim sınırı ön ölçümü — 7 Aralık 2026
+
+TWT `web` ve `wiki` bölümleri sabit `40838e5cbe3f2882d4e768a3d782e6219e50b52a` revizyonundan indirildi ve SHA-256 ile kaydedildi. Resmî sıra kuralı her dosyada ayrı uygulandı: cümle sıra numarası mod 10 için 0–7 train, 8 dev, 9 test. Karar verme aşamasında test bölümü özellikle okunmadı. Tek bir tokenizer token sınırı ile gold çekim grubu sınırının tam aynı Unicode konumunda olup olmadığı sayıldı. Token sayıları sadece en az bir iç çekim sınırı olan yüzey kelimelerinden gelir. Split lemma düzeyinde gruplanmadı; aynı lemma train ve dev'de bulunabilir. Rapor: [twt-morphology-20261207.json](reports/twt-morphology-20261207.json); tekrar çalıştırma için README'deki Nix shell komutunu `twt_morphology_probe.py` ile kullan.
+
+| Aday | Web dev: morfem sınırı recall / tokenizer sınırı precision | Wiki dev: recall / precision | Roundtrip hatası (dev) |
+|---|---:|---:|---:|
+| BPE | 0,7538 / 0,3741 | 0,7473 / 0,3659 | 0 |
+| WordPiece | 0,7064 / 0,3050 | 0,6915 / 0,3007 | 0 |
+| Unigram | 0,8052 / 0,3566 | 0,7815 / 0,3511 | 0 |
+
+Bu ölçümde Unigram daha çok gold sınırını yakalıyor; BPE'nin tokenizer sınırları daha seçici. Morfolojik olarak parçalanmış kelime alt kümesinde Unigram daha çok token üretiyor. Yalnızca bu proxy ile tokenizer seçilmez: tekrar eden kelime biçimleri sonuçları ağırlıklandırır, TWT web/wiki alanları sınırlıdır, morfem uyumu LLM kalitesi değildir ve sonuçlar model eğitim bütçesiyle kontrol edilmedi. Test bölümü korunuyor; daha geniş bağımsız benchmarklar ve eşit bütçeli model deneyleri açık.
 
 Bu kaynakları ilk aşamada eğitim dışında tut. Test cümlelerini veya biçimlerini eğitim korpusuna, tokenizer öğrenme metnine ya da prompt örneklerine katma; mümkünse aynı lemma/paradigmanın biçimlerini bölümler arasında ayır. Tokenizer için altın biçimbirim sınırlarında parçalanma, biçim başına token sayısı ve geri dönüş kaybını; model için lemma+özellikten doğru biçim üretme ve etiket çözümleme doğruluğunu ayrı raporla. Kaynak lisansı, önerilen split ve içerik özetleri deneyden önce kaydedilmeli; bu kaynaklar henüz eğitim veya yeniden dağıtım için onaylanmış değildir.
 

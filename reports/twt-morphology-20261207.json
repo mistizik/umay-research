@@ -1,0 +1,167 @@
+{
+  "dataset": "Google Research Turkish Web Treebank",
+  "revision": "40838e5cbe3f2882d4e768a3d782e6219e50b52a",
+  "tokenizers_version": "0.23.2",
+  "script_sha256": "31511487c5bc379046ae58a14c6318ae2e7bc4c069c00cae88aa4b9f597ba7b4",
+  "split_rule": "per file, sentence index mod 10: 0-7 train, 8 dev, 9 test; test intentionally withheld",
+  "metric_limit": "Morphological-boundary alignment proxy; not downstream language-model quality.",
+  "files": {
+    "web": {
+      "bytes": 2924696,
+      "sha256": "d6f92b12b74f367a36e30dd3d644d7a0bb01a991584602e6e69f1191664f86bf"
+    },
+    "wiki": {
+      "bytes": 4442922,
+      "sha256": "58f049fae8d0653ba0940a58168c17c7cebbc50f88cad2985d12d34ac1b9acde"
+    }
+  },
+  "tokenizers": {
+    "bpe": {
+      "sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "results": {
+        "web": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 5732,
+            "gold_morph_boundaries": 7728,
+            "token_boundaries_inside_surface_words": 16039,
+            "exactly_aligned_boundaries": 5832,
+            "morph_boundary_recall": 0.7546583850931677,
+            "token_boundary_precision": 0.36361369162666,
+            "tokens": 21772,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 717,
+            "gold_morph_boundaries": 991,
+            "token_boundaries_inside_surface_words": 1997,
+            "exactly_aligned_boundaries": 747,
+            "morph_boundary_recall": 0.7537840565085772,
+            "token_boundary_precision": 0.3740610916374562,
+            "tokens": 2715,
+            "roundtrip_failures": 0
+          }
+        },
+        "wiki": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 8373,
+            "gold_morph_boundaries": 11507,
+            "token_boundaries_inside_surface_words": 23694,
+            "exactly_aligned_boundaries": 8800,
+            "morph_boundary_recall": 0.7647518901538194,
+            "token_boundary_precision": 0.3714020427112349,
+            "tokens": 32160,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 1164,
+            "gold_morph_boundaries": 1666,
+            "token_boundaries_inside_surface_words": 3403,
+            "exactly_aligned_boundaries": 1245,
+            "morph_boundary_recall": 0.7472989195678271,
+            "token_boundary_precision": 0.36585365853658536,
+            "tokens": 4600,
+            "roundtrip_failures": 0
+          }
+        }
+      }
+    },
+    "wordpiece": {
+      "sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "results": {
+        "web": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 5732,
+            "gold_morph_boundaries": 7728,
+            "token_boundaries_inside_surface_words": 18416,
+            "exactly_aligned_boundaries": 5469,
+            "morph_boundary_recall": 0.7076863354037267,
+            "token_boundary_precision": 0.2969700260642919,
+            "tokens": 24271,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 717,
+            "gold_morph_boundaries": 991,
+            "token_boundaries_inside_surface_words": 2295,
+            "exactly_aligned_boundaries": 700,
+            "morph_boundary_recall": 0.7063572149344097,
+            "token_boundary_precision": 0.30501089324618735,
+            "tokens": 3031,
+            "roundtrip_failures": 0
+          }
+        },
+        "wiki": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 8373,
+            "gold_morph_boundaries": 11507,
+            "token_boundaries_inside_surface_words": 27028,
+            "exactly_aligned_boundaries": 8048,
+            "morph_boundary_recall": 0.6994003649952203,
+            "token_boundary_precision": 0.2977652804499038,
+            "tokens": 35743,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 1164,
+            "gold_morph_boundaries": 1666,
+            "token_boundaries_inside_surface_words": 3831,
+            "exactly_aligned_boundaries": 1152,
+            "morph_boundary_recall": 0.6914765906362546,
+            "token_boundary_precision": 0.3007047768206735,
+            "tokens": 5056,
+            "roundtrip_failures": 0
+          }
+        }
+      }
+    },
+    "unigram": {
+      "sha256": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "results": {
+        "web": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 5732,
+            "gold_morph_boundaries": 7728,
+            "token_boundaries_inside_surface_words": 17712,
+            "exactly_aligned_boundaries": 6109,
+            "morph_boundary_recall": 0.7905020703933747,
+            "token_boundary_precision": 0.3449074074074074,
+            "tokens": 23510,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 717,
+            "gold_morph_boundaries": 991,
+            "token_boundaries_inside_surface_words": 2238,
+            "exactly_aligned_boundaries": 798,
+            "morph_boundary_recall": 0.805247225025227,
+            "token_boundary_precision": 0.35656836461126007,
+            "tokens": 2963,
+            "roundtrip_failures": 0
+          }
+        },
+        "wiki": {
+          "train": {
+            "word_instances_with_internal_morph_boundaries": 8373,
+            "gold_morph_boundaries": 11507,
+            "token_boundaries_inside_surface_words": 25962,
+            "exactly_aligned_boundaries": 9060,
+            "morph_boundary_recall": 0.7873468323629096,
+            "token_boundary_precision": 0.3489715738386873,
+            "tokens": 34493,
+            "roundtrip_failures": 0
+          },
+          "dev": {
+            "word_instances_with_internal_morph_boundaries": 1164,
+            "gold_morph_boundaries": 1666,
+            "token_boundaries_inside_surface_words": 3708,
+            "exactly_aligned_boundaries": 1302,
+            "morph_boundary_recall": 0.7815126050420168,
+            "token_boundary_precision": 0.3511326860841424,
+            "tokens": 4920,
+            "roundtrip_failures": 0
+          }
+        }
+      }
+    }
+  }
+}
