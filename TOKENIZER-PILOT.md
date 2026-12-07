@@ -8,6 +8,8 @@ Bu bir **altyapı ve küçük ölçekli ön deneydir**; yöntem veya model kalit
 
 `fixed_bytes` seçeneği aynı ortak belge örneklerini ve ham UTF-8 bayt bütçesini kullanır; optimizer adımı belge sayısına göre eşit kalır, token sayısı ve hesap miktarı tokenizer'a göre değişebilir. Rapor her adayın içerik tokenı, model girdi/hedef tokenı, kaynak baytı, belge ve optimizer adımı sayısını verir. Bu seçenekler henüz GPU'da çalıştırılmadı; eski raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
 
+7 Aralık'ta `test_tokenizer_lm_pilot` içindeki 7 birim testi Python 3.14.8, PyTorch 2.14.1, Transformers 5.17.0 ve Tokenizers 0.23.2 ile CPU üzerinde geçti. Bu, seçim/paketleme ve kayıp ölçümü yardımcılarını denetler; CUDA koşusunu, eşit-bütçe tokenizer kalitesini veya model başarımını doğrulamaz.
+
 Yeni, boş bir rapor dosyasıyla örnek koşu:
 
 ```sh
