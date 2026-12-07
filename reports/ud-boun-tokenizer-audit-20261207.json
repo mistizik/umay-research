@@ -1,0 +1,633 @@
+{
+  "purpose": "Exploratory tokenizer efficiency/roundtrip diagnostic on held-out UD Turkish BOUN development text; no tokenizer selection or training approval.",
+  "source": {
+    "repository": "UniversalDependencies/UD_Turkish-BOUN",
+    "source_url": "https://github.com/UniversalDependencies/UD_Turkish-BOUN",
+    "commit": "09521f40c90904df85524b8e0b43afba6e4c7823",
+    "license_claim": "CC BY-SA 4.0",
+    "split": "dev only; test split not downloaded or evaluated",
+    "file": "data/quarantine-ud-turkish-boun-09521f40/tr_boun-ud-dev.conllu",
+    "sha256": "b3531bb26337b3ef258796e6948d2c3469e71704613b9373cd87f341409e2d8d",
+    "sentences": 979,
+    "ud_words": 12289,
+    "utf8_bytes": 82297
+  },
+  "candidate_data": {
+    "tokenizer_files": {
+      "bpe": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "wordpiece": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "unigram": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e"
+    },
+    "sentencepiece_model_sha256": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7",
+    "hf_fit_report_sha256": "0e3e2a2401cd9c99ecf05c643c13bfa16b822585d7f62e1a780cdd787b334a6e",
+    "sentencepiece_fit_report_sha256": "f533722e6f441c2a8e8925a2708c03ac25f821858e03363cd49f204503e5326f",
+    "exact_normalized_sentence_overlap_with_corpus_splits": {
+      "corpus-20261206T192736Z:train": 0,
+      "corpus-20261206T192736Z:validation": 0,
+      "corpus-20261206T192736Z:test": 0,
+      "corpus-20261206T094310Z:train": 0,
+      "corpus-20261206T094310Z:validation": 0,
+      "corpus-20261206T094310Z:test": 0
+    }
+  },
+  "audit_script_sha256": "b24cbef7f87d6be06f0bca1a3c46eb6b2a6c29553940aaf796438cf9394d4153",
+  "versions": {
+    "tokenizers": "0.23.2",
+    "sentencepiece": "0.2.1"
+  },
+  "method": "Count sentence-level tokens and exact decode on the identical # text strings. Separately encode numeric-ID UD word forms (multiword-token range rows excluded) and group piece counts by UD morphological feature count and UPOS. This measures orthographic segmentation, not morpheme boundary accuracy or language-model quality.",
+  "results": {
+    "bpe": {
+      "vocab_size": 8000,
+      "tokenizer_sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "sentence_tokens_per_utf8_byte": 0.29772652709090247,
+      "sentence_tokens": 24502,
+      "sentence_utf8_bytes": 82297,
+      "sentence_roundtrip_failures": 0,
+      "unknown_tokens": 0,
+      "morph_feature_buckets": {
+        "0": {
+          "words": 4067,
+          "pieces": 6175,
+          "split_words": 1366,
+          "pieces_per_word": 1.5183181706417508,
+          "split_word_fraction": 0.3358741086796164
+        },
+        "1": {
+          "words": 695,
+          "pieces": 918,
+          "split_words": 154,
+          "pieces_per_word": 1.320863309352518,
+          "split_word_fraction": 0.22158273381294963
+        },
+        "2": {
+          "words": 95,
+          "pieces": 298,
+          "split_words": 95,
+          "pieces_per_word": 3.136842105263158,
+          "split_word_fraction": 1.0
+        },
+        "3+": {
+          "words": 7432,
+          "pieces": 22148,
+          "split_words": 6892,
+          "pieces_per_word": 2.980086114101184,
+          "split_word_fraction": 0.9273412271259419
+        }
+      },
+      "upos": {
+        "ADJ": {
+          "words": 807,
+          "pieces": 2060,
+          "split_words": 724,
+          "pieces_per_word": 2.5526641883519208,
+          "split_word_fraction": 0.8971499380421314
+        },
+        "ADP": {
+          "words": 249,
+          "pieces": 604,
+          "split_words": 247,
+          "pieces_per_word": 2.42570281124498,
+          "split_word_fraction": 0.9919678714859438
+        },
+        "ADV": {
+          "words": 570,
+          "pieces": 1083,
+          "split_words": 365,
+          "pieces_per_word": 1.9,
+          "split_word_fraction": 0.6403508771929824
+        },
+        "AUX": {
+          "words": 325,
+          "pieces": 487,
+          "split_words": 117,
+          "pieces_per_word": 1.4984615384615385,
+          "split_word_fraction": 0.36
+        },
+        "CCONJ": {
+          "words": 452,
+          "pieces": 538,
+          "split_words": 70,
+          "pieces_per_word": 1.1902654867256637,
+          "split_word_fraction": 0.15486725663716813
+        },
+        "DET": {
+          "words": 505,
+          "pieces": 621,
+          "split_words": 81,
+          "pieces_per_word": 1.2297029702970297,
+          "split_word_fraction": 0.1603960396039604
+        },
+        "INTJ": {
+          "words": 18,
+          "pieces": 37,
+          "split_words": 11,
+          "pieces_per_word": 2.0555555555555554,
+          "split_word_fraction": 0.6111111111111112
+        },
+        "NOUN": {
+          "words": 3715,
+          "pieces": 11112,
+          "split_words": 3561,
+          "pieces_per_word": 2.9911170928667565,
+          "split_word_fraction": 0.9585464333781964
+        },
+        "NUM": {
+          "words": 225,
+          "pieces": 388,
+          "split_words": 104,
+          "pieces_per_word": 1.7244444444444444,
+          "split_word_fraction": 0.4622222222222222
+        },
+        "PART": {
+          "words": 46,
+          "pieces": 51,
+          "split_words": 5,
+          "pieces_per_word": 1.108695652173913,
+          "split_word_fraction": 0.10869565217391304
+        },
+        "PRON": {
+          "words": 382,
+          "pieces": 796,
+          "split_words": 308,
+          "pieces_per_word": 2.0837696335078535,
+          "split_word_fraction": 0.806282722513089
+        },
+        "PROPN": {
+          "words": 766,
+          "pieces": 2556,
+          "split_words": 709,
+          "pieces_per_word": 3.3368146214099217,
+          "split_word_fraction": 0.9255874673629243
+        },
+        "PUNCT": {
+          "words": 2043,
+          "pieces": 2099,
+          "split_words": 54,
+          "pieces_per_word": 1.0274106705824768,
+          "split_word_fraction": 0.02643171806167401
+        },
+        "SCONJ": {
+          "words": 15,
+          "pieces": 19,
+          "split_words": 4,
+          "pieces_per_word": 1.2666666666666666,
+          "split_word_fraction": 0.26666666666666666
+        },
+        "VERB": {
+          "words": 2171,
+          "pieces": 7088,
+          "split_words": 2147,
+          "pieces_per_word": 3.2648549055734684,
+          "split_word_fraction": 0.988945186549977
+        }
+      }
+    },
+    "wordpiece": {
+      "vocab_size": 8000,
+      "tokenizer_sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "sentence_tokens_per_utf8_byte": 0.3016270337922403,
+      "sentence_tokens": 24823,
+      "sentence_utf8_bytes": 82297,
+      "sentence_roundtrip_failures": 0,
+      "unknown_tokens": 0,
+      "morph_feature_buckets": {
+        "0": {
+          "words": 4067,
+          "pieces": 7107,
+          "split_words": 1789,
+          "pieces_per_word": 1.7474797147774772,
+          "split_word_fraction": 0.4398819768871404
+        },
+        "1": {
+          "words": 695,
+          "pieces": 1267,
+          "split_words": 492,
+          "pieces_per_word": 1.823021582733813,
+          "split_word_fraction": 0.7079136690647482
+        },
+        "2": {
+          "words": 95,
+          "pieces": 321,
+          "split_words": 95,
+          "pieces_per_word": 3.3789473684210525,
+          "split_word_fraction": 1.0
+        },
+        "3+": {
+          "words": 7432,
+          "pieces": 24940,
+          "split_words": 7261,
+          "pieces_per_word": 3.3557588805166847,
+          "split_word_fraction": 0.9769913885898815
+        }
+      },
+      "upos": {
+        "ADJ": {
+          "words": 807,
+          "pieces": 2363,
+          "split_words": 766,
+          "pieces_per_word": 2.9281288723667904,
+          "split_word_fraction": 0.9491945477075588
+        },
+        "ADP": {
+          "words": 249,
+          "pieces": 695,
+          "split_words": 249,
+          "pieces_per_word": 2.791164658634538,
+          "split_word_fraction": 1.0
+        },
+        "ADV": {
+          "words": 570,
+          "pieces": 1308,
+          "split_words": 430,
+          "pieces_per_word": 2.294736842105263,
+          "split_word_fraction": 0.7543859649122807
+        },
+        "AUX": {
+          "words": 325,
+          "pieces": 731,
+          "split_words": 325,
+          "pieces_per_word": 2.249230769230769,
+          "split_word_fraction": 1.0
+        },
+        "CCONJ": {
+          "words": 452,
+          "pieces": 807,
+          "split_words": 336,
+          "pieces_per_word": 1.7853982300884956,
+          "split_word_fraction": 0.7433628318584071
+        },
+        "DET": {
+          "words": 505,
+          "pieces": 947,
+          "split_words": 400,
+          "pieces_per_word": 1.8752475247524751,
+          "split_word_fraction": 0.7920792079207921
+        },
+        "INTJ": {
+          "words": 18,
+          "pieces": 40,
+          "split_words": 14,
+          "pieces_per_word": 2.2222222222222223,
+          "split_word_fraction": 0.7777777777777778
+        },
+        "NOUN": {
+          "words": 3715,
+          "pieces": 12386,
+          "split_words": 3665,
+          "pieces_per_word": 3.334051144010767,
+          "split_word_fraction": 0.9865410497981157
+        },
+        "NUM": {
+          "words": 225,
+          "pieces": 428,
+          "split_words": 122,
+          "pieces_per_word": 1.9022222222222223,
+          "split_word_fraction": 0.5422222222222223
+        },
+        "PART": {
+          "words": 46,
+          "pieces": 90,
+          "split_words": 44,
+          "pieces_per_word": 1.9565217391304348,
+          "split_word_fraction": 0.9565217391304348
+        },
+        "PRON": {
+          "words": 382,
+          "pieces": 877,
+          "split_words": 332,
+          "pieces_per_word": 2.2958115183246073,
+          "split_word_fraction": 0.8691099476439791
+        },
+        "PROPN": {
+          "words": 766,
+          "pieces": 2596,
+          "split_words": 715,
+          "pieces_per_word": 3.3890339425587466,
+          "split_word_fraction": 0.933420365535248
+        },
+        "PUNCT": {
+          "words": 2043,
+          "pieces": 2155,
+          "split_words": 56,
+          "pieces_per_word": 1.0548213411649534,
+          "split_word_fraction": 0.02741067058247675
+        },
+        "SCONJ": {
+          "words": 15,
+          "pieces": 31,
+          "split_words": 15,
+          "pieces_per_word": 2.066666666666667,
+          "split_word_fraction": 1.0
+        },
+        "VERB": {
+          "words": 2171,
+          "pieces": 8181,
+          "split_words": 2168,
+          "pieces_per_word": 3.7683095347766007,
+          "split_word_fraction": 0.9986181483187471
+        }
+      }
+    },
+    "unigram": {
+      "vocab_size": 8000,
+      "tokenizer_sha256": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "sentence_tokens_per_utf8_byte": 0.31519982502399846,
+      "sentence_tokens": 25940,
+      "sentence_utf8_bytes": 82297,
+      "sentence_roundtrip_failures": 0,
+      "unknown_tokens": 0,
+      "morph_feature_buckets": {
+        "0": {
+          "words": 4067,
+          "pieces": 6548,
+          "split_words": 1414,
+          "pieces_per_word": 1.610031964593066,
+          "split_word_fraction": 0.3476764199655766
+        },
+        "1": {
+          "words": 695,
+          "pieces": 933,
+          "split_words": 166,
+          "pieces_per_word": 1.3424460431654677,
+          "split_word_fraction": 0.23884892086330936
+        },
+        "2": {
+          "words": 95,
+          "pieces": 315,
+          "split_words": 93,
+          "pieces_per_word": 3.3157894736842106,
+          "split_word_fraction": 0.9789473684210527
+        },
+        "3+": {
+          "words": 7432,
+          "pieces": 23867,
+          "split_words": 6879,
+          "pieces_per_word": 3.211383207750269,
+          "split_word_fraction": 0.9255920344456404
+        }
+      },
+      "upos": {
+        "ADJ": {
+          "words": 807,
+          "pieces": 2254,
+          "split_words": 738,
+          "pieces_per_word": 2.7930607187112764,
+          "split_word_fraction": 0.9144981412639405
+        },
+        "ADP": {
+          "words": 249,
+          "pieces": 650,
+          "split_words": 244,
+          "pieces_per_word": 2.610441767068273,
+          "split_word_fraction": 0.9799196787148594
+        },
+        "ADV": {
+          "words": 570,
+          "pieces": 1109,
+          "split_words": 341,
+          "pieces_per_word": 1.9456140350877194,
+          "split_word_fraction": 0.5982456140350877
+        },
+        "AUX": {
+          "words": 325,
+          "pieces": 497,
+          "split_words": 122,
+          "pieces_per_word": 1.5292307692307692,
+          "split_word_fraction": 0.37538461538461537
+        },
+        "CCONJ": {
+          "words": 452,
+          "pieces": 587,
+          "split_words": 111,
+          "pieces_per_word": 1.2986725663716814,
+          "split_word_fraction": 0.24557522123893805
+        },
+        "DET": {
+          "words": 505,
+          "pieces": 616,
+          "split_words": 78,
+          "pieces_per_word": 1.2198019801980198,
+          "split_word_fraction": 0.15445544554455445
+        },
+        "INTJ": {
+          "words": 18,
+          "pieces": 44,
+          "split_words": 14,
+          "pieces_per_word": 2.4444444444444446,
+          "split_word_fraction": 0.7777777777777778
+        },
+        "NOUN": {
+          "words": 3715,
+          "pieces": 11974,
+          "split_words": 3538,
+          "pieces_per_word": 3.223149394347241,
+          "split_word_fraction": 0.9523553162853298
+        },
+        "NUM": {
+          "words": 225,
+          "pieces": 410,
+          "split_words": 117,
+          "pieces_per_word": 1.8222222222222222,
+          "split_word_fraction": 0.52
+        },
+        "PART": {
+          "words": 46,
+          "pieces": 51,
+          "split_words": 5,
+          "pieces_per_word": 1.108695652173913,
+          "split_word_fraction": 0.10869565217391304
+        },
+        "PRON": {
+          "words": 382,
+          "pieces": 860,
+          "split_words": 313,
+          "pieces_per_word": 2.25130890052356,
+          "split_word_fraction": 0.819371727748691
+        },
+        "PROPN": {
+          "words": 766,
+          "pieces": 2731,
+          "split_words": 700,
+          "pieces_per_word": 3.5652741514360313,
+          "split_word_fraction": 0.9138381201044387
+        },
+        "PUNCT": {
+          "words": 2043,
+          "pieces": 2170,
+          "split_words": 71,
+          "pieces_per_word": 1.062163485070974,
+          "split_word_fraction": 0.034752814488497305
+        },
+        "SCONJ": {
+          "words": 15,
+          "pieces": 23,
+          "split_words": 4,
+          "pieces_per_word": 1.5333333333333334,
+          "split_word_fraction": 0.26666666666666666
+        },
+        "VERB": {
+          "words": 2171,
+          "pieces": 7687,
+          "split_words": 2156,
+          "pieces_per_word": 3.5407646245969597,
+          "split_word_fraction": 0.9930907415937356
+        }
+      }
+    },
+    "sentencepiece_unigram": {
+      "vocab_size": 8000,
+      "tokenizer_sha256": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7",
+      "sentence_tokens_per_utf8_byte": 0.3250786784451438,
+      "sentence_tokens": 26753,
+      "sentence_utf8_bytes": 82297,
+      "sentence_roundtrip_failures": 0,
+      "unknown_tokens": 0,
+      "morph_feature_buckets": {
+        "0": {
+          "words": 4067,
+          "pieces": 6665,
+          "split_words": 1488,
+          "pieces_per_word": 1.638800098352594,
+          "split_word_fraction": 0.36587164986476517
+        },
+        "1": {
+          "words": 695,
+          "pieces": 1007,
+          "split_words": 221,
+          "pieces_per_word": 1.4489208633093524,
+          "split_word_fraction": 0.31798561151079136
+        },
+        "2": {
+          "words": 95,
+          "pieces": 318,
+          "split_words": 94,
+          "pieces_per_word": 3.3473684210526318,
+          "split_word_fraction": 0.9894736842105263
+        },
+        "3+": {
+          "words": 7432,
+          "pieces": 24686,
+          "split_words": 6996,
+          "pieces_per_word": 3.321582346609257,
+          "split_word_fraction": 0.9413347685683531
+        }
+      },
+      "upos": {
+        "ADJ": {
+          "words": 807,
+          "pieces": 2350,
+          "split_words": 773,
+          "pieces_per_word": 2.9120198265179678,
+          "split_word_fraction": 0.9578686493184635
+        },
+        "ADP": {
+          "words": 249,
+          "pieces": 591,
+          "split_words": 231,
+          "pieces_per_word": 2.3734939759036147,
+          "split_word_fraction": 0.927710843373494
+        },
+        "ADV": {
+          "words": 570,
+          "pieces": 1180,
+          "split_words": 389,
+          "pieces_per_word": 2.0701754385964914,
+          "split_word_fraction": 0.6824561403508772
+        },
+        "AUX": {
+          "words": 325,
+          "pieces": 491,
+          "split_words": 121,
+          "pieces_per_word": 1.5107692307692309,
+          "split_word_fraction": 0.3723076923076923
+        },
+        "CCONJ": {
+          "words": 452,
+          "pieces": 594,
+          "split_words": 118,
+          "pieces_per_word": 1.3141592920353982,
+          "split_word_fraction": 0.2610619469026549
+        },
+        "DET": {
+          "words": 505,
+          "pieces": 687,
+          "split_words": 127,
+          "pieces_per_word": 1.3603960396039605,
+          "split_word_fraction": 0.2514851485148515
+        },
+        "INTJ": {
+          "words": 18,
+          "pieces": 47,
+          "split_words": 14,
+          "pieces_per_word": 2.611111111111111,
+          "split_word_fraction": 0.7777777777777778
+        },
+        "NOUN": {
+          "words": 3715,
+          "pieces": 12375,
+          "split_words": 3579,
+          "pieces_per_word": 3.3310901749663526,
+          "split_word_fraction": 0.9633916554508748
+        },
+        "NUM": {
+          "words": 225,
+          "pieces": 422,
+          "split_words": 127,
+          "pieces_per_word": 1.8755555555555556,
+          "split_word_fraction": 0.5644444444444444
+        },
+        "PART": {
+          "words": 46,
+          "pieces": 51,
+          "split_words": 5,
+          "pieces_per_word": 1.108695652173913,
+          "split_word_fraction": 0.10869565217391304
+        },
+        "PRON": {
+          "words": 382,
+          "pieces": 900,
+          "split_words": 334,
+          "pieces_per_word": 2.356020942408377,
+          "split_word_fraction": 0.8743455497382199
+        },
+        "PROPN": {
+          "words": 766,
+          "pieces": 3106,
+          "split_words": 753,
+          "pieces_per_word": 4.054830287206267,
+          "split_word_fraction": 0.9830287206266318
+        },
+        "PUNCT": {
+          "words": 2043,
+          "pieces": 2170,
+          "split_words": 71,
+          "pieces_per_word": 1.062163485070974,
+          "split_word_fraction": 0.034752814488497305
+        },
+        "SCONJ": {
+          "words": 15,
+          "pieces": 23,
+          "split_words": 4,
+          "pieces_per_word": 1.5333333333333334,
+          "split_word_fraction": 0.26666666666666666
+        },
+        "VERB": {
+          "words": 2171,
+          "pieces": 7689,
+          "split_words": 2153,
+          "pieces_per_word": 3.5416858590511286,
+          "split_word_fraction": 0.9917088899124827
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Only the development split was used; test remains held out.",
+    "The corpus carries a CC BY-SA 4.0 claim. It was used only for local evaluation; no raw text is committed or used for Umay training.",
+    "This small annotated domain is not representative of modern chat, accounting, legal documents, or general Turkish.",
+    "Morphological feature counts are not gold morpheme segmentations.",
+    "Tokenizer fitting data has unresolved upstream rights and privacy; these results do not clear it.",
+    "Compression and roundtrip do not measure downstream model quality."
+  ]
+}

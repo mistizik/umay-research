@@ -333,6 +333,21 @@ Aralıklar yalnızca sabit, daha önce incelenmiş bu Wikisource örneği ve ü�
 
 Tekrar üretim için üç rapordaki `seed` değerleri ve aynı `tokenizer_lm_pilot.py` komutu kullanılmalı; toplu rapor `summarize_tokenizer_lm_pilot.py --reports <42.json> <43.json> <44.json> --output reports/yeni-ozet.json` ile hesaplanır. Toplayıcı, experiment-script SHA-256 değerleri farklıysa raporları birleştirmeyi reddeder. Tanı verisinin exact overlap kontrolü `audit_tokenizer_diagnostic_overlap.py --probe data/wikisource-diagnostic-20261206T194251Z --model-corpus data/corpus-20261206T192736Z --fit-corpus data/corpus-20261206T094310Z --output reports/yeni-overlap.json` komutuyla yinelenebilir. Yardımcı testler: `python -m unittest -v test_tokenizer_lm_pilot.py test_summarize_tokenizer_lm_pilot.py test_audit_tokenizer_diagnostic_overlap.py`.
 
+### Türkçe biçimbirim etiketli bağımsız tokenizer tanısı — UD Turkish BOUN dev
+
+[Universal Dependencies Turkish BOUN](https://universaldependencies.org/treebanks/tr_boun/index.html) dev split'i sabit `09521f40c90904df85524b8e0b43afba6e4c7823` commit'inden alındı. Kaynak kartı CC BY-SA 4.0 beyan ediyor; veri yalnızca yerel değerlendirmede kullanıldı. **Yalnızca dev split'i** işlendi: 979 cümle, 12.289 UD sözcüğü, 82.297 UTF-8 baytı. Test split'i indirilmedi. Normalize tam cümle kesişimi, iki tokenizer-fit/model korpusundaki train/validation/test bölümlerinin tamamında sıfır bulundu.
+
+Aynı sabit dört 8k adayın ham `# text` cümleleri üzerindeki token/bayt oranları BPE 0,2977; WordPiece 0,3016; HF Unigram 0,3152; SentencePiece Unigram 0,3251 oldu. Dördü de bu split'te sıfır bilinmeyen token ve sıfır roundtrip hatası verdi. En az üç UD biçimbirim özelliği etiketli 7.432 sözcükte ortalama parça/sözcük sırasıyla BPE 2,980; WordPiece 3,356; HF Unigram 3,211; SentencePiece Unigram 3,322 idi. Bu etiket sayısı alt-sözcüklerin gerçek morfem sınırlarıyla hizalandığını göstermez; sonuç BPE'nin bu örnekte daha iyi sıkıştırıldığına dair tanısal bir sinyaldir, genel kalite veya tokenizer seçimi değildir. Fit korpusunun lisans/mahremiyet durumu da çözülmüş değildir.
+
+Ham cümleler ve sözcük biçimleri Git'e alınmaz; hash'ler ve özet sayımlar [rapordadır](ud-boun-tokenizer-audit-20261207.json). Tekrar üretmek için:
+
+```sh
+mkdir -p data/quarantine-ud-turkish-boun-09521f40
+curl -fsSL https://raw.githubusercontent.com/UniversalDependencies/UD_Turkish-BOUN/09521f40c90904df85524b8e0b43afba6e4c7823/tr_boun-ud-dev.conllu -o data/quarantine-ud-turkish-boun-09521f40/tr_boun-ud-dev.conllu
+echo 'b3531bb26337b3ef258796e6948d2c3469e71704613b9373cd87f341409e2d8d  data/quarantine-ud-turkish-boun-09521f40/tr_boun-ud-dev.conllu' | sha256sum -c -
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ps.sentencepiece ])' --command python audit_ud_tokenizers.py --output reports/yeni-ud-boun-tokenizer.json
+```
+
 
 ## 7 Aralık korpus kalite özeti
 
