@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-07",
+  "model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "gpu_total_gib": 94.97,
+  "system_ram_total_gib": 176.88,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.0",
+  "peft": "0.22.0",
+  "bitsandbytes": "0.50.2",
+  "attention_implementation": "sdpa",
+  "base_weights": "4-bit bitsandbytes checkpoint",
+  "adapter": {
+    "type": "LoRA",
+    "rank": 4,
+    "target_modules": ["q_proj", "v_proj"],
+    "trainable_parameters": 2457600
+  },
+  "activation_checkpoint_offload": true,
+  "causal_loss": "All next-token targets, computed in 128-token vocabulary-logit chunks; shifted labels.",
+  "optimizer": "AdamW, one step per probe, lr=1e-4",
+  "data": "Repeated synthetic Turkish billing sentence; not a corpus or quality evaluation.",
+  "results": [
+    {
+      "sequence_tokens": 4096,
+      "loss_tokens": 4095,
+      "loss": 0.03379771113395691,
+      "step_seconds": 1.62,
+      "peak_allocated_gib": 23.65,
+      "peak_reserved_gib": 33.81,
+      "gpu_free_after_gib": 60.48,
+      "system_ram_available_after_gib": 157.47,
+      "adapter_delta_l1": 80.47069342776376,
+      "status": "passed"
+    },
+    {
+      "sequence_tokens": 8192,
+      "loss_tokens": 8191,
+      "loss": 0.016769876703619957,
+      "step_seconds": 4.47,
+      "peak_allocated_gib": 25.6,
+      "peak_reserved_gib": 33.81,
+      "gpu_free_after_gib": 60.46,
+      "system_ram_available_after_gib": 147.26,
+      "adapter_delta_l1": 231.71591237187386,
+      "status": "passed"
+    },
+    {
+      "sequence_tokens": 16384,
+      "loss_tokens": 16383,
+      "loss": 0.008531286381185055,
+      "step_seconds": 13.08,
+      "peak_allocated_gib": 29.48,
+      "peak_reserved_gib": 33.81,
+      "gpu_free_after_gib": 60.43,
+      "system_ram_available_after_gib": 126.92,
+      "adapter_delta_l1": 230.69614818692207,
+      "status": "passed"
+    },
+    {
+      "sequence_tokens": 32768,
+      "loss_tokens": 32767,
+      "loss": 0.006234810221940279,
+      "step_seconds": 40.99,
+      "peak_allocated_gib": 37.25,
+      "peak_reserved_gib": 40.81,
+      "gpu_free_after_gib": 53.35,
+      "system_ram_available_after_gib": 86.34,
+      "adapter_delta_l1": 233.92441457509995,
+      "status": "passed"
+    },
+    {
+      "sequence_tokens": 65536,
+      "loss_tokens": 65535,
+      "loss": 0.012406998313963413,
+      "step_seconds": 144.28,
+      "peak_allocated_gib": 52.79,
+      "peak_reserved_gib": 58.31,
+      "gpu_free_after_gib": 35.69,
+      "system_ram_available_after_gib": 5.16,
+      "adapter_delta_l1": 242.86651748418808,
+      "status": "passed"
+    }
+  ],
+  "interpretation": [
+    "Each result is a single synthetic optimizer step; the adapter was updated, but there is no evidence of useful learning or answer quality.",
+    "Full-token causal-loss QLoRA is operational through 64k under activation checkpoint offload on this 95-GiB GPU.",
+    "At 64k, host RAM headroom fell to 5.16 GiB; repeating or extending this exact offload setup is not safe without changing the memory schedule.",
+    "128k full-token training was not established: its separate attempt OOMed during MLP forward before loss computation.",
+    "A base model's native 128k context does not require every fine-tuning example to be 128k. Shorter-sequence adaptation plus a separate long-context evaluation is the recommended next path, subject to confirming model/corpus suitability."
+  ],
+  "limitations": [
+    "No real training corpus, data loader, validation split, scheduler, or multi-step run.",
+    "Repeated synthetic text makes loss values incomparable across lengths and says nothing about Turkish capability.",
+    "Single GPU, one fixed LoRA setup, one model checkpoint, one seed, and no control ablation.",
+    "No validation of 128k inference after adaptation and no 8-GiB RTX 4060 fit evidence.",
+    "The G4 runtime was disconnected after the Drive notebook showed all changes saved."
+  ],
+  "next_experiment": "Use an approved small training corpus and real validation examples for short-context QLoRA; separately test native long-context inference and document-retrieval quality at increasing context lengths. Any 128k full-token training attempt requires a more memory-efficient sequence/activation schedule and fresh RAM-budget evidence."
+}
