@@ -1,0 +1,48 @@
+{
+  "observed_at_utc": "2026-12-07T16:50:39Z",
+  "dataset": "moganai/turkishfineweb2-cleaned",
+  "dataset_revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+  "local_path": "data/quarantine-fineweb2-shards-20261207",
+  "historical_audit_report": "reports/fineweb2-full-audit-20261207.json",
+  "historical_audit_state": {
+    "shards": 203,
+    "bytes": 70466784085,
+    "rows": 63260614,
+    "status": "integrity_complete"
+  },
+  "current_local_state": {
+    "manifest_present": false,
+    "parquet_files_present": 2,
+    "expected_parquet_shards": 203,
+    "expected_bytes": 70466784085,
+    "observed_parquet_bytes": 712634197,
+    "all_historical_shards_locally_available": false,
+    "filesystem_free_bytes": 34883883008,
+    "pyarrow_state": "not_installed; current schema not independently reopened",
+    "files": [
+      {
+        "file": "0000.parquet",
+        "bytes": 369110085,
+        "sha256": "da6cb55d6fea69dcde4eebde8bc36725da3c08bc1395b193fa8004d1603805c1",
+        "matches_sha256_in_historical_full_audit": true,
+        "matches_historical_size": true
+      },
+      {
+        "file": "0101.parquet",
+        "bytes": 343524112,
+        "sha256": "258fc5ca7a00921e84d7b5c80249c7da28972fc90d9d5b660f4603e2efc9ae4c",
+        "matches_sha256_in_historical_full_audit": true,
+        "matches_historical_size": true
+      }
+    ]
+  },
+  "text_retained": false,
+  "training_clearance": "not_assessed; this report checks current local availability and file SHA equality against the historical audit only",
+  "limitations": [
+    "The historical full audit is retained as evidence of a prior complete audit, but its 203 shards and manifest are not present in this local path now.",
+    "Only the two files present now were SHA-256 checked; their hashes match the historical full-audit report.",
+    "The current environment lacks PyArrow, so Parquet footers/schema were not reopened in this check.",
+    "This does not determine whether copies exist on a remote server or elsewhere.",
+    "No 4060 or storage-server connection was attempted."
+  ]
+}
