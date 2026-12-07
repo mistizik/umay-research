@@ -1,0 +1,93 @@
+{
+  "dataset": "UniversalDependencies/UD_Turkish-BOUN",
+  "revision": "09521f40c90904df85524b8e0b43afba6e4c7823",
+  "split": "test",
+  "test_file": "tr_boun-ud-test.conllu",
+  "test_file_sha256": "c7f234f6a7c1b7025f8cab9025239286836e971b653fb1dd3f266a84ac74dbeb",
+  "test_sentences": 979,
+  "normalization": "corpus.fingerprint (casefold and whitespace collapse); 5-word contiguous shingles from corpus.word_shingles",
+  "high_containment_threshold": 0.8,
+  "minimum_test_shingles_for_containment": 5,
+  "compared_corpora": {
+    "corpus-20261204T154601Z": {
+      "manifest_sha256": "945ef704adf3738f724ea022d8e644a6b9ce1dc06e5fd0406281f579dfe56064",
+      "splits": {
+        "train": {
+          "verified_documents": 1649,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.125
+        },
+        "validation": {
+          "verified_documents": 376,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        },
+        "test": {
+          "verified_documents": 328,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        }
+      }
+    },
+    "corpus-20261206T094310Z": {
+      "manifest_sha256": "8e66409bb9532e7f7452bb878cb7364114370df83404d7f816e966675f9c8fc8",
+      "splits": {
+        "train": {
+          "verified_documents": 2825,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        },
+        "validation": {
+          "verified_documents": 367,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        },
+        "test": {
+          "verified_documents": 404,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        }
+      }
+    },
+    "corpus-20261206T192736Z": {
+      "manifest_sha256": "6937244681dd4db7109c9cb7f7a2d9f3727f5139247840d24ab41bb1b904e9c9",
+      "splits": {
+        "train": {
+          "verified_documents": 1526,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        },
+        "validation": {
+          "verified_documents": 232,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        },
+        "test": {
+          "verified_documents": 140,
+          "exact_normalized_text_overlaps": 0,
+          "test_sentences_with_at_least_5_shingles": 471,
+          "high_5gram_containment_sentences": 0,
+          "maximum_sentence_containment": 0.0
+        }
+      }
+    }
+  },
+  "interpretation": "Zero exact and high 5-gram overlap is evidence only against these specific corpus files. It does not exclude paraphrase, common short phrases, source-family overlap, or contamination elsewhere.",
+  "privacy": "No test text or matched text is written to this report."
+}
