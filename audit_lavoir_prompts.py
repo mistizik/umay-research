@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize repeated Lavoir training prompts without retaining prompt text."""
+"""Summarize repeated Lavoir conversation states without retaining text."""
 import argparse
 import hashlib
 import json
@@ -11,7 +11,8 @@ from pathlib import Path
 
 def audit_file(path):
     groups = defaultdict(list)
-    prompt_evidence_groups = defaultdict(list)
+    state_evidence_groups = defaultdict(list)
+    first_message_groups = defaultdict(list)
     row_count = 0
     with path.open(encoding='utf-8') as stream:
         for line_number, line in enumerate(stream, 1):
@@ -19,24 +20,29 @@ def audit_file(path):
                 continue
             row = json.loads(line)
             try:
-                prompt = unicodedata.normalize('NFKC', row['state'][0]['text']).strip()
+                state = tuple(
+                    (message['role'], unicodedata.normalize('NFKC', message['text']).strip())
+                    for message in row['state']
+                )
+                first_message = state[0]
                 gold = row['gold']
                 target = tuple(sorted(row['target'].items()))
                 evidence = json.dumps(row['evidence'], ensure_ascii=False, sort_keys=True)
             except (KeyError, IndexError, TypeError, AttributeError) as exc:
-                raise ValueError(f'{path}:{line_number}: unexpected prompt/label schema') from exc
-            if not prompt:
-                raise ValueError(f'{path}:{line_number}: empty normalized prompt')
-            groups[prompt].append((gold, target))
-            prompt_evidence_groups[(prompt, evidence)].append((gold, target))
+                raise ValueError(f'{path}:{line_number}: unexpected state/label schema') from exc
+            if not state or any(not text for _, text in state):
+                raise ValueError(f'{path}:{line_number}: empty normalized conversation turn')
+            groups[state].append((gold, target))
+            state_evidence_groups[(state, evidence)].append((gold, target))
+            first_message_groups[first_message].append(row['kind'])
             row_count += 1
 
     repeated = [items for items in groups.values() if len(items) > 1]
-    gold_conflicts = [items for items in repeated if len({item[0] for item in items}) > 1]
-    target_conflicts = [items for items in repeated if len({item[1] for item in items}) > 1]
-    same_evidence_repeats = [items for items in prompt_evidence_groups.values() if len(items) > 1]
-    same_evidence_gold_conflicts = [items for items in same_evidence_repeats if len({item[0] for item in items}) > 1]
-    same_evidence_target_conflicts = [items for items in same_evidence_repeats if len({item[1] for item in items}) > 1]
+    gold_variants = [items for items in repeated if len({item[0] for item in items}) > 1]
+    target_variants = [items for items in repeated if len({item[1] for item in items}) > 1]
+    state_evidence_repeats = [items for items in state_evidence_groups.values() if len(items) > 1]
+    state_evidence_gold_variants = [items for items in state_evidence_repeats if len({item[0] for item in items}) > 1]
+    state_evidence_target_variants = [items for items in state_evidence_repeats if len({item[1] for item in items}) > 1]
     # These invariants catch grouping/count regressions without exposing any text.
     assert sum(map(len, groups.values())) == row_count
     assert len(repeated) <= len(groups) <= row_count
@@ -44,15 +50,17 @@ def audit_file(path):
         'file': path.name,
         'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
         'rows': row_count,
-        'unique_normalized_prompts': len(groups),
-        'repeated_prompt_groups': len(repeated),
-        'rows_in_repeated_prompt_groups': sum(map(len, repeated)),
-        'max_rows_per_prompt': max(map(len, groups.values()), default=0),
-        'repeated_prompts_with_multiple_gold_labels': len(gold_conflicts),
-        'repeated_prompts_with_multiple_target_distributions': len(target_conflicts),
-        'repeated_prompt_and_evidence_groups': len(same_evidence_repeats),
-        'same_prompt_and_evidence_groups_with_multiple_gold_labels': len(same_evidence_gold_conflicts),
-        'same_prompt_and_evidence_groups_with_multiple_target_distributions': len(same_evidence_target_conflicts),
+        'unique_normalized_full_states': len(groups),
+        'repeated_full_state_groups': len(repeated),
+        'rows_in_repeated_full_state_groups': sum(map(len, repeated)),
+        'max_rows_per_full_state': max(map(len, groups.values()), default=0),
+        'repeated_full_states_with_multiple_gold_labels': len(gold_variants),
+        'repeated_full_states_with_multiple_target_distributions': len(target_variants),
+        'repeated_full_state_and_evidence_groups': len(state_evidence_repeats),
+        'full_state_and_evidence_groups_with_multiple_gold_labels': len(state_evidence_gold_variants),
+        'full_state_and_evidence_groups_with_multiple_target_distributions': len(state_evidence_target_variants),
+        'unique_first_user_messages': len(first_message_groups),
+        'first_user_messages_reused_across_multiple_kinds': sum(len(set(kinds)) > 1 for kinds in first_message_groups.values()),
     }
 
 
@@ -64,14 +72,19 @@ def main():
     results = [audit_file(path) for path in args.files]
     report = {
         'observed_at_utc': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-        'purpose': 'Exact normalized user-prompt reuse and label-conflict screen; no prompt text or IDs retained.',
+        'purpose': 'Exact normalized full-conversation reuse and label-variation screen; no conversation text or IDs retained.',
         'audit_script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        'normalization': 'NFKC Unicode normalization followed by strip; compares state[0].text only within each input file.',
+        'normalization': 'NFKC Unicode normalization followed by strip on every turn; compares the full ordered role/text state within each input file.',
         'label_fields': ['gold', 'target'],
+        'upstream_field_semantics': {
+            'source': 'https://huggingface.co/datasets/moganai/lavoir-dialogues-tr/tree/c3131e58f600d054d07817f39920128071057d50',
+            'target': 'Exact posterior over units given evidence; the soft training target.',
+            'gold': 'The unit corresponding to the hidden ground-truth profile.'
+        },
         'files': results,
         'limitations': [
             'Only the supplied train files are included; this does not check split leakage against any held-out files.',
-            'Repeated prompt with differing labels is an ambiguity signal, not proof that a label is semantically wrong; hidden profile/evidence fields may explain some differences.',
+            'Identical full conversation states can have different gold labels because gold is the hidden profile outcome; the publisher defines target as the posterior given evidence. This audit checks that variation but does not assess semantic correctness.',
             'No human semantic review, source-rights clearance, or model-quality result is implied.'
         ]
     }
