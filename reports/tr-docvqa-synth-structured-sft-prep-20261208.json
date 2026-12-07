@@ -1,0 +1,50 @@
+{
+  "status": "prepared_candidate_not_general_document_or_OCR_training",
+  "dataset": "Ethosoft/TR-DocVQA-Synth",
+  "revision": "1f1ee4ba172c85a461fcbb62d41ddb04831f9736",
+  "dataset_license_claim": "CC BY 4.0 on pinned dataset card; source attribution retained",
+  "task_scope": "Turkish QA over structured synthetic invoice/contract/offer records; no OCR, layout, or real-document claim",
+  "inputs_sha256": {
+    "documents/train_documents.jsonl": "0d389de5400fef480c04930323e3648aa842ceffac4bf012d72c61442085305e",
+    "documents/val_documents.jsonl": "755388e4d06ea8e93f646f0818a7c6b0efe3d566c7f20135677fb973f28c0d1f",
+    "annotations/train.jsonl": "687dacf74bb27abc32e36755e6227a2f0de8dbb7974b7cb71a3eb4745c3ffa9a",
+    "annotations/val.jsonl": "58f1545001866ad1b4fae14c17a596da9b39657ae498827a44b95bbca0a6bbc8",
+    "source_records/contracts.jsonl": "52ef81ebdd7096a2d219e6b9bfb316ffdcd488b2830fb347c1e6844cada3fe6b",
+    "source_records/invoices.jsonl": "1577c988f2f0e384496a7e3fef9f036027bbcc6b0fa7b982ceb0b6e60bd38775",
+    "source_records/offers.jsonl": "2f6eb5ef14cf0a5ecbc9d93d2aac64c4fa4b17dd868efa964f4488ce8cec4ed9"
+  },
+  "selection": {
+    "seed": 43,
+    "train_documents": 1500,
+    "validation_documents": 300,
+    "qa_per_document": 2,
+    "train_type_counts": {
+      "contract": 1000,
+      "invoice": 1000,
+      "offer": 1000
+    },
+    "validation_type_counts": {
+      "contract": 200,
+      "invoice": 200,
+      "offer": 200
+    }
+  },
+  "outputs": {
+    "train.jsonl": {
+      "rows": 3000,
+      "sha256": "8b70c79f76fd1cebec872bd9b14d9c6946475391ec56ff5074209494814d2add"
+    },
+    "eval.jsonl": {
+      "rows": 600,
+      "sha256": "9993f314fbe03101412213c42aa59ece48c3131ba1d640839803a9bb7e181966"
+    }
+  },
+  "limitations": [
+    "All source data are synthetic according to the publisher.",
+    "Only train and validation annotations/documents select examples; test annotations and source rows are not passed to example construction.",
+    "Structured source records are exposed as JSON; this is not OCR or document-image reading.",
+    "Question templates are shared across public splits, and no blind test is claimed.",
+    "The upstream license is a dataset-card claim; preserve CC BY 4.0 attribution and notices.",
+    "Not a broad Turkish conversational dataset or general pretraining corpus."
+  ]
+}

@@ -18,6 +18,14 @@ def tree_sha256(path):
     return digest.hexdigest()
 
 
+def input_messages(row):
+    if "messages" in row:
+        messages = row["messages"]
+        return messages[:-1] if messages and messages[-1].get("role") == "assistant" else messages
+    return [{"role": "system", "content": row["system"]},
+            {"role": "user", "content": row["user"]}]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, help="Hugging Face model ID")
@@ -67,7 +75,10 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
         for case in cases:
-            messages = [{"role": "system", "content": case["system"]}, {"role": "user", "content": case["user"]}]
+            case_id = case.get("case_id") or case.get("question_id")
+            if not case_id:
+                raise ValueError("each input example must have a case_id or question_id")
+            messages = input_messages(case)
             template_kwargs = {"tokenize": True, "add_generation_prompt": True, "return_dict": True, "return_tensors": "pt"}
             if args.disable_thinking:
                 template_kwargs["enable_thinking"] = False
@@ -77,7 +88,7 @@ def main():
                 generated = model.generate(**batch, max_new_tokens=args.max_new_tokens, do_sample=False,
                                            pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id)
             output = tokenizer.decode(generated[0, batch["input_ids"].shape[-1]:], skip_special_tokens=True)
-            stream.write(json.dumps({"case_id": case["case_id"], "output": output, **common}, ensure_ascii=False) + "\n")
+            stream.write(json.dumps({"case_id": case_id, "output": output, **common}, ensure_ascii=False) + "\n")
     print(json.dumps({"cases": len(cases), "output": str(args.output), **common}, ensure_ascii=False))
 
 

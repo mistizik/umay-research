@@ -2,10 +2,13 @@
 """Small, reproducible Qwen3 Turkish SFT pilot for a Colab T4."""
 
 import argparse
+import hashlib
 import json
 import random
+import shutil
 import subprocess
 import time
+import zipfile
 from pathlib import Path
 
 import torch
@@ -100,31 +103,76 @@ def evaluate(model, data, pad_id, limit):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", required=True)
+    ap.add_argument("--source", type=Path)
+    ap.add_argument("--prepared-dir", type=Path,
+                    help="Use an already prepared train.jsonl/eval.jsonl pair and pinned manifest")
     ap.add_argument("--prepare-script", default="prepare_turkish_sft.py")
     ap.add_argument("--work-dir", default="/content/umay-pilot")
-    ap.add_argument("--train-limit", type=int, default=2000)
-    ap.add_argument("--eval-limit", type=int, default=1000)
+    ap.add_argument("--train-limit", type=int)
+    ap.add_argument("--eval-limit", type=int)
     ap.add_argument("--max-length", type=int, default=768)
     ap.add_argument("--eval-examples", type=int, default=64)
     args = ap.parse_args()
+    if args.train_limit is not None and args.train_limit < 1:
+        ap.error("--train-limit must be positive")
+    if args.eval_limit is not None and args.eval_limit < 1:
+        ap.error("--eval-limit must be positive")
 
     work = Path(args.work_dir)
-    prepared = work / "prepared"
-    prepared.mkdir(parents=True, exist_ok=True)
-    subprocess.run([
-        "python", args.prepare_script, args.source, str(prepared),
-        "--train-limit", str(args.train_limit), "--eval-limit", str(args.eval_limit),
-        "--expected-sha256", "95e27dd45dfba11b91f467c901078054c5dc0dc95c38a6d64a7c99e4e48b5b3b",
-    ], check=True)
+    if args.source and args.prepared_dir:
+        ap.error("choose --source or --prepared-dir, not both")
+    prepared_manifest = None
+    if args.prepared_dir:
+        prepared = args.prepared_dir
+        manifest_path = prepared / "manifest.json"
+        if not manifest_path.is_file():
+            ap.error("--prepared-dir must contain manifest.json, train.jsonl and eval.jsonl")
+        prepared_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for name in ("train.jsonl", "eval.jsonl"):
+            path = prepared / name
+            expected = prepared_manifest.get("outputs", {}).get(name, {}).get("sha256")
+            if not path.is_file() or not expected or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                ap.error(f"prepared data missing or hash mismatch: {name}")
+        provenance = {
+            "dataset": prepared_manifest.get("dataset"),
+            "revision": prepared_manifest.get("revision"),
+            "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+            "train_sha256": prepared_manifest["outputs"]["train.jsonl"]["sha256"],
+            "eval_sha256": prepared_manifest["outputs"]["eval.jsonl"]["sha256"],
+            "license_claim": prepared_manifest.get("dataset_license_claim"),
+        }
+        default_train_limit = prepared_manifest["outputs"]["train.jsonl"]["rows"]
+        default_eval_limit = prepared_manifest["outputs"]["eval.jsonl"]["rows"]
+    else:
+        if not args.source:
+            ap.error("provide either --source or --prepared-dir")
+        prepared = work / "prepared"
+        prepared.mkdir(parents=True, exist_ok=True)
+        subprocess.run([
+            "python", args.prepare_script, str(args.source), str(prepared),
+            "--train-limit", str(args.train_limit if args.train_limit is not None else 2000),
+            "--eval-limit", str(args.eval_limit if args.eval_limit is not None else 1000),
+            "--expected-sha256", "95e27dd45dfba11b91f467c901078054c5dc0dc95c38a6d64a7c99e4e48b5b3b",
+        ], check=True)
+        provenance = {
+            "dataset": DATASET,
+            "revision": DATASET_REVISION,
+            "source_sha256": "95e27dd45dfba11b91f467c901078054c5dc0dc95c38a6d64a7c99e4e48b5b3b",
+        }
+        default_train_limit, default_eval_limit = 2000, 1000
+
+    train_limit = args.train_limit if args.train_limit is not None else default_train_limit
+    eval_limit = args.eval_limit if args.eval_limit is not None else default_eval_limit
+    if train_limit < 1 or eval_limit < 1:
+        ap.error("train/eval limits must be positive")
 
     random.seed(42)
     torch.manual_seed(42)
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=MODEL_REVISION)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
-    train = encode_rows(read_jsonl(prepared / "train.jsonl", args.train_limit), tokenizer, args.max_length)
-    evaluation = encode_rows(read_jsonl(prepared / "eval.jsonl", args.eval_limit), tokenizer, args.max_length)
+    train = encode_rows(read_jsonl(prepared / "train.jsonl", train_limit), tokenizer, args.max_length)
+    evaluation = encode_rows(read_jsonl(prepared / "eval.jsonl", eval_limit), tokenizer, args.max_length)
 
     model = AutoModelForCausalLM.from_pretrained(
         MODEL, revision=MODEL_REVISION, torch_dtype=torch.float16,
@@ -171,14 +219,19 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(output, safe_serialization=True)
     tokenizer.save_pretrained(output)
+    if (prepared / "DATASET-NOTICE.txt").is_file():
+        shutil.copyfile(prepared / "DATASET-NOTICE.txt", work / "DATASET-NOTICE.txt")
+    if prepared_manifest is not None:
+        shutil.copyfile(prepared / "manifest.json", work / "dataset-manifest.json")
     report = {
         "status": "pilot_sft_complete",
         "base_model": MODEL,
         "base_revision": MODEL_REVISION,
         "base_license": "Apache-2.0; upstream license and notices retained; this adapter does not replace it",
-        "dataset": DATASET,
-        "dataset_revision": DATASET_REVISION,
-        "source_sha256": "95e27dd45dfba11b91f467c901078054c5dc0dc95c38a6d64a7c99e4e48b5b3b",
+        "dataset": provenance["dataset"],
+        "dataset_revision": provenance["revision"],
+        "source_sha256": provenance.get("source_sha256"),
+        "dataset_provenance": provenance,
         "train_rows_tokenized": len(train), "eval_rows_tokenized": len(evaluation),
         "max_length": args.max_length, "gradient_accumulation": accum,
         "optimizer_steps": steps, "train_loss_mean": sum(losses) / len(losses),
@@ -188,7 +241,21 @@ def main():
                         "Synthetic source; no human review or factual evaluation.",
                         "Same-source validation subset measures masked loss only, not conversational quality."],
     }
-    (work / "pilot-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report_path = work / "pilot-report.json"
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    archive_path = work / "umay-sft-adapter.zip"
+    with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in sorted(output.rglob("*")):
+            if file.is_file():
+                archive.write(file, Path("adapter") / file.relative_to(output))
+        archive.write(report_path, report_path.name)
+        if (work / "DATASET-NOTICE.txt").is_file():
+            archive.write(work / "DATASET-NOTICE.txt", "DATASET-NOTICE.txt")
+        if (work / "dataset-manifest.json").is_file():
+            archive.write(work / "dataset-manifest.json", "dataset-manifest.json")
+    archive_sha256 = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    print(json.dumps({"adapter_archive": str(archive_path), "bytes": archive_path.stat().st_size,
+                      "sha256": archive_sha256}, ensure_ascii=False), flush=True)
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
 
 

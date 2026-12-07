@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from generate_umay_chat_predictions import tree_sha256
+from generate_umay_chat_predictions import input_messages, tree_sha256
 from umay_chat_eval import check, score
 
 
@@ -39,6 +39,11 @@ class UmayChatEvalTest(unittest.TestCase):
             self.assertEqual(tree_sha256(root), first)
             (root / "b").write_text("two", encoding="utf-8")
             self.assertNotEqual(tree_sha256(root), first)
+
+    def test_generation_drops_reference_assistant_answer(self):
+        row = {"messages": [{"role": "user", "content": "Soru?"},
+                            {"role": "assistant", "content": "ALTIN CEVAP"}]}
+        self.assertEqual(input_messages(row), [{"role": "user", "content": "Soru?"}])
 
 
 if __name__ == "__main__":

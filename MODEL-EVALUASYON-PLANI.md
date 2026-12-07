@@ -31,6 +31,10 @@ Kaynak durumu ve lisanslarla ilgili bulgular [KAYNAKLAR.md](KAYNAKLAR.md#türkç
 
 Bu küçük, yayımlanmış duman testi genel kalite benchmark'ı değildir: bazı kelime/format kontrolleri false positive/negative üretebilir, doğal dil yeterliğini ve belge kanıtının anlamsal desteğini ölçmez; tüm çıktılarda insan incelemesi gerekir. Eğitim verisi veya istem ayarı seçmek için kullanılmamalı ve bu setin puanıyla yayın iddiası kurulmamalıdır. 8 Aralık pilotunun örnek çıktıları bu testten önce alınmış olduğundan geriye dönük puan üretmedim.
 
+### Yapılandırılmış belge kaydı pilotu
+
+`prepare_tr_docvqa_sft.py` sabit TR-DocVQA-Synth train split'inden 3.000, ayrı validation split'inden 600 JSON kayıt QA'sı hazırlar; seçilen yanıtlar source-record değerlerine eşleştirilir. Ham dosyalar Git dışındaki `data/quarantine-trdocvqa-structured-sft-20261208-final/` karantinada, giriş ve örnek karmaları [hazırlık raporunda](reports/tr-docvqa-synth-structured-sft-prep-20261208.json) bulunur. Bu pilot OCR/görsel belge anlama çalışması değildir. Deneme komutu: `python train_umay_sft_pilot.py --prepared-dir data/quarantine-trdocvqa-structured-sft-20261208-final --work-dir /content/umay-docpilot --max-length 2048`; eğitim betiği varsayılan olarak manifestteki 3.000/600 örneği alır. Tahminleri aynı `eval.jsonl` ile üretip `score_tr_docvqa_sft.py` üzerinden belge türü/alan bazında karşılaştır. Bu, Qwen3-0.6B FP16-LoRA kısa bir geliştirme adımıdır; 8 GB/12B eğitimi veya geniş sohbet kalitesini kanıtlamaz.
+
 ## Fatrocu için gereken ürün testleri
 
 Test belgeleri her biri tek bir değişmez kimlik ve altın cevapla saklanan, sentetik veya kullanımı açıkça izinli örneklerden kurulmalı. Başlangıç görevleri:
