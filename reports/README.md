@@ -4,6 +4,10 @@
 
 Hugging Face API'sindeki sabit beş alt-depo toplam 344 dosya ve 262,345 GB bildiriyor; ana koleksiyon deposu aynı verilerin bir kısmını kopyaladığı için ayrıca eklenmedi. Kartın 246,5 GB iddiası ile güncel manifest toplamı arasındaki fark açıkta. CC BY-SA 4.0 kart etiketi, upstream kaynak izinleri, mahremiyet, kalite veya Umay ağırlıklarının dağıtım koşulları için onay sayılmıyor. [Makinece okunur tarama](bellaturca-source-screen-20261207.json); indirme ve eğitim onayı verilmedi.
 
+## Türkçe eğitim kaynağı kısa listesi — 7 Aralık 2026
+
+BellaTurca geniş ön-eğitim adayı, Cosmos daha küçük genel web derlemi ve MoganAI sentetik belge seti belge/OCR uyarlama adayı olarak ayrıldı. FineWeb-2 Categorized kartında API lisans alanı bulunmadığından bekletildi. Tüm kaynaklar için revision, dosya boyutu, rol, iddialar ve açık kalite/hak kapıları [raporda](turkish-corpus-shortlist-20261207.json); hiçbiri bu taramada indirilmedi veya eğitime onaylanmadı.
+
 ## Resmî mevzuat kaynağı — UYAP API tek kayıt tanısı — 7 Aralık 2026
 
 Adalet Bakanlığının kamuya açık UYAP Mevzuat arayüzünün kullandığı uç noktalarla bir mevzuat türü listesi, 5018 sayılı Kanun araması ve aynı tek belge için iki içerik isteği yapıldı. Belge metni saklanmadı. Sürüm ve hash bilgisi, kaynak/izin sınırı ve açık riskler [raporda](uyap-mevzuat-api-screen-20261207.json) kayıtlıdır. Bu aday mevzuat metniyle sınırlıdır; içtihat/veri tabanı veya hizmet şartlarının izni çözülmedi ve eğitim onayı verilmedi.

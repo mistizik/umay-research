@@ -28,6 +28,14 @@ Kartın kendi tablosu toplamı 105.157.983 kayıt, 246,5 GB ve 30,89 milyar keli
 
 **Karar:** Şimdilik hiçbir BellaTurca shard'ı indirilmedi veya mevcut tokenizer/model korpusuna eklenmedi. CC BY-SA 4.0'ın ticari kullanım ve türev koşulları ile Mistizik'in planlanan özel lisansının veri türevleri, tokenizer dosyaları ve model ağırlıklarına nasıl uygulanacağı bağımsızca netleştirilmeden yayımlama kararı verilmemeli. Sonraki teknik taramada alt-repo commit'leri, gerçek dosya boyutları/hash'leri, shard metadata'sı ve seçilmiş örneklerin mahremiyet/tekrar sinyalleri kaydedilmeli; kapsamlı tarama ve hak incelemesi olmadan "temiz" veya "izinli" etiketi konmamalı.
 
+## İkinci geçiş: daha küçük genel derlem ve belge görevi verisi — 7 Aralık 2026
+
+Sabit Hugging Face API revizyonlarında [Cosmos Turkish Corpus](https://huggingface.co/datasets/ytu-ce-cosmos/Cosmos-Turkish-Corpus-v1.0) 22,83 GB / 9,08 milyon satır ve CC BY 4.0 etiketi gösteriyor; kart yaklaşık 15 milyar token iddia ediyor, fakat URL tekrarlarının ötesinde metin-içi tekrar filtresinin gerekebileceğini açıkça söylüyor. Web/forum/haber/Wikipedia kaynaklarının hakları, mahremiyet ve tekrarları kontrol edilmeden eğitime alınmamalı.
+
+[MoganAI Turkish Synthetic Documents](https://huggingface.co/datasets/moganai/turkish-synthetic-documents) 23,27 GB, 200 bin sentetik belge ve 10 şablon bildiriyor; kartta metin, yapılandırılmış alanlar, QA ve sentetik görseller bulunuyor. Bu, genel dil ön-eğitim miktarı değil, OCR/belge-anlama için özel gözetimli uyarlama adayıdır. Kart tek train bölümü ve düşük şablon çeşitliliği bildiriyor; bölme kimlikteki tohuma göre yapılmalı ve testte görülmemiş şablonlar tutulmalı. Sentetik iddiaları ve içerik güvenliği bağımsız doğrulanmadı.
+
+[FineWeb-2 Turkish Categorized](https://huggingface.co/datasets/altaidevorg/fineweb-2-turkish-categorized) çok büyük bir web adayıdır, ancak taramadaki API kart lisansı boştu ve açıklaması kaynak/izin ayrıntısı vermiyordu; bu nedenle şimdilik bekletildi. Sabit revizyonlar, boyutlar ve eleme nedenleri [aday kısa listesi raporunda](reports/turkish-corpus-shortlist-20261207.json) yer alıyor. Hiçbiri bu geçişte indirilmedi veya eğitim için onaylanmadı.
+
 ## Tokenizer için başlangıç kaynakları
 
 - [Wikimedia Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia): Türkçe ve İngilizce `20231101` sürüm konfigürasyonları. Dataset kartındaki lisans etiketleri CC BY-SA 3.0 ve GFDL; kaynak şartları ve atıflar belge düzeyinde ayrıca değerlendirilmelidir.

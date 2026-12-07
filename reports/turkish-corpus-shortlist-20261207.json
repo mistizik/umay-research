@@ -1,0 +1,59 @@
+{
+  "observed_at_utc": "2026-12-07",
+  "source": "Hugging Face public dataset cards and API metadata; no new corpus payload downloaded",
+  "shortlist": [
+    {
+      "repo": "turkish-nlp-suite/BellaTurca",
+      "revision": "05097c1469d4c96780bdd18ec64c7948d9ecf771",
+      "license_tag": "cc-by-sa-4.0",
+      "role": "broad Turkish pretraining/tokenizer candidate",
+      "component_repositories": 5,
+      "component_files": 344,
+      "component_bytes": 262344950235,
+      "screen": "Hold before download/training pending upstream rights, privacy, quality, benchmark-overlap, and distribution-license review. Component totals and revisions are in bellaturca-source-screen-20261207.json."
+    },
+    {
+      "repo": "ytu-ce-cosmos/Cosmos-Turkish-Corpus-v1.0",
+      "revision": "8c9a64084b6cc2665462971d860d599b574d82ea",
+      "license_tag": "cc-by-4.0",
+      "last_modified": "2025-12-02T15:05:34Z",
+      "data_files": 114,
+      "bytes": 22825493949,
+      "card_claimed_rows": 9075453,
+      "card_claimed_tokens": "about 15 billion",
+      "role": "smaller broad Turkish pretraining candidate",
+      "screen": "Card says sources include Turkish websites, forums, news, and Wikipedia; URL-based dedup was used and additional content-level dedup/filtering may be needed. The CC BY 4.0 tag does not establish upstream authorization for all included pages. Keep out of training until a pinned content sample, dedup/privacy scan, and source-rights review are complete."
+    },
+    {
+      "repo": "moganai/turkish-synthetic-documents",
+      "revision": "d1841c6012f63654f783f7f35ec7e5ee71ce57b8",
+      "license_tag": "cc-by-4.0",
+      "last_modified": "2026-10-11T20:51:53Z",
+      "data_files": 100,
+      "bytes": 23273478964,
+      "card_claimed_rows": 200000,
+      "card_claimed_templates": 10,
+      "card_claimed_qa_pairs": 884000,
+      "role": "document/OCR supervised adaptation candidate; not general language pretraining",
+      "screen": "Card describes generated receipt, invoice, form, petition, letter, menu, label, and notice images with paired text/fields/QA. It says one train split only, low template diversity, and no real documents; split by stable ID seed before any use and keep a separate held-out template/source test. These claims have not been independently checked."
+    },
+    {
+      "repo": "altaidevorg/fineweb-2-turkish-categorized",
+      "revision": "6882f33dee05845c370d29179cc1fda92a85a2f4",
+      "license_tag": null,
+      "data_files": 8982,
+      "bytes": 177374789149,
+      "card_claimed_rows": 87964933,
+      "role": "hold; potentially large categorized web corpus",
+      "screen": "The Hub API exposes no license tag and the short card text does not state licensing or detailed provenance. Do not download for training until the owner supplies licensing, upstream lineage, and curation details."
+    }
+  ],
+  "decision": "No newly screened source was downloaded or approved for model/tokenizer training in this pass. Prioritize rights and privacy review before storage-intensive ingestion.",
+  "limitations": [
+    "File sizes come from Hub API manifests and are not local download, decompression, or integrity checks.",
+    "Dataset card claims are not independently verified; no full content or complete source terms were inspected.",
+    "License tags do not settle rights in source material or downstream model-weight distribution.",
+    "The synthetic document source is a specialized OCR/document task dataset and should not be counted as ordinary pretraining text volume.",
+    "No benchmark overlap, PII, deduplication, language-purity, or quality scan was performed for these candidates in this pass."
+  ]
+}
