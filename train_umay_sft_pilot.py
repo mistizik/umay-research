@@ -44,13 +44,18 @@ def encode_rows(rows, tokenizer, max_length):
             prompt = prompt["input_ids"]
         if isinstance(full, dict):
             full = full["input_ids"]
-        if full[:len(prompt)] != prompt:
-            raise ValueError("user-turn template is not an exact prefix of full conversation")
-        if len(prompt) >= max_length:
+        boundary = 0
+        while boundary < min(len(prompt), len(full)) and prompt[boundary] == full[boundary]:
+            boundary += 1
+        # Qwen3 adds a template-only newline after the final message in a
+        # standalone prompt; tolerate at most two suffix tokens, never a body mismatch.
+        if boundary < len(prompt) - 2:
+            raise ValueError(f"user-turn template diverges inside the prompt at token {boundary}/{len(prompt)}")
+        if boundary >= max_length:
             continue
         ids = torch.tensor(full[:max_length], dtype=torch.long)
         labels = ids.clone()
-        labels[:len(prompt)] = -100
+        labels[:boundary] = -100
         if not (labels != -100).any():
             continue
         encoded.append((ids, labels))
