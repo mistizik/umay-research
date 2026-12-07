@@ -339,6 +339,18 @@ Ek Türkçe kaynak kartı taramasında Mogan Turkish Web, tascib/turkish-instruc
 
 Denetim kodu [audit_number_words.py](../audit_number_words.py) içindedir. Sabit revizyondaki `data/validation-00000-of-00001.parquet` dosyasını [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli) ile indirdikten sonra `pyarrow` ortamında kodu Parquet yolu ve boş/yeni bir `--output` rapor yolu ile çalıştırın; beklenen Parquet SHA-256 uyuşmazsa işlem durur. Kod veri üreticisini çağırmaz, yalnızca validation bölümünü okur ve ham satırları rapora çıkarmaz.
 
+Train bölümü ayrıca sabit revizyondaki on Parquet shard'ının tamamında denetlendi ([rapor](turkish-number-words-train-audit-20261207.json)): 980.000/980.000 satır bağımsız sayı-yazım kuralıyla eşleşti; kaynak/provenance ve split hatası, yinelenen sayı/ID/parmak izi bulunmadı. Her shard için beklenen SHA-256 kodda sabittir. Revizyonun yayıncı [LICENSE](https://huggingface.co/datasets/GoktugD/turkish-number-words-1m/blob/fdec892eebeb53dfed389018f46c0b12b1d270f9/LICENSE) ve [PROVENANCE](https://huggingface.co/datasets/GoktugD/turkish-number-words-1m/blob/fdec892eebeb53dfed389018f46c0b12b1d270f9/PROVENANCE.md) dosyaları CC0-1.0 ve sentetik kural tabanlı üretim beyan ediyor. Bu, yalnızca sayıdan yazıya görevi için eğitim adayıdır; genel Türkçe, muhasebe para değerleri veya modelde öğrenme başarısı kanıtı değildir. Validation artık bağımsız benchmark olarak kullanılmamalı; upstream test split'i indirilmedi.
+
+Tekrarlanabilir indirme ve denetim:
+
+```sh
+hf download GoktugD/turkish-number-words-1m --repo-type dataset --revision fdec892eebeb53dfed389018f46c0b12b1d270f9 --include 'data/train-*.parquet' --local-dir data/cache/turkish-number-words-1m-fdec892
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python312.withPackages (ps: [ ps.pyarrow ])' --command python audit_number_words.py --split train data/cache/turkish-number-words-1m-fdec892/data/train-*.parquet --output reports/yeni-train-denetimi.json
+python -m unittest -v test_audit_number_words.py
+```
+
+Audit yalnızca toplu sayıları, fingerprint özetini ve dosya hash'lerini kaydeder; örnek metinleri rapora yazmaz. `--output` yeni bir dosya yolu olmalıdır. Ham Parquet dosyaları git dışı önbellekte kalır.
+
 ODC-By lisansının veritabanı haklarıyla sınırlı olabileceği, tek tek sayfa içeriklerini ve mahremiyet haklarını otomatik olarak lisanslamadığı; Common Crawl şartlarının kaynak site şartlarının geçerli olabileceğini söylediği ayrıca belgelendi. Bu nedenle derleme kartındaki ODC-By etiketi tek başına model eğitimi/yayımı için izin sayılmıyor; [kaynak incelemesi](../KAYNAKLAR.md) ayrıntıları içeriyor.
 
 ### Türkçe tarih-saat test bölümü denetimi — 7 Aralık 2026

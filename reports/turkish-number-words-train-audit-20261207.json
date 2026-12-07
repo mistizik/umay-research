@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-07",
+  "dataset": "GoktugD/turkish-number-words-1m",
+  "hub_revision": "fdec892eebeb53dfed389018f46c0b12b1d270f9",
+  "publisher_license_claim": "CC0-1.0 in the pinned LICENSE file; inspected separately from the dataset card.",
+  "publisher_provenance_claim": "Synthetic rule-based rows; pinned PROVENANCE says rows are not derived from real-user content or third-party corpora.",
+  "reviewed_source_file_sha256": {
+    "LICENSE": "f84bd7ff452ae783695d45370c97a130c69a853c19decfb65f15206a8d28d445",
+    "PROVENANCE.md": "f5ef835d1ad3138e43e7587ef0ca380bb852177393f52c020afbb3e9ef7b72d3"
+  },
+  "split": "train",
+  "files": [
+    {
+      "file": "train-00000-of-00010.parquet",
+      "bytes": 4653380,
+      "sha256": "da3b4c7f8013a4cfd8f1cf4cf847ce35db370293f70570fde32a697f6519e0eb",
+      "rows": 100000
+    },
+    {
+      "file": "train-00001-of-00010.parquet",
+      "bytes": 4650774,
+      "sha256": "035008ade3b02281629d6558abf553eabc614fdeb906d9269b9b700cccb32b33",
+      "rows": 100000
+    },
+    {
+      "file": "train-00002-of-00010.parquet",
+      "bytes": 4653285,
+      "sha256": "c8c54755f4115ea69f0ece5111666a1ea51940f84a4fa019495a227635f53130",
+      "rows": 100000
+    },
+    {
+      "file": "train-00003-of-00010.parquet",
+      "bytes": 4653325,
+      "sha256": "61e77c5f40fcfc70ab6703336e5ddc3e652a6275aca69fa3ce9f675f22d23022",
+      "rows": 100000
+    },
+    {
+      "file": "train-00004-of-00010.parquet",
+      "bytes": 4651552,
+      "sha256": "d95a0a5ea7a06432c66f9846eced7a56058a9f0bfdef729812dff0ab3dd14846",
+      "rows": 100000
+    },
+    {
+      "file": "train-00005-of-00010.parquet",
+      "bytes": 4647975,
+      "sha256": "820d86ec1c462f9354f1381a77b8d3c5926cbab5a501fae8d7aaebb8f8c90ba0",
+      "rows": 100000
+    },
+    {
+      "file": "train-00006-of-00010.parquet",
+      "bytes": 4646402,
+      "sha256": "66841ccfd6a168006eb26c265f8bdefe48b0de7013b51df5afe83cbb7e002e97",
+      "rows": 100000
+    },
+    {
+      "file": "train-00007-of-00010.parquet",
+      "bytes": 4649108,
+      "sha256": "8909cfe40a9b6f409569d97b9bcaedd74823916955c664e76d9e58c7509f3c69",
+      "rows": 100000
+    },
+    {
+      "file": "train-00008-of-00010.parquet",
+      "bytes": 4650580,
+      "sha256": "dd4732f006b51407f7e747d7c4f630350194ac4392ea91f3085e2849801ef360",
+      "rows": 100000
+    },
+    {
+      "file": "train-00009-of-00010.parquet",
+      "bytes": 3716096,
+      "sha256": "3e5d4616edf4c82a28cccbf6af693fd6301add6396f531994fcd2dc2bf51f1b3",
+      "rows": 80000
+    }
+  ],
+  "pyarrow_version": "24.0.0",
+  "rows": 980000,
+  "unique_numbers": 980000,
+  "number_min": 0,
+  "number_max": 999997,
+  "ordered_record_fingerprints_sha256": "3ea9ef084099007da35a0b2f9658589505f996f21ff602c1490d1cc1e957bebf",
+  "provenance_errors": 0,
+  "split_errors": 0,
+  "independent_rule_check": "Python integer-to-Turkish words implementation for 0..999999; not copied from dataset generator.",
+  "exact_matches": 980000,
+  "mismatch_count": 0,
+  "mismatch_examples": [],
+  "audit_status": "passed",
+  "interpretation": "All train targets match the independent conversion rule.",
+  "limitations": "Narrow synthetic task only; no evidence for general Turkish, chat, currency/decimals, contextual inflection, or model learning. The validation split was already audited separately; the upstream test split remains untouched."
+}
