@@ -4,9 +4,10 @@
   "purpose": "Attempt one-step 4-bit QLoRA under an approximately 8 GiB allocator cap on one GPU; assess fit only.",
   "model": {
     "id": "Qwen/Qwen3.5-9B-Base",
-    "revision_pinned": false,
+    "revision_pinned": true,
     "checkpoint_download_size_displayed": "19.3 GB",
-    "quantization": "bitsandbytes NF4, double quantization, BF16 compute"
+    "quantization": "bitsandbytes NF4, double quantization, BF16 compute",
+    "revision": "68c46c4b3498877f3ef123c856ecfde50c39f404"
   },
   "runtime": {
     "python": "3.13.16",
@@ -22,27 +23,39 @@
     "gpu_used": 0,
     "reported_total_gib_per_gpu": 14.56,
     "reported_free_gib_before_load_on_gpu_0": 14.46,
-    "allocator_fraction_on_gpu_0": 0.49,
-    "allocator_cap_gib_on_gpu_0": 7.14
+    "allocator_fraction_on_gpu_0": 0.5494505494505494,
+    "allocator_cap_gib_on_gpu_0": 8.0
   },
   "attempt": {
     "status": "failed_before_model_load_completed",
     "failure_stage": "bitsandbytes NF4 weight conversion while loading model",
-    "oom_request_mib": 24,
-    "process_memory_in_use_gib_at_oom": 7.23,
-    "pytorch_allocated_gib_at_oom": 7.09,
+    "oom_request_gib": 3.79,
+    "process_memory_in_use_gib_at_oom": 7.33,
+    "pytorch_allocated_gib_at_oom": 7.12,
+    "pytorch_reserved_unallocated_mib_at_oom": 96.74,
+    "peak_pytorch_allocated_gib": 7.19,
+    "peak_pytorch_reserved_gib": 7.22,
     "sequence_length_requested": 256,
     "sequence_length_reached": false,
     "lora_attached": false,
     "optimizer_step_run": false,
     "loss_observed": false,
-    "model_load_elapsed_seconds": 188.697,
-    "gpu_session_stopped_after_attempt": true
+    "elapsed_seconds": 142.39,
+    "gpu_session_stopped_after_attempt": true,
+    "session_stopped_verified_in_ui": true
   },
   "limitations": [
-    "The 8 GiB target was approximated with a PyTorch allocator cap on a 14.56 GiB T4, not tested on the RTX 4060 itself.",
-    "The second T4 was not used; multi-GPU sharding and CPU offload were not tested.",
-    "The model revision was not pinned, so this run is not fully reproducible from the report alone.",
-    "This is a memory-fit failure for this loading path and cap, not evidence about Turkish quality or the model's feasibility with more memory or offload."
-  ]
+    "The 8 GiB target was simulated with a PyTorch allocator cap on a 14.56 GiB Tesla T4, not tested on the RTX 4060 itself.",
+    "Only GPU 0 was used; the second T4, sharding, CPU offload, alternative quantized loaders, and other model architectures were not tested.",
+    "This is a model-load memory-fit failure for this pinned checkpoint and software path, not evidence about Turkish quality or feasibility with more memory or a different loading path."
+  ],
+  "prior_exploratory_attempt": {
+    "allocator_cap_gib": 7.14,
+    "model_revision_pinned": false,
+    "oom_request_mib": 24,
+    "process_memory_in_use_gib_at_oom": 7.23,
+    "pytorch_allocated_gib_at_oom": 7.09,
+    "elapsed_seconds": 188.697,
+    "note": "Earlier exploratory run retained for history; the exact 8-GiB result above is the primary conclusion."
+  }
 }

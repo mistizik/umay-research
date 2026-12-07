@@ -288,9 +288,9 @@ Kaggle'daki [T4×2 BF16 kontrolü](kaggle-t4x2-bf16-20261207.json) iki kartı ve
 
 ### Qwen3.5-9B-Base QLoRA bellek denemesi — 7 Aralık 2026
 
-Kaggle T4×2 ortamında tek T4'te BF16 compute/NF4 double-quant QLoRA yüklemesi denendi. 14,56 GiB kartın PyTorch allocator'ı %49 ile (yaklaşık 7,14 GiB) sınırlandı. 19,3 GB checkpoint indirildi; model ağırlıkları 4-bit'e dönüştürülürken süreç yaklaşık 7,23 GiB kullanımda ek 24 MiB ayıramayıp OOM verdi. Model ve LoRA kurulumu tamamlanmadığından forward/backward veya optimizer adımı çalışmadı. [Rapor](kaggle-qwen35-9b-qlora-8gicap-20261207.json), Kaggle oturumunun deneme sonrası kapatıldığını da kaydeder.
+Kaggle T4×2 ortamında yalnızca GPU0 kullanıldı. İlk keşif koşusu 7,14 GiB allocator sınırında OOM oldu; ardından koşu temizlenip 8,00 GiB tam sınıra çıkarıldı ve model revizyonu `68c46c4b3498877f3ef123c856ecfde50c39f404` olarak sabitlendi. İkinci koşuda NF4 double-quant/BF16 model yüklemesi sırasında 3,79 GiB ek tahsis isteği OOM verdi; süreç yaklaşık 7,33 GiB kullanımdaydı ve PyTorch tepe ayrılmış belleği 7,19 GiB oldu. LoRA kurulumu, forward/backward ve optimizer adımı çalışmadı. İki koşu da [raporda](kaggle-qwen35-9b-qlora-8gicap-20261207.json) ayrı tutulmuştur.
 
-Bu, 8 GB hedefin simülasyonudur; gerçek RTX 4060 testi değildir. Model sürümü sabitlenmedi; ikinci T4, CPU offload, alternatif 4-bit yükleyici ve daha küçük temel modeller denenmedi. Sonuç bu checkpoint/yükleme biçiminin 7,14 GiB sınırda sığmadığını gösterir; model kalitesi veya daha fazla bellekle eğitim mümkünlüğü hakkında sonuç çıkarmaz.
+Bu, 14,56 GiB T4 üzerinde PyTorch allocator ile simüle edilmiş 8 GiB sınırdır; gerçek RTX 4060 testi değildir. Başarısız yükleme bu yazılım yolunda 9B'nin bu sınıra sığmadığını gösterir; model kalitesi veya offload/başka yükleyiciyle daha fazla bellek kullanma ihtimali hakkında sonuç çıkarmaz. Kaggle oturumunun kapalı olduğu UI'da doğrulandı.
 
 ### Qwen3.5-4B-Base parçalı-loss QLoRA sınaması — 7 Aralık 2026
 
