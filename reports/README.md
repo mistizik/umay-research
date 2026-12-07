@@ -100,6 +100,25 @@ Deneyi tekrar etmek için `sentencepiece` ve `protobuf` içeren Nix ortamında a
 nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.sentencepiece ps.protobuf ])' --command python sentencepiece_unigram_repro.py --corpus data/corpus-20261206T094310Z --output-dir data/sentencepiece-unigram-repro-rerun --report reports/sentencepiece-unigram-seeded-repro-rerun.json --seed 42
 ```
 
+### Four tokenizer backend validation comparison
+
+[Karşılaştırma raporu](tokenizer-backends-sentencepiece-validation-20261207.json), 2.825 aynı train kaydı ve 367 validation belgesi üzerinde üç Hugging Face adayıyla seeded SentencePiece Unigram'ı 8.000 parçalık sözlük sınırında ölçer. Bütün adaylarda bu örnekte bilinmeyen token ve tam geri dönüş hatası sıfırdı.
+
+| Tokenizer | Türkçe token / bayt | Türkçe token sayısı | İngilizce token / bayt | İngilizce token sayısı |
+|---|---:|---:|---:|---:|
+| BPE | 0,2866 | 34.945 | 0,3458 | 10.534 |
+| WordPiece | 0,2913 | 35.511 | 0,3511 | 10.696 |
+| HF Unigram | 0,3252 | 39.641 | 0,3683 | 11.220 |
+| SentencePiece Unigram | 0,3213 | 39.170 | 0,3656 | 11.138 |
+
+Ölçümde bütün yöntemler aynı özgün validation dizgelerini aldı ve train/validation birebir metin kesişimi sıfırdı. Ancak HF modelleri ByteLevel kullanırken SentencePiece identity normalizer, byte fallback ve farklı whitespace/pretokenization ayarları kullandı; ayrıca SentencePiece eğitim girdisinde CR/LF boşluğa çevrildi. Bu yüzden sayılar tokenizer *pipeline*'larını karşılaştırır, algoritmaları tek başına izole etmez. Küçük ve sentetik ağırlıklı bu validation seti önceki incelemelerde de kullanıldı; sonuç model başarısı veya nihai seçim değildir.
+
+Yeniden üretim komutu (yerel veri ve tokenizer dosyaları gerektirir):
+
+```sh
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ps.sentencepiece ps.protobuf ])' --command python compare_tokenizer_backends.py --corpus data/corpus-20261206T094310Z --tokenizers data/tokenizer-repro-20261207 --sentencepiece-model data/sentencepiece-unigram-repro-20261207/first.model --output reports/tokenizer-backends-sentencepiece-rerun.json
+```
+
 Güncel karşılaştırmayı yeniden üretmek için iki eğitim çıktısını ayrı isimlerle alın, sonra denetim aracını çalıştırın:
 
 ```sh

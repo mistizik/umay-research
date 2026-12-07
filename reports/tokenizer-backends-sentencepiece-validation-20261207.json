@@ -1,0 +1,241 @@
+{
+  "purpose": "exploratory compression, unknown-token, and exact roundtrip comparison; not tokenizer selection or model quality",
+  "comparison_script_sha256": "8cfecd8cc040a22a5ed179b1ba66f72b5c06f1f43fa315f6910c8ee116dee79a",
+  "sentencepiece_training_script_sha256": "5c0639a13d660cff3c770cbf79dd039c23f238678ed039beb1dbbd920b9f9682",
+  "corpus": "corpus-20261206T094310Z",
+  "train_sha256": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+  "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+  "fit_report_sha256": "0e3e2a2401cd9c99ecf05c643c13bfa16b822585d7f62e1a780cdd787b334a6e",
+  "sentencepiece_repeat_report_sha256": "f533722e6f441c2a8e8925a2708c03ac25f821858e03363cd49f204503e5326f",
+  "sentencepiece_version": "0.2.1",
+  "tokenizers_version": "0.23.2",
+  "evaluation_documents": 367,
+  "exact_train_validation_text_overlap": 0,
+  "vocab_limit": 8000,
+  "preprocessing_note": "All methods encode the identical original validation strings. HF candidates use ByteLevel; SentencePiece uses identity normalization, byte fallback, no dummy prefix, and CR/LF-to-space only when preparing its training text. This is a practical tokenizer-pipeline comparison, not an algorithm-only ablation.",
+  "tokenizers": {
+    "bpe": {
+      "vocab_size": 8000,
+      "tokenizer_sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "groups": {
+        "tr": {
+          "documents": 301,
+          "bytes": 121909,
+          "tokens": 34945,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.286648237619864
+        },
+        "tr:encyclopedia": {
+          "documents": 88,
+          "bytes": 40643,
+          "tokens": 12126,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.2983539600915287
+        },
+        "tr:synthetic_documents": {
+          "documents": 84,
+          "bytes": 40627,
+          "tokens": 14376,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.353853348758215
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 129,
+          "bytes": 40639,
+          "tokens": 8443,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.2077560963606388
+        },
+        "en": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10534,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.3457965400649969
+        },
+        "en:encyclopedia": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10534,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.3457965400649969
+        }
+      }
+    },
+    "wordpiece": {
+      "vocab_size": 8000,
+      "tokenizer_sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "groups": {
+        "tr": {
+          "documents": 301,
+          "bytes": 121909,
+          "tokens": 35511,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.29129104495976504
+        },
+        "tr:encyclopedia": {
+          "documents": 88,
+          "bytes": 40643,
+          "tokens": 12399,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.30507098393327264
+        },
+        "tr:synthetic_documents": {
+          "documents": 84,
+          "bytes": 40627,
+          "tokens": 14607,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.3595392226844217
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 129,
+          "bytes": 40639,
+          "tokens": 8505,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.2092817244518812
+        },
+        "en": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10696,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.35111446673013164
+        },
+        "en:encyclopedia": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10696,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.35111446673013164
+        }
+      }
+    },
+    "unigram": {
+      "vocab_size": 8000,
+      "tokenizer_sha256": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "groups": {
+        "tr": {
+          "documents": 301,
+          "bytes": 121909,
+          "tokens": 39641,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.32516877342936124
+        },
+        "tr:encyclopedia": {
+          "documents": 88,
+          "bytes": 40643,
+          "tokens": 13138,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.32325369682356125
+        },
+        "tr:synthetic_documents": {
+          "documents": 84,
+          "bytes": 40627,
+          "tokens": 16469,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.4053708125138455
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 129,
+          "bytes": 40639,
+          "tokens": 10034,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.24690568173429464
+        },
+        "en": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 11220,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.3683156616222959
+        },
+        "en:encyclopedia": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 11220,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.3683156616222959
+        }
+      }
+    },
+    "sentencepiece_unigram": {
+      "vocab_size": 8000,
+      "model_sha256": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7",
+      "canonical_model_sha256": "3a03efecef71ac2822aae34c9ffcb00cde074c2dbfb74bd5138e9fe090062876",
+      "groups": {
+        "tr": {
+          "documents": 301,
+          "bytes": 121909,
+          "tokens": 39170,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.32130523587265913
+        },
+        "tr:encyclopedia": {
+          "documents": 88,
+          "bytes": 40643,
+          "tokens": 12991,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.319636837831853
+        },
+        "tr:synthetic_documents": {
+          "documents": 84,
+          "bytes": 40627,
+          "tokens": 15666,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.385605631722746
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 129,
+          "bytes": 40639,
+          "tokens": 10513,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.2586923890843771
+        },
+        "en": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 11138,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.36562387158191906
+        },
+        "en:encyclopedia": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 11138,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.36562387158191906
+        }
+      }
+    }
+  },
+  "limitations": [
+    "The validation split is small, previously inspected, and synthetic-heavy.",
+    "Different normalization/pre-tokenization pipelines confound algorithm-only conclusions.",
+    "Token count, unknowns, and exact decode are not downstream language-model quality.",
+    "No legal, privacy, or training-data approval is implied."
+  ]
+}
