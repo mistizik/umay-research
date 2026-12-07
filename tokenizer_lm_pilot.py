@@ -3,6 +3,7 @@
 import argparse, gc, hashlib, json, math, random, time
 from collections import defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 import torch
 import tokenizers
 import transformers
@@ -15,6 +16,23 @@ TOKENIZER_VOCAB_SIZE = 8000
 MODEL_BOS_ID = TOKENIZER_VOCAB_SIZE
 MODEL_DOCUMENT_BOUNDARY_ID = TOKENIZER_VOCAB_SIZE + 1
 MODEL_VOCAB_SIZE = TOKENIZER_VOCAB_SIZE + 2
+
+
+class SentencePieceBackend:
+    def __init__(self, processor):
+        self.processor = processor
+
+    def encode(self, text, add_special_tokens=False):
+        return SimpleNamespace(ids=self.processor.encode(text, out_type=int))
+
+    def token_to_id(self, token):
+        return self.processor.unk_id() if token == '[UNK]' else None
+
+    def get_vocab_size(self):
+        return self.processor.get_piece_size()
+
+    def decode(self, ids, skip_special_tokens=False):
+        return self.processor.decode(ids)
 
 
 def digest(path):
@@ -111,6 +129,8 @@ def main():
     p.add_argument('--steps', type=int, default=100, help='Optimizer steps per tokenizer')
     p.add_argument('--budget-mode', choices=['document_steps', 'fixed_tokens', 'fixed_bytes'], default='document_steps')
     p.add_argument('--target-bytes', type=int, help='Raw UTF-8 training-byte budget for fixed_bytes mode')
+    p.add_argument('--sentencepiece-model', type=Path, help='Optional verified SentencePiece model to include as a fourth candidate')
+    p.add_argument('--sentencepiece-report', type=Path, help='Reproducibility report for --sentencepiece-model')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--diagnostic', type=Path, help='Optional complete external diagnostic directory')
     p.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='auto')
@@ -124,8 +144,8 @@ def main():
     names = ('bpe', 'wordpiece', 'unigram')
     paths = {name: args.tokenizers / (name+'.json') for name in names}
     models = {name: Tokenizer.from_file(str(path)) for name, path in paths.items()}
-    if any(m.get_vocab_size() != TOKENIZER_VOCAB_SIZE or m.token_to_id('[UNK]') is None for m in models.values()):
-        raise SystemExit('All tokenizers must have 8000 tokens and [UNK]')
+    if (args.sentencepiece_model is None) != (args.sentencepiece_report is None):
+        p.error('--sentencepiece-model and --sentencepiece-report must be provided together')
     fit_manifest = json.loads((args.fit_corpus/'manifest.json').read_text(encoding='utf8'))
     fit_report_path = args.tokenizers/'sonuclar.json'
     fit_report = json.loads(fit_report_path.read_text(encoding='utf8'))
@@ -136,6 +156,20 @@ def main():
     for name, path in paths.items():
         if fit_report.get(name, {}).get('tokenizer_sha256') != digest(path):
             raise RuntimeError(f'{name} tokenizer does not match fit report')
+    sentencepiece_report = None
+    if args.sentencepiece_model:
+        import sentencepiece as spm
+        sentencepiece_report = json.loads(args.sentencepiece_report.read_text(encoding='utf8'))
+        if (sentencepiece_report.get('train_jsonl_sha256') != fit_manifest['files_sha256']['train.jsonl'] or
+                sentencepiece_report.get('validation_sha256') != fit_manifest['files_sha256']['validation.jsonl'] or
+                sentencepiece_report.get('models', {}).get('first', {}).get('model_sha256') != digest(args.sentencepiece_model) or
+                not sentencepiece_report.get('same_piece_ids_and_scores') or
+                not sentencepiece_report.get('same_canonical_model')):
+            raise RuntimeError('SentencePiece model does not match its verified fit report and corpus')
+        models['sentencepiece_unigram'] = SentencePieceBackend(
+            spm.SentencePieceProcessor(model_file=str(args.sentencepiece_model)))
+    if any(m.get_vocab_size() != TOKENIZER_VOCAB_SIZE or m.token_to_id('[UNK]') is None for m in models.values()):
+        raise SystemExit('All tokenizers must have 8000 tokens and an unknown-token ID')
     fit_train_hashes, fit_validation_hashes = set(), set()
     for split, destination in (('train', fit_train_hashes), ('validation', fit_validation_hashes)):
         with (args.fit_corpus/(split+'.jsonl')).open(encoding='utf8') as f:
@@ -181,7 +215,10 @@ def main():
               'validation_sha256': manifest['files_sha256']['validation.jsonl'],
               'tokenizer_fit': {'report_sha256': digest(fit_report_path),
                                 'train_sha256': fit_meta['train_sha256'],
-                                'validation_sha256': fit_meta['eval_sha256']},
+                                'validation_sha256': fit_meta['eval_sha256'],
+                                **({'sentencepiece_report_sha256': digest(args.sentencepiece_report),
+                                    'sentencepiece_training_script_sha256': sentencepiece_report.get('script_sha256')}
+                                   if sentencepiece_report else {})},
               'exact_text_overlap_with_tokenizer_fit': {
                   'model_train_vs_fit_train': len(model_train_hashes & fit_train_hashes),
                   'model_train_vs_fit_validation': len(model_train_hashes & fit_validation_hashes),
@@ -189,7 +226,8 @@ def main():
                   'model_validation_vs_fit_validation_after_filter': len(model_validation_hashes & fit_validation_hashes),
                   'model_validation_excluded_vs_fit_train_or_validation': validation_fit_overlap_excluded,
                   'model_test_vs_fit_train_or_validation': len(test_hashes & fit_hashes)},
-              'tokenizer_sha256': {name: digest(path) for name, path in paths.items()},
+              'tokenizer_sha256': {**{name: digest(path) for name, path in paths.items()},
+                                   **({'sentencepiece_unigram': digest(args.sentencepiece_model)} if args.sentencepiece_model else {})},
               'train_documents': len(train), 'validation_documents': len(validation),
               'validation_fit_overlap_excluded': validation_fit_overlap_excluded,
               'train_excluded': train_excluded, 'validation_excluded': validation_excluded,
@@ -205,11 +243,12 @@ def main():
               'gpu': torch.cuda.get_device_name(device) if device.type == 'cuda' else None,
               'torch': torch.__version__, 'cuda': torch.version.cuda if device.type == 'cuda' else None,
               'transformers': transformers.__version__, 'tokenizers': tokenizers.__version__,
+              'sentencepiece': __import__('sentencepiece').__version__ if args.sentencepiece_model else None,
               'results': {}}
     if diagnostic is not None:
         report['diagnostic'] = {'sha256': diagnostic_hash, 'documents': len(diagnostic), 'excluded': diagnostic_excluded}
     with args.output.open('x', encoding='utf8') as f:
-        for name in names:
+        for name in models:
             torch.manual_seed(args.seed)
             if device.type == 'cuda': torch.cuda.reset_peak_memory_stats(device)
             config = GPT2Config(vocab_size=MODEL_VOCAB_SIZE, n_positions=1024, n_ctx=1024, n_embd=256,

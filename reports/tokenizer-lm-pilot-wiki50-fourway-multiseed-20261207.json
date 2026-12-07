@@ -1,0 +1,218 @@
+{
+  "purpose": "three-seed exploratory tokenizer/LM pilot summary; not a tokenizer selection or statistical confidence claim",
+  "aggregation_script_sha256": "a88aa8f7b15a517324ce63324a77d43f22e1fe566f20e54885942b84d56a64cd",
+  "source_reports": {
+    "tokenizer-lm-pilot-wiki50-fourway-seed42-20261207.json": "31608d412e3e72edd4adc523c796a5fa562aa286a0c243b8a2661bef95d625c4",
+    "tokenizer-lm-pilot-wiki50-fourway-seed43-20261207.json": "b80accd1ce53c05aec86c15b9884b2e2efc1c859f3e3a54b11cdf822ae082010",
+    "tokenizer-lm-pilot-wiki50-fourway-seed44-20261207.json": "f21122e275363c4a715d977f6e178fbcda47db3d6aa1d773840e78e06c1f81f3"
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "matched_setup": {
+    "train_sha256": "3a07bef2bae46837e5166218453b88ce4832c1c039cb8692dd29f73dd45fb391",
+    "validation_sha256": "2b94651b50701c05e8568530fefbe057e28deb081cd47309263c078e21f0b5e1",
+    "tokenizer_fit": {
+      "report_sha256": "0e3e2a2401cd9c99ecf05c643c13bfa16b822585d7f62e1a780cdd787b334a6e",
+      "train_sha256": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+      "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+      "sentencepiece_report_sha256": "f533722e6f441c2a8e8925a2708c03ac25f821858e03363cd49f204503e5326f",
+      "sentencepiece_training_script_sha256": "5c0639a13d660cff3c770cbf79dd039c23f238678ed039beb1dbbd920b9f9682"
+    },
+    "tokenizer_sha256": {
+      "bpe": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "wordpiece": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "unigram": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "sentencepiece_unigram": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7"
+    },
+    "steps_per_model": 100,
+    "budget_mode": "fixed_tokens",
+    "target_train_sequence_tokens_per_model": 102400,
+    "target_train_prediction_tokens_per_model": 102300,
+    "batch_size": 1,
+    "tokenizer_vocab_size": 8000,
+    "model_vocab_size": 8002,
+    "learning_rate": 0.0003,
+    "device": "cpu",
+    "torch": "2.14.1",
+    "cuda": null,
+    "transformers": "5.17.0",
+    "tokenizers": "0.23.2",
+    "sentencepiece": "0.2.1",
+    "diagnostic": {
+      "sha256": "2507d6bfcd0df6fc75b362847041f630d584c55748f5efc31e522c027b656ac7",
+      "documents": 485,
+      "excluded": 0
+    }
+  },
+  "results": {
+    "bpe": {
+      "overall_bits_per_byte_by_seed": [
+        3.0529174923039064,
+        3.0036468594264885,
+        3.0487787914104483
+      ],
+      "overall_bits_per_byte_mean": 3.0351143810469474,
+      "overall_bits_per_byte_population_sd": 0.022314956105296,
+      "groups": {
+        "tr:synthetic_documents": {
+          "values": [
+            3.0529174923039064,
+            3.0036468594264885,
+            3.0487787914104483
+          ],
+          "mean": 3.0351143810469474,
+          "population_sd": 0.022314956105296,
+          "documents_per_run": 3,
+          "bytes_per_run": 1664
+        }
+      },
+      "diagnostic_groups": {
+        "tr:wikisource": {
+          "values": [
+            3.975533353461486,
+            3.952234973331942,
+            3.957969801781176
+          ],
+          "mean": 3.9619127095248676,
+          "population_sd": 0.009911727742818297,
+          "documents_per_run": 485,
+          "bytes_per_run": 231152
+        }
+      },
+      "training_source_bytes_consumed_by_seed": [
+        361194,
+        359585,
+        364556
+      ]
+    },
+    "sentencepiece_unigram": {
+      "overall_bits_per_byte_by_seed": [
+        3.2649203356935192,
+        3.273564173390388,
+        3.369955201661042
+      ],
+      "overall_bits_per_byte_mean": 3.3028132369149836,
+      "overall_bits_per_byte_population_sd": 0.0476075032951965,
+      "groups": {
+        "tr:synthetic_documents": {
+          "values": [
+            3.2649203356935192,
+            3.273564173390388,
+            3.369955201661042
+          ],
+          "mean": 3.3028132369149836,
+          "population_sd": 0.0476075032951965,
+          "documents_per_run": 3,
+          "bytes_per_run": 1664
+        }
+      },
+      "diagnostic_groups": {
+        "tr:wikisource": {
+          "values": [
+            3.9345603254750996,
+            3.942423482391085,
+            3.947665388084428
+          ],
+          "mean": 3.9415497319835375,
+          "population_sd": 0.005385675217935128,
+          "documents_per_run": 485,
+          "bytes_per_run": 231152
+        }
+      },
+      "training_source_bytes_consumed_by_seed": [
+        333588,
+        332273,
+        336457
+      ]
+    },
+    "unigram": {
+      "overall_bits_per_byte_by_seed": [
+        3.494755986148946,
+        3.376003422619671,
+        3.500582045210965
+      ],
+      "overall_bits_per_byte_mean": 3.457113817993194,
+      "overall_bits_per_byte_population_sd": 0.057403007582561595,
+      "groups": {
+        "tr:synthetic_documents": {
+          "values": [
+            3.494755986148946,
+            3.376003422619671,
+            3.500582045210965
+          ],
+          "mean": 3.457113817993194,
+          "population_sd": 0.057403007582561595,
+          "documents_per_run": 3,
+          "bytes_per_run": 1664
+        }
+      },
+      "diagnostic_groups": {
+        "tr:wikisource": {
+          "values": [
+            3.9578520289261236,
+            4.013551113233575,
+            3.992290290944266
+          ],
+          "mean": 3.987897811034655,
+          "population_sd": 0.022950198372263923,
+          "documents_per_run": 485,
+          "bytes_per_run": 231152
+        }
+      },
+      "training_source_bytes_consumed_by_seed": [
+        327929,
+        327244,
+        332189
+      ]
+    },
+    "wordpiece": {
+      "overall_bits_per_byte_by_seed": [
+        3.17643644213823,
+        3.262150461668491,
+        3.230220970118238
+      ],
+      "overall_bits_per_byte_mean": 3.222935957974986,
+      "overall_bits_per_byte_population_sd": 0.03536973129154357,
+      "groups": {
+        "tr:synthetic_documents": {
+          "values": [
+            3.17643644213823,
+            3.262150461668491,
+            3.230220970118238
+          ],
+          "mean": 3.222935957974986,
+          "population_sd": 0.03536973129154357,
+          "documents_per_run": 3,
+          "bytes_per_run": 1664
+        }
+      },
+      "diagnostic_groups": {
+        "tr:wikisource": {
+          "values": [
+            4.037770939499873,
+            4.053356200948859,
+            4.052806793808449
+          ],
+          "mean": 4.047977978085727,
+          "population_sd": 0.007220950517825254,
+          "documents_per_run": 485,
+          "bytes_per_run": 231152
+        }
+      },
+      "training_source_bytes_consumed_by_seed": [
+        354627,
+        354114,
+        358445
+      ]
+    }
+  },
+  "limitations": [
+    "The model and corpus are exploratory and small; validation is synthetic-heavy and has only three English documents.",
+    "Three seeds are not a substitute for a larger, independent benchmark or confidence analysis.",
+    "Equal token budgets expose different raw-byte quantities by design; report both token budget and bytes consumed.",
+    "No training-data rights, privacy, model quality, or final tokenizer approval is implied."
+  ]
+}

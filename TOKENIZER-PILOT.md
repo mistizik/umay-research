@@ -52,6 +52,21 @@ nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.
 
 Bu yalnızca 100 adımlı, tek tohumlu altyapı/ön sinyaldir; validasyonun çoğu sentetik Türkçe içerikten gelir, İngilizce bölümde 3 belge vardır ve GPU süresi ölçülmemiştir. BPE burada Türkçe BPB bakımından önde çıktı diye tokenizer seçilmedi; test bölümü korunuyor.
 
+### `wiki50` korpusunda dört adaylı sabit-token karşılaştırması — 7 Aralık 2026
+
+100 adım ve tokenizer başına 102.300 tahmin tokenı eşitlenerek 5.470.208 parametreli aynı GPT-2, 42/43/44 tohumlarıyla CPU'da eğitildi. Sabit üç tokenizer dosyasına doğrulanmış SentencePiece Unigram eklendi. Önceki fit metniyle birebir tekrar nedeniyle 232 model-doğrulama örneğinin 229'u çıkarıldı; kalan üç sentetik örnek kalite ölçümü için yetersizdir. Bu nedenle aşağıdaki tablo yalnızca daha önce incelenmiş 485 Wikisource parçasındaki tanıyı gösterir:
+
+| Aday | Bit / UTF-8 bayt, ortalama ± popülasyon SD |
+|---|---:|
+| BPE | 3,962 ± 0,010 |
+| WordPiece | 4,048 ± 0,007 |
+| HF Unigram | 3,988 ± 0,023 |
+| SentencePiece Unigram | 3,942 ± 0,005 |
+
+SentencePiece Unigram bu sınırlı örnekte BPE'den yaklaşık 0,020 bit/bayt düşük çıktı; bu fark tokenizer seçmeye yetmez. Üç tohum güven aralığı değildir; Wikisource nihai bağımsız test değildir ve tokenizer yöntemleri farklı metin ön işleme yollarıyla eğitilmiştir. Eşit token bütçesine rağmen ham eğitim baytları adaylar arasında farklıydı. Sonuçları ve tam hash/provenance kayıtlarını [toplu raporda](reports/tokenizer-lm-pilot-wiki50-fourway-multiseed-20261207.json) ve her bir [42](reports/tokenizer-lm-pilot-wiki50-fourway-seed42-20261207.json), [43](reports/tokenizer-lm-pilot-wiki50-fourway-seed43-20261207.json), [44](reports/tokenizer-lm-pilot-wiki50-fourway-seed44-20261207.json) koşusunda bul.
+
+Özet testleri; adayların ve tanı gruplarının eşleşmesini, belge/bayt sayılarının aynı olmasını ve raporların doğru üç farklı tohumdan gelmesini doğrular. Nihai karar için bağımsız, daha çeşitli ve hak/mahremiyet incelemesi yapılmış veri ile Türkçe görev ve biçimbilim testleri gerekir.
+
 ## Yayınlanabilir karşılaştırma için sonraki karar kapısı
 
 Bu ön sonuçlardan tokenizer seçilmemeli. Yeni kıyas, önceki test/diagnostic kayıtlarından belge düzeyinde ayrı, kaynağı ve sürümü sabit bir Türkçe-İngilizce test kümesi kullanmalı. Ön işleme, normalizasyon, sözlük boyutu ve eğitim metni bütün adaylarda aynı tutulmalı; yalnızca tokenizer yöntemi değiştirilmelidir.

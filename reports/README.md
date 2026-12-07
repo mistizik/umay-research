@@ -290,6 +290,31 @@ Kaggle'daki aynı T4'te, 8 GiB'lik PyTorch allocator sınırı altında 4B temel
 
 256 tokenlık tanıda parçalı ve yerleşik loss değerleri arasındaki mutlak fark 9,54×10⁻⁷ idi; en kötü LoRA tensöründeki gradyan vektörü farkı %0,87, en düşük kosinüs benzerliği 0,999966 çıktı. Bu nedenle gradyanlar aynı sayılmıyor; yönleri yakın olsa da sıkı eşitlik kontrolü başarısız oldu. Test 4B modelle, 14,56 GiB T4 üzerinde 8 GiB allocator sınırını simüle ederek ve tekrarlı sentetik metinle yapıldı. 12B Umay, 128k bağlam, gerçek veri, eğitim verimliliği veya model kalitesi hakkında kanıt değildir. Kaggle çalışma taslağı otomatik kaydedildi ve GPU oturumu kapatıldı.
 
+### Dört tokenizer için sabit-token, üç tohumlu model pilotu — 7 Aralık 2026
+
+Önceki `corpus-20261204T154601Z` koşusu aynı dört adayı üç tohumda denedi. Toplam BPB ortalamaları BPE 2,662, WordPiece 2,664, SentencePiece Unigram 3,001 ve HF Unigram 3,035'ti. Ancak ortak doğrulama yalnızca 280 kayıt içeriyordu: 7 Türkçe ansiklopedi, 111 sentetik belge, 159 sentetik diyalog ve 3 İngilizce ansiklopedi. Bu nedenle ölçü sentetik ağırlıklıdır; bu koşu yeni `wiki50` tanısıyla birleştirilmemeli ve tokenizer seçimi olarak yorumlanmamalıdır. [42](tokenizer-lm-pilot-fourway-cpu-20261207.json), [43](tokenizer-lm-pilot-fourway-seed43-20261207.json), [44](tokenizer-lm-pilot-fourway-seed44-20261207.json) ve [toplu rapor](tokenizer-lm-pilot-fourway-multiseed-20261207.json).
+
+`wiki50` eğitim bölümündeki sabit BPE, WordPiece ve HF Unigram dosyalarına, tekrarlanabilir SentencePiece Unigram eklendi. Her aday için aynı 5.470.208 parametreli GPT-2, 100 optimizer adımı, 1.024 pozisyon ve tam 102.300 hedef tahmin tokenı kullanıldı; tohumlar 42, 43 ve 44'tü. Böylece token/hesap bütçesi önceki belge-adımı pilotlarına göre daha iyi eşleşti. Yönteme göre tüketilen kaynak metni yine farklıydı: BPE 359.585–364.556, WordPiece 354.114–358.445, HF Unigram 327.244–332.189, SentencePiece Unigram 332.273–336.457 UTF-8 bayt. Son belge paket sınırında kesildiğinden bunlar tam kaynak baytı değildir.
+
+Model korpusunun 232 doğrulama kaydından 229'u tokenizer-fit metniyle birebir çakıştığı için çıkarıldı; geriye yalnızca üç sentetik Türkçe belge kaldı. Bu model doğrulama ölçüsü tokenizer kararı için kullanılamaz. Ayrı Wikisource tanısı 485 belge ve 231.152 UTF-8 bayttı; bu örnek daha önce incelenmişti ve nihai bağımsız test sayılmaz. Bu tanıdaki ortalama bit/UTF-8 bayt (parantez içinde tohumlar arası popülasyon standart sapması):
+
+| Aday | Wikisource tanısı BPB, ortalama ± SD |
+|---|---:|
+| BPE | 3,962 ± 0,010 |
+| WordPiece | 4,048 ± 0,007 |
+| HF Unigram | 3,988 ± 0,023 |
+| SentencePiece Unigram | 3,942 ± 0,005 |
+
+SentencePiece Unigram bu küçük tanıda en düşük ortalamayı verdi; BPE ile fark yaklaşık 0,020 bit/bayt. Üç tohum güven aralığı değildir; sonuç algoritma üstünlüğü, genel Türkçe kalitesi veya kalıcı tokenizer seçimi kanıtı değildir. Adayların eğitim ön işleme yolları da birebir aynı değildir. Daha geniş, önceden görülmemiş ve hak/mahremiyet denetimli Türkçe metin ile gerçek morfoloji ve görev testleri gereklidir. Sayısal ve hash'li raporlar: [42](tokenizer-lm-pilot-wiki50-fourway-seed42-20261207.json), [43](tokenizer-lm-pilot-wiki50-fourway-seed43-20261207.json), [44](tokenizer-lm-pilot-wiki50-fourway-seed44-20261207.json), [toplu özet](tokenizer-lm-pilot-wiki50-fourway-multiseed-20261207.json).
+
+Tekrar için her tohumda aynı `tokenizer_lm_pilot.py` komutu çalıştırılır; örnek olarak `--seed 42`:
+
+```sh
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.torch ps.transformers ps.tokenizers ps.sentencepiece ])' --command python tokenizer_lm_pilot.py --corpus data/corpus-20261206T192736Z --fit-corpus data/corpus-20261206T094310Z --tokenizers data/tokenizer-repro-20261207 --sentencepiece-model data/sentencepiece-unigram-repro-20261207/first.model --sentencepiece-report reports/sentencepiece-unigram-seeded-repro-20261207.json --diagnostic data/wikisource-diagnostic-20261206T194251Z --output reports/tokenizer-lm-pilot-wiki50-fourway-seed42-reproduction.json --steps 100 --budget-mode fixed_tokens --seed 42 --device cpu
+```
+
+Tohum raporları, üretildikten sonra `summarize_tokenizer_lm_pilot.py --reports <42.json> <43.json> <44.json> --output reports/yeni-toplu-ozet.json` biçimiyle birleştirilir. Bu pilot yalnızca karşılaştırma altyapısı ve araştırma sinyalidir; veri lisansı, mahremiyet, nihai test veya 8 GB model eğitimi onayı değildir.
+
 
 ## 7 Aralık korpus kalite özeti
 

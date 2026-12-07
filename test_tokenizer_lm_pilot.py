@@ -3,10 +3,25 @@ from pathlib import Path
 from types import SimpleNamespace
 import torch
 from transformers import GPT2Config, GPT2LMHeadModel
-from tokenizer_lm_pilot import prepare, evaluate, select_training, select_fixed_bytes, pack_fixed_tokens, load_diagnostic
+from tokenizer_lm_pilot import SentencePieceBackend, prepare, evaluate, select_training, select_fixed_bytes, pack_fixed_tokens, load_diagnostic
 
 
 class PilotTest(unittest.TestCase):
+    def test_sentencepiece_backend_matches_shared_tokenizer_interface(self):
+        class FakeProcessor:
+            def encode(self, text, out_type):
+                self.encode_call=(text,out_type)
+                return [1,2]
+            def unk_id(self): return 0
+            def get_piece_size(self): return 8000
+            def decode(self, ids): return 'hello' if ids==[1,2] else ''
+        processor=FakeProcessor(); model=SentencePieceBackend(processor)
+        self.assertEqual(model.encode('hello').ids,[1,2])
+        self.assertEqual(processor.encode_call,('hello',int))
+        self.assertEqual(model.token_to_id('[UNK]'),0)
+        self.assertEqual(model.get_vocab_size(),8000)
+        self.assertEqual(model.decode([1,2]),'hello')
+
     def test_diagnostic_must_match_both_probe_and_corpus(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); probe=root/'probe.jsonl'

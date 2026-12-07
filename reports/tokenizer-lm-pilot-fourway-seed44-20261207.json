@@ -1,0 +1,222 @@
+{
+  "purpose": "single-seed exploratory same-document pilot; not tokenizer selection or final model",
+  "script_sha256": "2782e53ff4dec2853ff6edf2256be45beaed51344bb64c8f98ff79a63b942fa1",
+  "train_sha256": "47fcb6133e05841441746e8e84266258e30bc05e1d1194e22e845fe2e89f0cb4",
+  "validation_sha256": "0dd0d749d7221469c0547f8b1ab01a5dd6c9947a0c30fe92d3ddddaf46c25571",
+  "tokenizer_fit": {
+    "report_sha256": "0e3e2a2401cd9c99ecf05c643c13bfa16b822585d7f62e1a780cdd787b334a6e",
+    "train_sha256": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+    "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+    "sentencepiece_report_sha256": "f533722e6f441c2a8e8925a2708c03ac25f821858e03363cd49f204503e5326f",
+    "sentencepiece_training_script_sha256": "5c0639a13d660cff3c770cbf79dd039c23f238678ed039beb1dbbd920b9f9682"
+  },
+  "exact_text_overlap_with_tokenizer_fit": {
+    "model_train_vs_fit_train": 267,
+    "model_train_vs_fit_validation": 0,
+    "model_validation_vs_fit_train_after_filter": 0,
+    "model_validation_vs_fit_validation_after_filter": 0,
+    "model_validation_excluded_vs_fit_train_or_validation": 69,
+    "model_test_vs_fit_train_or_validation": 0
+  },
+  "tokenizer_sha256": {
+    "bpe": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+    "wordpiece": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+    "unigram": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+    "sentencepiece_unigram": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7"
+  },
+  "train_documents": 1530,
+  "validation_documents": 280,
+  "validation_fit_overlap_excluded": 69,
+  "train_excluded": 119,
+  "validation_excluded": 27,
+  "steps_per_model": 100,
+  "budget_mode": "fixed_tokens",
+  "target_train_sequence_tokens_per_model": 102400,
+  "target_train_prediction_tokens_per_model": 102300,
+  "target_train_bytes_per_model": null,
+  "seed": 44,
+  "batch_size": 1,
+  "max_content_tokens": 1022,
+  "tokenizer_vocab_size": 8000,
+  "model_vocab_size": 8002,
+  "model_bos_id": 8000,
+  "model_document_boundary_id": 8001,
+  "learning_rate": 0.0003,
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.14.1",
+  "cuda": null,
+  "transformers": "5.17.0",
+  "tokenizers": "0.23.2",
+  "sentencepiece": "0.2.1",
+  "results": {
+    "bpe": {
+      "parameters": 5470208,
+      "train_tokens": 101475,
+      "train_sequence_tokens": 102400,
+      "train_prediction_tokens": 102300,
+      "train_source_bytes": 351010,
+      "train_source_bytes_exact": false,
+      "train_documents_consumed": 826,
+      "optimizer_steps": 100,
+      "train_seconds": 94.362,
+      "peak_allocated_bytes": null,
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 7,
+          "bytes": 8278,
+          "tokens": 2668,
+          "negative_log_likelihood": 21244.327346801758,
+          "bits_per_byte": 3.70247471735355
+        },
+        "tr:synthetic_documents": {
+          "documents": 111,
+          "bytes": 72308,
+          "tokens": 26287,
+          "negative_log_likelihood": 144794.91571712494,
+          "bits_per_byte": 2.888959822578851
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 159,
+          "bytes": 51361,
+          "tokens": 10834,
+          "negative_log_likelihood": 70401.33304214478,
+          "bits_per_byte": 1.9775248544980548
+        },
+        "en:encyclopedia": {
+          "documents": 3,
+          "bytes": 4796,
+          "tokens": 1891,
+          "negative_log_likelihood": 15544.292323112488,
+          "bits_per_byte": 4.6759118950547895
+        }
+      }
+    },
+    "wordpiece": {
+      "parameters": 5470208,
+      "train_tokens": 101489,
+      "train_sequence_tokens": 102400,
+      "train_prediction_tokens": 102300,
+      "train_source_bytes": 346092,
+      "train_source_bytes_exact": false,
+      "train_documents_consumed": 812,
+      "optimizer_steps": 100,
+      "train_seconds": 94.734,
+      "peak_allocated_bytes": null,
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 7,
+          "bytes": 8278,
+          "tokens": 2709,
+          "negative_log_likelihood": 21985.128705501556,
+          "bits_per_byte": 3.831582043577276
+        },
+        "tr:synthetic_documents": {
+          "documents": 111,
+          "bytes": 72308,
+          "tokens": 26679,
+          "negative_log_likelihood": 145450.0199561119,
+          "bits_per_byte": 2.9020305151281103
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 159,
+          "bytes": 51361,
+          "tokens": 10940,
+          "negative_log_likelihood": 70129.26016139984,
+          "bits_per_byte": 1.9698825150613015
+        },
+        "en:encyclopedia": {
+          "documents": 3,
+          "bytes": 4796,
+          "tokens": 1952,
+          "negative_log_likelihood": 16518.884558677673,
+          "bits_per_byte": 4.96908107460833
+        }
+      }
+    },
+    "unigram": {
+      "parameters": 5470208,
+      "train_tokens": 101578,
+      "train_sequence_tokens": 102400,
+      "train_prediction_tokens": 102300,
+      "train_source_bytes": 303935,
+      "train_source_bytes_exact": false,
+      "train_documents_consumed": 723,
+      "optimizer_steps": 100,
+      "train_seconds": 95.356,
+      "peak_allocated_bytes": null,
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 7,
+          "bytes": 8278,
+          "tokens": 2827,
+          "negative_log_likelihood": 21337.881808757782,
+          "bits_per_byte": 3.7187794477614977
+        },
+        "tr:synthetic_documents": {
+          "documents": 111,
+          "bytes": 72308,
+          "tokens": 30216,
+          "negative_log_likelihood": 174750.67252397537,
+          "bits_per_byte": 3.4866394955240154
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 159,
+          "bytes": 51361,
+          "tokens": 12945,
+          "negative_log_likelihood": 84992.02696704865,
+          "bits_per_byte": 2.3873673764230086
+        },
+        "en:encyclopedia": {
+          "documents": 3,
+          "bytes": 4796,
+          "tokens": 1988,
+          "negative_log_likelihood": 15772.74189376831,
+          "bits_per_byte": 4.744632300117002
+        }
+      }
+    },
+    "sentencepiece_unigram": {
+      "parameters": 5470208,
+      "train_tokens": 101574,
+      "train_sequence_tokens": 102400,
+      "train_prediction_tokens": 102300,
+      "train_source_bytes": 305859,
+      "train_source_bytes_exact": false,
+      "train_documents_consumed": 727,
+      "optimizer_steps": 100,
+      "train_seconds": 96.384,
+      "peak_allocated_bytes": null,
+      "groups": {
+        "tr:encyclopedia": {
+          "documents": 7,
+          "bytes": 8278,
+          "tokens": 2727,
+          "negative_log_likelihood": 20972.097252368927,
+          "bits_per_byte": 3.6550302854594956
+        },
+        "tr:synthetic_documents": {
+          "documents": 111,
+          "bytes": 72308,
+          "tokens": 28792,
+          "negative_log_likelihood": 175670.48934030533,
+          "bits_per_byte": 3.5049917547407756
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 159,
+          "bytes": 51361,
+          "tokens": 13453,
+          "negative_log_likelihood": 87417.92900276184,
+          "bits_per_byte": 2.45550929026047
+        },
+        "en:encyclopedia": {
+          "documents": 3,
+          "bytes": 4796,
+          "tokens": 1979,
+          "negative_log_likelihood": 15660.614238262177,
+          "bits_per_byte": 4.710902939703072
+        }
+      }
+    }
+  }
+}
