@@ -87,6 +87,24 @@ Sıradaki araştırma adayı **Sequential Chunk-wise Optimization (SeCO)**: ACL 
 - MoE, toplam parametre sayısını bellekten çıkarmaz: seçilmeyen uzman ağırlıkları da tutulmalı veya taşınmalıdır. Tek L4/8 GB hedefi ve sınırlı eğitim bütçesinde ilk sürüm için MoE, veri/kalite çalışmasından daha yüksek riskli.
 - Yeni fikirleri küçük kontrollü pilotlarla sınamaya devam et; tek benchmark artışı veya sentetik veri sonucu genelleme kanıtı sayılmaz.
 
+## Yeni literatür: Türkçe uyarlama ve uzun bağlam — 7 Aralık 2026
+
+Son çalışmalar, Umay'da pahalı mimari değişikliklerden önce sınamamız gereken üç eğitim kararı gösteriyor:
+
+1. **Türkçe devam ön eğitiminde İngilizceyi tamamen kesme.** ACL 2025'teki dil uyarlaması çalışmasında İngilizce verisi, hedef dilin validation perplexity'sini belirgin değiştirmese de aşağı-akış yeteneklerinin ve prompt genellemesinin korunması için önemliydi; İngilizceyi tamamen çıkarmak erken yetenek kaybına yol açtı. Bu bulgu, belirli deney ayarlarındaki sonuçtur; Umay oranını vermez. İlk kontrollü deneyde aynı Türkçe token bütçesiyle İngilizce replay oranlarını (0, düşük, orta) kıyasla; Türkçe görev başarısı yanında İngilizce ve iki dilli başarıyı da izle. [Elhady et al., ACL 2025](https://aclanthology.org/2025.acl-long.1547/).
+2. **128k destek için 128k SFT örneği şart koşma.** ACL 2025 uzun-bağlam çalışması, yalnız kısa talimat örnekleriyle SFT'nin uzun-bağlam görevlerinde güçlü olabildiğini, fakat devam ön eğitiminde uzun metinleri kısa ve kaliteli metinlerle karıştırmanın önemli olduğunu raporluyor. Modellerin test bağlamından daha uzun dizilerle eğitilmesi de oradaki deneylerde faydalıydı; Umay için aynı sonucu varsaymak yerine kademeli test gerekir. Öneri: temel modelin native 128k davranışını önce ölç, kısa SFT ile belge görevlerini uyarla, ardından gerçek Türkçe belgelerde 8k/32k/64k/128k bilgi bulma ve kaynak-konumu testleri yap. 128k full-token QLoRA'yı şimdilik zorunlu eğitim kapısı yapma. [Gao et al., ACL 2025](https://aclanthology.org/2025.acl-long.366/).
+3. **Sentetik veriyi tek başına büyütme yöntemi sayma.** EMNLP 2025 sistematik ön-eğitim çalışması, yalnızca yeniden ifade edilmiş sentetik metinle eğitimin doğal web metnine kıyasla daha hızlı olmadığını; daha büyük veri bütçelerinde 1/3 sentetik + 2/3 doğal karışımın aynı validation loss'a erişimi 5–10× hızlandırabildiğini bildiriyor. Oran model ve bütçeye bağlı; bu sonuç Umay'da denenmedi. Türkçe sentetik veriyi doğal ve hakları incelenmiş metinle karıştır, aynı token/hesap bütçesinde doğal-only ve karışım kontrolü kur. [Liu et al., EMNLP 2025](https://aclanthology.org/2025.emnlp-main.544/).
+
+### Umay için uygulanabilir deney sırası
+
+- Her koşu öncesi sabit temel model checkpoint'ini ve tokenizer'ı seçip Türkçe, İngilizce ve iki dilli gizli test tabanını çalıştır; veri kaynağına göre eğitim/validasyon sızıntısını önle.
+- Önce kısa dizilerle aynı eğitim tokenı ve yaklaşık aynı hesap bütçesinde Türkçe ağırlıklı İngilizce replay karışımlarını kıyasla. Her koşu sonunda yalnızca eğitim kaybına değil, sabit görev testlerine ve unutma sinyallerine bak.
+- Kısa örnekli SFT'yi ayrı aşama tut. Native uzun bağlamı kabul etmeden önce, kısa SFT sonrası artan belge uzunluklarında kanıt bulma, çoklu kanıt birleştirme, çelişki tespiti ve kaynak konumunu ölç.
+- Yüksek kalite sentetik örnekleri kaynak/üretici ve doğrulama metaverisiyle ayrı sakla; doğal veriyle oran deneyini ancak kaynak hakları, mahremiyet ve etiket doğruluğu kapıları geçildikten sonra yap.
+- Her denemede temel modeli aynı testte koru. Türkçe artarken İngilizce düşüyorsa veya sadece perplexity iyileşip görev doğruluğu sabit kalıyorsa bunu kazanım olarak yazma.
+
+Bu bulgular araştırma yönünü daraltır, Umay'ın daha zeki olduğunu kanıtlamaz. Bu aşamada eğitim için onaylı korpus yok; 70 GB FineWeb2 taraması bütünlük/format ve sınırlı örüntü incelemesidir, lisans, mahremiyet ve anlamsal kalite onayı değildir.
+
 ## Değerlendirme kapısı
 
 Her eğitim aşamasını temel modele karşı aynı sabit testte ölç:
