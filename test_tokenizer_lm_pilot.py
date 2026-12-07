@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import torch
 from transformers import GPT2Config, GPT2LMHeadModel
-from tokenizer_lm_pilot import prepare, evaluate, select_training, select_fixed_bytes, load_diagnostic
+from tokenizer_lm_pilot import prepare, evaluate, select_training, select_fixed_bytes, pack_fixed_tokens, load_diagnostic
 
 
 class PilotTest(unittest.TestCase):
@@ -41,6 +41,13 @@ class PilotTest(unittest.TestCase):
             select_fixed_bytes(rows,1,42)
         with self.assertRaisesRegex(ValueError,'positive'):
             select_fixed_bytes(rows,0,42)
+
+    def test_fixed_token_packing_uses_reserved_boundary_and_reports_consumption(self):
+        rows=[{'ids':{'a':[1,2]},'bytes':3}, {'ids':{'a':[3,4,5]},'bytes':4}]
+        blocks,documents,source_bytes=pack_fixed_tokens(rows,'a',steps=2,block_tokens=3,boundary=10)
+        self.assertEqual([row['ids']['a'] for row in blocks],[[1,2,10],[3,4,5]])
+        self.assertEqual((documents,source_bytes),(2,7))
+        self.assertEqual(sum(len(row['ids']['a']) for row in blocks),6)
 
     def test_selects_same_complete_lossless_documents(self):
         class FakeTokenizer:
