@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-08",
+  "status": "pilot_complete_quality_gate_failed",
+  "base_model": {
+    "id": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "license": "Apache-2.0"
+  },
+  "dataset": {
+    "id": "Uunan/turkish-knowledge-sft",
+    "revision": "ee6e20f207a9ef9cadc10b00072c6ef2a02f9817",
+    "sha256": "95e27dd45dfba11b91f467c901078054c5dc0dc95c38a6d64a7c99e4e48b5b3b",
+    "source_rows": 300366,
+    "eligible_unique_pairs": 294509,
+    "train_rows": 2000,
+    "eval_rows": 1000,
+    "train_user_groups": 1996,
+    "eval_user_groups": 1000,
+    "train_sha256": "2df1da5fbfbd9449625ad91eb2680e6f6428fb09ed03b21ae7292a01f0950f6e",
+    "eval_sha256": "c6d808ad7c23e58b3316c584fbc8429b67aafe2a6e67244d2da230934f0a3ac1",
+    "publisher_license_claim": "Apache-2.0",
+    "synthetic": true
+  },
+  "training": {
+    "method": "LoRA SFT FP16",
+    "sequence_length": 768,
+    "optimizer_steps": 250,
+    "gradient_accumulation": 8,
+    "learning_rate": 0.00015,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "elapsed_seconds": 772.2,
+    "train_loss_mean": 2.438691549986601
+  },
+  "same_source_eval": {
+    "assistant_tokens": 28005,
+    "baseline_masked_token_cross_entropy": 2.6330136390737797,
+    "after_masked_token_cross_entropy": 2.487417843332888,
+    "absolute_change": -0.1455957957408909
+  },
+  "qualitative_smoke_check": {
+    "status": "failed",
+    "prompts": 3,
+    "observations": [
+      "Greeting response was incoherent.",
+      "An administrative-review response repeated words and was unusable.",
+      "A Turkish-to-English translation was wrong."
+    ],
+    "comparison": "Base model and adapter were compared informally; base also made a translation error.",
+    "scope": "Not a benchmark or human evaluation."
+  },
+  "artifact": {
+    "filename": "umay-0.6b-sft-pilot.zip",
+    "bytes": 10658138,
+    "sha256": "a2cded161e9a024b7672e182e881bdaa84232b2ce8e54ec5ca53d20ed21aafda",
+    "location": "Colab runtime only at report time; not downloaded to local workspace or published",
+    "contains_weights_in_repository": false
+  },
+  "limitations": [
+    "This is an experimental 0.6B adapter, not Umay 1.0 or the planned 12B model.",
+    "The public dataset is synthetic; publisher names no generator model.",
+    "Regex privacy screening does not establish absence of personal data.",
+    "Lower same-source cross-entropy did not translate into usable chat behavior.",
+    "No official Turkish benchmark, blinded human evaluation, or factuality review was run."
+  ]
+}

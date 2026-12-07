@@ -486,3 +486,7 @@ Bu, netleştirici soru/yönlendirme davranışı için **dar bir SFT adayıdır*
 `Uunan/turkish-knowledge-sft` sabit `ee6e20f207a9ef9cadc10b00072c6ef2a02f9817` revizyonunun 300.366 satırı yerelde tarandı. 5.122 satır bozuk/boş şema, 666 satır e-posta/telefon örüntüsü ve 34 satır 11 haneli kimlik-benzeri örüntü nedeniyle pilot dışında bırakıldı; 34 kısa ve 1 aşırı uzun satır da elendi. Tam kaynak SHA-256'sı, sayaçlar ve seçilen 5.000/1.000 train/eval hash'leri [ham örnek içermeyen raporda](turkish-knowledge-sft-full-audit-20261208.json).
 
 `prepare_turkish_sft.py` bu seçimi yeniden üretir; `train_umay_sft_pilot.py` Qwen3-0.6B için 4-bit olmayan FP16-LoRA pilotunu, assistant-only loss ve aynı kaynaktan 64 örnekli masked-loss karşılaştırmasını çalıştırır. Bu 12B Umay 1.0 değildir. Kaynak sentetik ve yayıncı beyanlı Apache-2.0'dır; otomatik tarama cevap doğruluğunu, dil doğallığını veya kişisel verinin tamamen yokluğunu kanıtlamaz. Ham veri ve hazırlanan metin dosyaları Git dışındaki yerel karantinada kalır.
+
+## Umay 0.6B SFT pilot — 8 Aralık 2026
+
+T4 üzerinde 2.000 eğitim/1.000 değerlendirme örneğiyle 250 LoRA adımı tamamlandı. Aynı kaynaklı masked cross-entropy 2,6330’dan 2,4874’e indi; ancak üç istemlik sohbet kontrolünde selamlama tutarsız, belge yanıtı tekrarlı ve çeviri yanlıştı. Kalite kapısı geçilmedi; bu ağırlıklar gerçek kullanım için uygun değil. Adapter yalnızca Colab runtime’ında üretildi, repoya konmadı ve henüz yerel diske indirilemedi. Ayrıntılar: [pilot raporu](umay-0.6b-sft-pilot-20261208.json).
