@@ -16,6 +16,10 @@
 
 [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) Apache-2.0 lisanslı, 9B dil modeli olan ve 262k native bağlam bildiren **adaydır**; seçilmiş Umay temeli değildir. Önce modelin Türkçe belge kalitesi, tokenizerı, 4 bit çıkarım hızı ve gerçek QLoRA bellek sınırı ölçülecek. Hazır temel ağırlıkların lisansı Mistizik'in özel lisansıyla değiştirilemez. GGUF biçimindeki çıkarım ve 4 bit QLoRA eğitimi ayrı deneyler olarak raporlanmalı. Karşılaştırmadaki diğer adaylar ve upstream-lisansa ilişkin riskler [eğitim stratejisinde](EGITIM-STRATEJISI.md#temel-model-adayları--karşılaştırma-gerekir-seçim-yapılmadı) belgelenmiştir.
 
+## 128k çıkarım için 8 GiB sınır denemesi — 7 Aralık 2026
+
+Kaggle T4 üzerinde Qwen3.5-4B-Base'ın sabitlenmiş 4-bit NF4/BF16 checkpoint'iyle, PyTorch allocator 8 GiB'e ayarlanıp sentetik 131.072-token girişte cache'li forward denendi. Yalnızca son konum logits'i istenmesine rağmen model 2 GiB ek alan isteğinde OOM oldu; süreçte 8,08 GiB kullanım ve 7,22 GiB PyTorch tepe tahsisi ölçüldü ([rapor](reports/kaggle-qwen35-4b-inference-128k-8gicap-20261207.json)). Bu 14,56 GiB T4'te simüle edilmiş bir inference sınırıdır; gerçek 8 GB kart, 12B model ya da eğitim deneyi değildir. 2.560-token QLoRA adımının geçmesi 128k bağlamı doğrulamaz. Kaggle oturumu durduruldu.
+
 ## Mistral NeMo 12B bağlam ve BF16 eğitimi
 
 [Mistral NeMo Instruct 12B](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407) Apache-2.0 lisanslı, 128k bağlamda eğitilmiş bir adaydır; Mistral'ın güncel dokümanı modeli deprecated olarak işaretleyip yeni entegrasyonlar için 8B modelini önerir. Kartın yayınladığı çok dilli benchmark listesinde Türkçe yoktur. Bu nedenle tam 12B tercihi, Türkçe belge kalitesinin güçlü olduğu varsayımı değildir.

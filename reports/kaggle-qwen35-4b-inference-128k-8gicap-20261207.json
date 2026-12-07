@@ -1,0 +1,53 @@
+{
+  "generated_on": "2026-12-07",
+  "provider": "Kaggle notebook GPU runtime",
+  "purpose": "Measure whether a pinned 4-bit base model can process a 128k-token prompt with a simulated 8 GiB PyTorch allocator cap; inference capacity only.",
+  "model": {
+    "id": "Qwen/Qwen3.5-4B-Base",
+    "revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+    "quantization": "bitsandbytes NF4, double quantization, BF16 compute"
+  },
+  "runtime": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "hardware": {
+    "provider_accelerator": "2x Tesla T4",
+    "gpu_count": 2,
+    "gpu_used": 0,
+    "reported_total_gib_on_gpu_0": 14.56,
+    "reported_free_gib_before_load_on_gpu_0": 14.46,
+    "allocator_cap_gib_on_gpu_0": 8.0
+  },
+  "attempt": {
+    "status": "failed_out_of_memory",
+    "inference_mode": true,
+    "sequence_length": 131072,
+    "input": "Repeated synthetic Turkish text; no corpus data",
+    "cache_enabled": true,
+    "only_final_position_logits_requested": true,
+    "failure_stage": "model forward while building the 128k cache",
+    "error_type": "OutOfMemoryError",
+    "additional_allocation_requested_gib": 2.0,
+    "free_gpu_gib_at_failure": 6.48,
+    "process_memory_in_use_gib_at_failure": 8.08,
+    "pytorch_allocated_gib_at_failure": 7.21,
+    "pytorch_reserved_unallocated_mib_at_failure": 762.63,
+    "elapsed_seconds": 3.3,
+    "peak_pytorch_allocated_gib": 7.22,
+    "peak_pytorch_reserved_gib": 7.96,
+    "sampled_nvidia_smi_peak_mib": 8281,
+    "gpu_session_stopped_after_attempt": true
+  },
+  "limitations": [
+    "The 8 GiB target was simulated with a PyTorch allocator cap on a 14.56 GiB T4, not measured on an 8 GB RTX 4060.",
+    "This was inference, not QLoRA training; no backward pass, optimizer step, dataset, or quality evaluation was involved.",
+    "Only final-position logits were requested, but the model forward still had to build its cache for the full input.",
+    "The failed forward did not measure the maximum usable context length; no shorter-context search was performed.",
+    "The cell printed a secondary cleanup NameError after catching the OOM because outputs were deleted before assignment. The primary OOM measurements above are the relevant result; the cleanup code should be corrected before rerunning.",
+    "This is one pinned model and software path; it does not establish a universal 8 GB context limit or model-quality result."
+  ]
+}
