@@ -1,5 +1,9 @@
 # Ön inceleme sonuçları
 
+## Resmî mevzuat kaynağı — UYAP API tek kayıt tanısı — 7 Aralık 2026
+
+Adalet Bakanlığının kamuya açık UYAP Mevzuat arayüzünün kullandığı uç noktalarla bir mevzuat türü listesi, 5018 sayılı Kanun araması ve aynı tek belge için iki içerik isteği yapıldı. Belge metni saklanmadı. Sürüm ve hash bilgisi, kaynak/izin sınırı ve açık riskler [raporda](uyap-mevzuat-api-screen-20261207.json) kayıtlıdır. Bu aday mevzuat metniyle sınırlıdır; içtihat/veri tabanı veya hizmet şartlarının izni çözülmedi ve eğitim onayı verilmedi.
+
 ## TWT morfoloji sınırı tokenizer ön ölçümü — 7 Aralık 2026
 
 `twt_morphology_probe.py` BPE, WordPiece ve Unigram tokenizer'larını aynı TWT `web` ve `wiki` örneklerinde, altın iç-sözcük çekim grubu sınırlarına göre ölçer. Kullanılan dosya karmaları ve tokenizer SHA-256 değerleri [makinece okunur raporda](twt-morphology-20261207.json) bulunur. Split, Google okuyucusuyla aynı biçimde her dosya için ayrı ve cümle sırası mod 10 ile belirlendi; test bölümü puanlamaya katılmadı. Puanlanan cümlelerde yüzey biçimlerinin CoNLL-U'daki `# text` alanını tam kurduğu doğrulanır.

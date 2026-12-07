@@ -1,0 +1,52 @@
+{
+  "report": "uyap-mevzuat-api-screen",
+  "retrieved_date_utc": "2026-12-07",
+  "source": {
+    "official_ui": "https://mevzuat.adalet.gov.tr/",
+    "api_base": "https://bedesten.adalet.gov.tr/mevzuat",
+    "endpoints_observed_in_public_ui_bundle": [
+      "/mevzuatTypes",
+      "/searchDocuments",
+      "/getDocumentContent"
+    ],
+    "license_basis_to_review": [
+      "5846 FSEK article 31 for officially published or announced legislation",
+      "UYAP service terms, endpoint stability, document markup, and redistribution conditions were not established"
+    ]
+  },
+  "scope": "One metadata list request, one exact-number search, and two content requests for the same single document to record and recompute integrity/text metrics. No bulk download; no raw document text retained.",
+  "types_response": {
+    "metadata_status": "SUCCESS",
+    "type_count": 12,
+    "reported_counts": {
+      "KANUN": 917,
+      "CB_KARARNAME": 56,
+      "YONETMELIK": 172
+    }
+  },
+  "single_document": {
+    "query": {
+      "mevzuat_type": "KANUN",
+      "mevzuat_number": 5018
+    },
+    "search_total": 1,
+    "mevzuat_id": "102938",
+    "title": "KAMU MALİ YÖNETİMİ VE KONTROL KANUNU",
+    "resmi_gazete_number": "25326",
+    "content_response_status": "SUCCESS",
+    "content_mime_type": "text/html",
+    "source_version": 9,
+    "decoded_html_bytes": 516261,
+    "decoded_html_sha256": "c54d1375ac87f8a39fa6bda3e0806337d43d44c7c3dfce76c6db106b16665a6d",
+    "rough_visible_text_characters": 219171,
+    "rough_whitespace_word_count": 24558,
+    "raw_content_retained": false
+  },
+  "decision": "Candidate source only; not approved for corpus or training.",
+  "limitations": [
+    "The API is used by the public UI but was not found to have a stable public API contract.",
+    "The FSEK exception is not a blanket determination for every item, service behavior, or derived distribution.",
+    "This screen does not establish completeness, freshness, historical-version semantics, legal correctness, or rights in UI/database assets.",
+    "Search result counts are a single time snapshot and will change."
+  ]
+}
