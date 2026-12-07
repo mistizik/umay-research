@@ -199,6 +199,8 @@ Komut Qwen tokenizer dosyalarının sabit sürümde yerel önbellekte bulunması
 
 Colab L4'te aynı sabitlenmiş checkpoint ile alınan [2k/4k tek-adım ölçümleri](qlora-12b-l4-short-context-20261207.json), L4'ün 4k sentetik QLoRA adımını tamamladığını ama sonunda yalnızca 0,54 GiB boş VRAM bıraktığını gösterir. Bu, 4k'nın uzun koşu için uygun baş boşluğuna sahip olduğunu kanıtlamaz; 128k eğitim, gerçek veri veya kalite denenmedi.
 
+Kaggle'daki [T4×2 BF16 kontrolü](kaggle-t4x2-bf16-20261207.json) iki kartı ve BF16 matris işlemini doğruladı; model yüklemesi veya QLoRA adımı yapılmadı. GPU oturumu testten sonra durduruldu. Bu sonuç yalnızca Kaggle'ın kısa donanım kontrolünde kullanılabildiğini gösterir; 8 GB hedefi veya eğitim kapasitesini kanıtlamaz.
+
 
 ## 7 Aralık korpus kalite özeti
 

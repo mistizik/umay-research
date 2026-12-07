@@ -1,0 +1,30 @@
+{
+  "generated_on": "2026-12-07",
+  "provider": "Kaggle notebook GPU runtime",
+  "purpose": "Availability and BF16 execution smoke check; not model training.",
+  "runtime": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0"
+  },
+  "hardware": {
+    "gpu_count": 2,
+    "gpu_model": "Tesla T4",
+    "reported_total_gib_per_gpu": 14.56,
+    "reported_free_gib_before_probe_per_gpu": 14.46,
+    "bf16_supported": true
+  },
+  "probe": {
+    "operation": "2048x2048 BF16 matrix multiplication on GPU 0",
+    "status": "passed",
+    "output_finite": true
+  },
+  "model_loaded": false,
+  "qlora_step_run": false,
+  "gpu_session_stopped_after_probe": true,
+  "limitations": [
+    "This does not show that model weights or a QLoRA step fit in memory.",
+    "The two T4 devices each expose about 15 GiB; this is not an 8 GiB hardware test.",
+    "No Kaggle training quota estimate was measured after the short session."
+  ]
+}
