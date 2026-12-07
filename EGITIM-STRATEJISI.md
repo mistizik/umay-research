@@ -30,7 +30,7 @@ Bu nedenle Qwen3.5-9B'yi 12B Mistral NeMo'ya karşı **aday** olarak tutalım; f
 
 Bu yayımlanmış kart özellikleri Umay için performans kanıtı değildir. Adayları aynı Türkçe/İngilizce gizli belge ve muhakeme testinde, lisansları ve tokenizerları korunarak ölç; karar için yalnızca yayımlanmış genel benchmarklara dayanma. 8 GB hedef cihazda 12B ağırlık ve 128k KV/aktivasyon alanının birlikte sığacağı henüz kanıtlanmış değil.
 
-Ek kapasite kontrolünde, 4B Qwen3.5 temel modeli 8 GiB allocator sınırıyla 128k inference'ta da OOM oldu; tek T4'te yalnızca son token logits'i istenirken cache'li forward 2 GiB ek bellek ayıramadı ([ölçüm](reports/kaggle-qwen35-4b-inference-128k-8gicap-20261207.json)). Aynı 4B modelin 2.560 token QLoRA adımı kısa bağlamda geçmişti; bu iki bulgu 128k eğitim/çıkarımı birbirine karıştırmamamız gerektiğini gösteriyor. Deney gerçek RTX 4060'da yapılmadı; 8 GiB sınırı 14,56 GiB Kaggle T4 üzerinde simüle edildi.
+Ek kapasite kontrolünde, 4B Qwen3.5 temel modeli 8 GiB allocator sınırıyla 128k inference'ta OOM oldu; tüm diziyi tek seferde vermek 2 GiB, 4.096-token parçalarla cache oluşturarak vermek ise 512 MiB ek tahsis isteğinde durdu ([ölçüm](reports/kaggle-qwen35-4b-inference-128k-8gicap-20261207.json)). Aynı 4B modelin 2.560 token QLoRA adımı kısa bağlamda geçmişti; kısa eğitim başarısı 128k inference'ı doğrulamıyor. Bu deneyler gerçek RTX 4060'da değil, 14,56 GiB Kaggle T4'te 8 GiB allocator sınırı simüle edilerek yapıldı.
 
 ### MoE ve 8 GB VRAM sınırı
 
