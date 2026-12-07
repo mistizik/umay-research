@@ -1,0 +1,73 @@
+{
+  "observed_at_utc": "2026-12-07",
+  "source": "Hugging Face public dataset API with blobs=true; metadata only, no dataset payload downloaded",
+  "collection": "turkish-nlp-suite/BellaTurca",
+  "collection_revision": "05097c1469d4c96780bdd18ec64c7948d9ecf771",
+  "collection_license_tag": ["cc-by-sa-4.0"],
+  "collection_manifest_data_files": {
+    "files": 248,
+    "bytes": 188844551025,
+    "decimal_gb": 188.845,
+    "gib": 175.875,
+    "note": "The collection repo snapshot contains copied subcorpora and does not include the separate ForumSohbetleri repo. Do not add this total to the component-repo total; that would double-count files."
+  },
+  "component_repositories": [
+    {
+      "repo": "turkish-nlp-suite/AkademikDerlem",
+      "revision": "fc9faa76c5194eae2e62543f04c353e92056bf4b",
+      "license_tag": ["cc-by-sa-4.0"],
+      "data_files": 21,
+      "bytes": 3992789277
+    },
+    {
+      "repo": "turkish-nlp-suite/OzenliDerlem",
+      "revision": "539fc60c4565fc556fbb5b1dab6cb872e7fb5db6",
+      "license_tag": ["cc-by-sa-4.0"],
+      "data_files": 217,
+      "bytes": 4846014479
+    },
+    {
+      "repo": "turkish-nlp-suite/ForumSohbetleri",
+      "revision": "eba610eec21598d1c32c066938ebb5770ffc8a87",
+      "license_tag": ["cc-by-sa-4.0"],
+      "data_files": 25,
+      "bytes": 14214918056
+    },
+    {
+      "repo": "turkish-nlp-suite/temiz-OSCAR",
+      "revision": "56c8c850e6b8c69b6cd5a5260efa92f08c38365b",
+      "license_tag": ["cc-by-sa-4.0"],
+      "data_files": 4,
+      "bytes": 60402415721
+    },
+    {
+      "repo": "turkish-nlp-suite/temiz-mC4",
+      "revision": "5ff8a2aad8628e6b0705593002251cab546da99b",
+      "license_tag": ["cc-by-sa-4.0"],
+      "data_files": 77,
+      "bytes": 178888812702
+    }
+  ],
+  "component_total": {
+    "files": 344,
+    "bytes": 262344950235,
+    "decimal_gb": 262.345,
+    "gib": 244.349,
+    "remaining_decimal_gb_if_400_gb_free": 137.655
+  },
+  "card_claims": {
+    "reported_rows": 105157983,
+    "reported_size_gb": 246.5,
+    "reported_words_billion": 30.89,
+    "viewer_note": "first 5 GB only",
+    "books_corpus": "excluded from public release because it contains copyrighted material"
+  },
+  "decision": "screening_candidate_only; no download, content scan, training approval, or license compatibility decision",
+  "limitations": [
+    "Hub license tags and dataset card statements do not independently prove authority for every upstream text, privacy compliance, or model-weight distribution terms.",
+    "The 262.345 GB sum counts manifest file sizes across the five separate component repositories. It excludes extraction, deduplication, intermediate copies, caches, and checkpoints; 400 GB free may not be enough for a complete processed pipeline.",
+    "The collection repo and component repos overlap by design; do not combine both as separate training sources.",
+    "The card's 246.5 GB, row count, and words are not reproduced by current API file manifests. The 189 GB collection-repo UI total is consistent with its 188.845 GB manifest, while component repos sum to 262.345 GB. The discrepancy is unresolved.",
+    "No corpus file has been read or verified in this screen; source-level content quality, duplicate rates, language purity, PII, contamination, and actual shard integrity remain open."
+  ]
+}

@@ -18,6 +18,16 @@ Hugging Face Türkçe etiketli 3.231 kayıt, yalnızca eldeki metaveri üzerinde
 
 Bu bölüm 4 Aralık'taki ilk ön incelemeyi anlatır. Daha sonra küçük, dengeli pilot bölümler oluşturuldu ve tokenizer deneyleri uzak RTX 4060 bilgisayarında yapıldı. Bu kaynaklar özellikle seçilmiş birkaç ön örnektir; en iyi veya tüm adayları temsil ettikleri iddia edilmez.
 
+## Büyük Türkçe korpus adayı: BellaTurca — 7 Aralık 2026
+
+[BellaTurca kartı](https://huggingface.co/datasets/turkish-nlp-suite/BellaTurca) ve beş alt-korpus kartı (AkademikDerlem, OzenliDerlem, ForumSohbetleri, temiz-OSCAR, temiz-mC4) Türkçe metin ve Hugging Face lisans etiketi olarak CC BY-SA 4.0 bildiriyor. Üst kart akademik, seçilmiş web, forum ve Common Crawl kökenli alt-korpusları tanımlar; kitap korpusunun telifli materyal içerdiği için yayımdan çıkarıldığını belirtir. Bu, mevcut küçük pilotun ölçeğini ve alan çeşitliliğini artırabilecek güçlü bir **inceleme adayıdır**, eğitim izni veya tüm kaynak satırlarının yeniden dağıtım hakkı kanıtı değildir. Forum ve web alt-korpuslarında mahremiyet, kaynak sayfalarının şartları, atıf zinciri ve olası tekrar/benchmark sızıntısı ayrıca kontrol edilmelidir.
+
+Kartın kendi tablosu toplamı 105.157.983 kayıt, 246,5 GB ve 30,89 milyar kelime olarak verir; aynı Hugging Face sayfasının güncel üstbilgisi 6.426.954 görünür satır, 53.880.752 tahmini satır ve 189 GB dosya boyutu gösterir. Bu fark açıklanmadı. Sayfa ayrıca Dataset Viewer'ın yalnızca ilk 5 GB'ı gösterdiğini söyler. Bu nedenle bu sayılar indirme öncesi planlama tahminidir; yerel dosya sayımı, shard bütünlüğü, sürüm ve gerçek dil/kalite kapsamı yerine kullanılamaz.
+
+7 Aralık'ta Hugging Face'in herkese açık `?blobs=true` API'siyle alt-korpusların dosya manifestleri ve commit'leri sabitlendi: ayrı beş alt-depo toplam **262.344.950.235 bayt / 262,345 GB** ve 344 veri dosyası. Bu, ana koleksiyon deposunun aynı kopyaları içeren 188.845 GB'lık manifestine eklenmemeli. Ayrı alt-depolar toplamı karttaki 246,5 GB ile de uyuşmuyor. Ayrıntılı hash/commit ve boyut kaydı [makine raporunda](reports/bellaturca-source-screen-20261207.json). 400 GB boş alanın yaklaşık 137,7 GB'ı ham veriyi indirdikten sonra kalır; işlenmiş kopyalar, önbellekler ve checkpoint'ler için yeterli olduğu doğrulanmadı.
+
+**Karar:** Şimdilik hiçbir BellaTurca shard'ı indirilmedi veya mevcut tokenizer/model korpusuna eklenmedi. CC BY-SA 4.0'ın ticari kullanım ve türev koşulları ile Mistizik'in planlanan özel lisansının veri türevleri, tokenizer dosyaları ve model ağırlıklarına nasıl uygulanacağı bağımsızca netleştirilmeden yayımlama kararı verilmemeli. Sonraki teknik taramada alt-repo commit'leri, gerçek dosya boyutları/hash'leri, shard metadata'sı ve seçilmiş örneklerin mahremiyet/tekrar sinyalleri kaydedilmeli; kapsamlı tarama ve hak incelemesi olmadan "temiz" veya "izinli" etiketi konmamalı.
+
 ## Tokenizer için başlangıç kaynakları
 
 - [Wikimedia Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia): Türkçe ve İngilizce `20231101` sürüm konfigürasyonları. Dataset kartındaki lisans etiketleri CC BY-SA 3.0 ve GFDL; kaynak şartları ve atıflar belge düzeyinde ayrıca değerlendirilmelidir.
