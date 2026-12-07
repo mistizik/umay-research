@@ -102,8 +102,12 @@ Değerler, başlangıç sembolünden itibaren belgenin tokenizer tarafından ür
 Tekrar çalıştırma, tam aynı veri ve tokenizer dosyalarıyla, yeni bir rapor adına yazılmalıdır:
 
 ```sh
-~/mistizik/ml-env/bin/python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output data/model-pilot-yeni.json
+~/mistizik/ml-env/bin/python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --fit-corpus data/tokenizerin-egitildigi-korpus --tokenizers data/tokenizer-deneyi --output data/model-pilot-yeni.json
 ```
+
+## Güncel sızıntı kontrollü CPU pilotu
+
+Güncel yardımcılarla yapılan, tokenizer-fit metniyle birebir validasyon örtüşmesini çıkaran küçük CPU doğrulaması: [rapor](tokenizer-lm-pilot-cpu-20261207.json). Raporun 100 adım/tek tohum ölçümleri tokenizer seçimi değildir; yöntem, veri sınırlamaları ve tekrarlama komutu [TOKENIZER-PILOT.md](../TOKENIZER-PILOT.md) içinde açıklanır.
 
 ## 500 belgeli, üç tohumlu tekrar
 

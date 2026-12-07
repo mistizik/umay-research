@@ -6,25 +6,47 @@ Bu bir **altyapı ve küçük ölçekli ön deneydir**; yöntem veya model kalit
 
 Önceki model pilotları eşit sayıda belge/adım kullandı; tokenizer'lar aynı metinleri farklı sayıda tokene ayırdığı için işlenen eğitim tokenı ve gerçek hesap miktarı eşit değildi. `tokenizer_lm_pilot.py` artık `--budget-mode fixed_tokens` seçeneğiyle her adaya aynı sayıda 1.023-token içerik/paket akışı ve dış BOS bağlamıyla 1.024-token girdi verir. Böylece optimizer adımı, dizi uzunluğu ve hedef tahmin sayısı (adım başına 1.023) eşitlenerek yaklaşık eğitim hesabı karşılaştırılır. BOS ve belge sınırı, tokenizer sözlüğünden bağımsız iki model tokenıdır; `[UNK]` kimliği artık bunlardan biri olarak kullanılmaz. Paket içindeki belge sınırları tahmin hedefine girebilir; raporda içerik tokenları, toplam tahmin sayısı, kaynak belge sayısı ve belge baytları ayrı tutulur. Son belge paket sınırında kesilebildiği için `fixed_tokens` modundaki kaynak bayt sayısı tam tüketilen metin miktarı değildir. Normal belge/bayt koşularında içerik başına BOS ve belge-sonu sınırı eklenir; bu yüzden eğitim örneği en fazla 1.024 model pozisyonudur.
 
-`fixed_bytes` seçeneği aynı ortak belge örneklerini ve ham UTF-8 bayt bütçesini kullanır; optimizer adımı belge sayısına göre eşit kalır, token sayısı ve hesap miktarı tokenizer'a göre değişebilir. Rapor her adayın içerik tokenı, model girdi/hedef tokenı, kaynak baytı, belge ve optimizer adımı sayısını verir. Bu seçenekler henüz GPU'da çalıştırılmadı; eski raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
+`fixed_bytes` seçeneği aynı ortak belge örneklerini ve ham UTF-8 bayt bütçesini kullanır; optimizer adımı belge sayısına göre eşit kalır, token sayısı ve hesap miktarı tokenizer'a göre değişebilir. Rapor her adayın içerik tokenı, model girdi/hedef tokenı, kaynak baytı, belge ve optimizer adımı sayısını verir. `--device auto` CUDA varsa GPU'yu, yoksa CPU'yu seçer; karşılaştırmalı süre ve bellek sonuçları hedef GPU'da alınmalıdır. Önceki raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
 
 7 Aralık'ta `test_tokenizer_lm_pilot` içindeki 7 birim testi Python 3.14.8, PyTorch 2.14.1, Transformers 5.17.0 ve Tokenizers 0.23.2 ile CPU üzerinde geçti. Bu, seçim/paketleme ve kayıp ölçümü yardımcılarını denetler; CUDA koşusunu, eşit-bütçe tokenizer kalitesini veya model başarımını doğrulamaz.
 
 Yeni, boş bir rapor dosyasıyla örnek koşu:
 
 ```sh
-python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output reports/fixed-budget-yeni.json --steps 100 --budget-mode fixed_tokens --seed 42
+python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --fit-corpus data/tokenizerin-egitildigi-korpus --tokenizers data/tokenizer-deneyi --output reports/fixed-budget-yeni.json --steps 100 --budget-mode fixed_tokens --seed 42
 ```
 
 Ham metin maruziyeti kontrolü için, ortak train bölümünün büyüklüğüne uygun bir bayt hedefi seçerek:
 
 ```sh
-python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --tokenizers data/tokenizer-deneyi --output reports/fixed-bytes-yeni.json --budget-mode fixed_bytes --target-bytes 100000 --seed 42
+python tokenizer_lm_pilot.py --corpus data/corpus-YYYYMMDDTHHMMSSZ --fit-corpus data/tokenizerin-egitildigi-korpus --tokenizers data/tokenizer-deneyi --output reports/fixed-bytes-yeni.json --budget-mode fixed_bytes --target-bytes 100000 --seed 42
 ```
 
 Belge bütünlüğünü korumak için seçilen toplam bayt hedefin altında kalabilir; gerçek toplam raporda yazılır. `fixed_bytes` eşit hesap deneyi değildir, `fixed_tokens` da her adayın aynı ham metni gördüğü anlamına gelmez. İki koşulu yan yana raporlayıp verimlilik ile kaliteyi ayrı yorumla.
 
-Bu küçük GPT-2 pilotu CUDA gerektirir. Eşit token bütçesi eşit parametre sayılı mimaride yaklaşık hesap eşitliği sağlar; veri çeşitliliği/kalitesi veya gerçek 12B kalite eşitliği sağlamaz. Gerçek Türkçe görevleri ve bağımsız test kümesi hâlâ gerekir.
+`--fit-corpus`, aday tokenizer'ların eğitim/validasyon bölümlerini doğrular, tokenizer dosyalarını eğitim raporundaki SHA-256 değerleriyle eşleştirir ve tokenizer'ı seçerken görülen metinleri model pilotu validasyonundan çıkarır. Bu yalnızca birebir normalleştirilmiş metin tekrarlarını yakalar; yakın kopya ve aynı kaynaktan türeyen metinler ayrıca denetlenmelidir.
+
+`--device cpu` ile kod yolu ve küçük ölçekli eğitim karşılaştırması GPU'suz da çalıştırılabilir; CPU süreleri GPU performansına taşınamaz. Eşit token bütçesi eşit parametre sayılı mimaride yaklaşık hesap eşitliği sağlar; veri çeşitliliği/kalitesi veya gerçek 12B kalite eşitliği sağlamaz. Gerçek Türkçe görevleri ve bağımsız test kümesi hâlâ gerekir.
+
+### Sızıntı kontrollü CPU model pilotu — 7 Aralık 2026
+
+Yeni pilot, `corpus-20261204T154601Z` model korpusunu ve `corpus-20261206T094310Z` tokenizer-fit korpusunu resmi doğrulayıcıdan geçirdi. Aday dosyaları, `tokenizer-repro-20261207/sonuclar.json` içindeki eğitim verisi ve SHA-256 değerleriyle eşleşti. Model validasyonundan tokenizer eğitim/validasyon metinleriyle birebir normalize edilmiş 69 kayıt çıkarıldı; tokenizer roundtrip'i veya uzunluk sınırını geçemeyen 27 kayıt daha dışarıda kaldı. Böylece aynı 280 geçerli kayıt her üç modelde puanlandı. Model train bölümünün 267 kaydı tokenizer eğitim metniyle çakışıyor; tokenizer-fit validation ile model train/test ve filtrelenmiş model validation arasında birebir çakışma yok. Yakın kopya ve türetilmiş kaynak örtüşmesi bu hash kontrolüyle yakalanmaz.
+
+Her aday aynı 100 adımı, 1.024 pozisyonu, 5.470.208 parametreli GPT-2 pilot mimarisini ve 102.300 tahmin-tokenı bütçesini kullandı. Tek tohum (`42`), CPU (`PyTorch 2.14.1`, `Transformers 5.17.0`, `Tokenizers 0.23.2`) kullanıldı. Kaynak grup içindeki negatif log olasılıkları UTF-8 baytına göre ağırlıklandırıldığında:
+
+| Aday | Türkçe BPB | İngilizce BPB | Üç eğitim koşusu, CPU saniye |
+|---|---:|---:|---:|
+| BPE | 2,516 | 4,683 | 100,5 |
+| WordPiece | 2,546 | 4,801 | 100,8 |
+| Unigram | 2,834 | 4,629 | 101,6 |
+
+Makinece okunabilir ayrıntı [CPU pilot raporunda](reports/tokenizer-lm-pilot-cpu-20261207.json) kayıtlıdır. Aynı koşuyu yeni bir çıktı adına yazarak yinelemek için depo kökünden:
+
+```sh
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.torch ps.transformers ps.tokenizers ])' --command python tokenizer_lm_pilot.py --corpus data/corpus-20261204T154601Z --fit-corpus data/corpus-20261206T094310Z --tokenizers data/tokenizer-repro-20261207 --output reports/tokenizer-lm-pilot-cpu-reproduction.json --steps 100 --budget-mode fixed_tokens --seed 42 --device cpu
+```
+
+Bu yalnızca 100 adımlı, tek tohumlu altyapı/ön sinyaldir; validasyonun çoğu sentetik Türkçe içerikten gelir, İngilizce bölümde 3 belge vardır ve GPU süresi ölçülmemiştir. BPE burada Türkçe BPB bakımından önde çıktı diye tokenizer seçilmedi; test bölümü korunuyor.
 
 ## Yayınlanabilir karşılaştırma için sonraki karar kapısı
 

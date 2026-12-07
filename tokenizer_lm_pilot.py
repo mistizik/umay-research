@@ -105,6 +105,7 @@ def pack_fixed_tokens(rows, name, steps, block_tokens=1023, boundary=MODEL_DOCUM
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--corpus', type=Path, required=True)
+    p.add_argument('--fit-corpus', type=Path, required=True, help='Corpus used to train candidate tokenizer files')
     p.add_argument('--tokenizers', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--steps', type=int, default=100, help='Optimizer steps per tokenizer')
@@ -112,24 +113,55 @@ def main():
     p.add_argument('--target-bytes', type=int, help='Raw UTF-8 training-byte budget for fixed_bytes mode')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--diagnostic', type=Path, help='Optional complete external diagnostic directory')
+    p.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='auto')
     args = p.parse_args()
     if args.budget_mode == 'fixed_bytes' and (args.target_bytes is None or args.target_bytes < 1):
         p.error('--budget-mode fixed_bytes requires a positive --target-bytes')
-    if not torch.cuda.is_available(): raise SystemExit('CUDA required')
+    if args.device == 'cuda' and not torch.cuda.is_available(): raise SystemExit('CUDA requested but unavailable')
+    device = torch.device('cuda:0' if args.device == 'cuda' or (args.device == 'auto' and torch.cuda.is_available()) else 'cpu')
     verify(args.corpus)
+    verify(args.fit_corpus)
     names = ('bpe', 'wordpiece', 'unigram')
     paths = {name: args.tokenizers / (name+'.json') for name in names}
     models = {name: Tokenizer.from_file(str(path)) for name, path in paths.items()}
     if any(m.get_vocab_size() != TOKENIZER_VOCAB_SIZE or m.token_to_id('[UNK]') is None for m in models.values()):
         raise SystemExit('All tokenizers must have 8000 tokens and [UNK]')
+    fit_manifest = json.loads((args.fit_corpus/'manifest.json').read_text(encoding='utf8'))
+    fit_report_path = args.tokenizers/'sonuclar.json'
+    fit_report = json.loads(fit_report_path.read_text(encoding='utf8'))
+    fit_meta = fit_report.get('metadata', {})
+    if (fit_meta.get('train_sha256') != fit_manifest['files_sha256']['train.jsonl'] or
+        fit_meta.get('eval_sha256') != fit_manifest['files_sha256']['validation.jsonl']):
+        raise RuntimeError('Tokenizer fit report does not match fit corpus')
+    for name, path in paths.items():
+        if fit_report.get(name, {}).get('tokenizer_sha256') != digest(path):
+            raise RuntimeError(f'{name} tokenizer does not match fit report')
+    fit_train_hashes, fit_validation_hashes = set(), set()
+    for split, destination in (('train', fit_train_hashes), ('validation', fit_validation_hashes)):
+        with (args.fit_corpus/(split+'.jsonl')).open(encoding='utf8') as f:
+            destination.update(json.loads(line)['sha256_normalized'] for line in f)
+    fit_hashes = fit_train_hashes | fit_validation_hashes
     splits = {}
+    validation_fit_overlap_excluded = 0
+    model_validation_hashes = set()
     for split in ('train', 'validation'):
         with (args.corpus/(split+'.jsonl')).open(encoding='utf8') as f:
-            splits[split] = prepare((json.loads(line) for line in f), models,
-                                    max_tokens=1022 if split == 'train' else 1023)
+            raw = [json.loads(line) for line in f]
+        if split == 'validation':
+            before = len(raw)
+            raw = [row for row in raw if row['sha256_normalized'] not in fit_hashes]
+            validation_fit_overlap_excluded = before - len(raw)
+            model_validation_hashes = {row['sha256_normalized'] for row in raw}
+        splits[split] = prepare(raw, models, max_tokens=1022 if split == 'train' else 1023)
     train, train_excluded = splits['train']
     validation, validation_excluded = splits['validation']
     manifest = json.loads((args.corpus/'manifest.json').read_text(encoding='utf8'))
+    with (args.corpus/'train.jsonl').open(encoding='utf8') as f:
+        model_train_hashes = {json.loads(line)['sha256_normalized'] for line in f}
+    with (args.corpus/'test.jsonl').open(encoding='utf8') as f:
+        test_hashes = {json.loads(line)['sha256_normalized'] for line in f}
+    if test_hashes & fit_hashes:
+        raise RuntimeError('Model test split overlaps tokenizer-fit text; choose another evaluation corpus')
     diagnostic = None
     if args.diagnostic:
         rows, diagnostic_hash = load_diagnostic(args.diagnostic, manifest)
@@ -141,14 +173,25 @@ def main():
              else select_training(train, len(train), args.seed))
     fixed_byte_train = (select_fixed_bytes(train, args.target_bytes, args.seed)[0]
                         if args.budget_mode == 'fixed_bytes' else None)
-    device = torch.device('cuda:0')
-    torch.cuda.init()
-    torch.cuda.set_per_process_memory_fraction(0.8, device)
+    if device.type == 'cuda':
+        torch.cuda.init()
+        torch.cuda.set_per_process_memory_fraction(0.8, device)
     report = {'purpose': 'single-seed exploratory same-document pilot; not tokenizer selection or final model',
               'script_sha256': digest(Path(__file__)), 'train_sha256': manifest['files_sha256']['train.jsonl'],
               'validation_sha256': manifest['files_sha256']['validation.jsonl'],
+              'tokenizer_fit': {'report_sha256': digest(fit_report_path),
+                                'train_sha256': fit_meta['train_sha256'],
+                                'validation_sha256': fit_meta['eval_sha256']},
+              'exact_text_overlap_with_tokenizer_fit': {
+                  'model_train_vs_fit_train': len(model_train_hashes & fit_train_hashes),
+                  'model_train_vs_fit_validation': len(model_train_hashes & fit_validation_hashes),
+                  'model_validation_vs_fit_train_after_filter': len(model_validation_hashes & fit_train_hashes),
+                  'model_validation_vs_fit_validation_after_filter': len(model_validation_hashes & fit_validation_hashes),
+                  'model_validation_excluded_vs_fit_train_or_validation': validation_fit_overlap_excluded,
+                  'model_test_vs_fit_train_or_validation': len(test_hashes & fit_hashes)},
               'tokenizer_sha256': {name: digest(path) for name, path in paths.items()},
               'train_documents': len(train), 'validation_documents': len(validation),
+              'validation_fit_overlap_excluded': validation_fit_overlap_excluded,
               'train_excluded': train_excluded, 'validation_excluded': validation_excluded,
               'steps_per_model': args.steps if args.budget_mode != 'fixed_bytes' else None,
               'budget_mode': args.budget_mode,
@@ -158,15 +201,17 @@ def main():
               'seed': args.seed, 'batch_size': 1, 'max_content_tokens': 1022,
               'tokenizer_vocab_size': TOKENIZER_VOCAB_SIZE, 'model_vocab_size': MODEL_VOCAB_SIZE,
               'model_bos_id': MODEL_BOS_ID, 'model_document_boundary_id': MODEL_DOCUMENT_BOUNDARY_ID,
-              'learning_rate': 0.0003, 'gpu': torch.cuda.get_device_name(device), 'torch': torch.__version__,
-              'cuda': torch.version.cuda, 'transformers': transformers.__version__, 'tokenizers': tokenizers.__version__,
+              'learning_rate': 0.0003, 'device': str(device),
+              'gpu': torch.cuda.get_device_name(device) if device.type == 'cuda' else None,
+              'torch': torch.__version__, 'cuda': torch.version.cuda if device.type == 'cuda' else None,
+              'transformers': transformers.__version__, 'tokenizers': tokenizers.__version__,
               'results': {}}
     if diagnostic is not None:
         report['diagnostic'] = {'sha256': diagnostic_hash, 'documents': len(diagnostic), 'excluded': diagnostic_excluded}
     with args.output.open('x', encoding='utf8') as f:
         for name in names:
             torch.manual_seed(args.seed)
-            torch.cuda.reset_peak_memory_stats(device)
+            if device.type == 'cuda': torch.cuda.reset_peak_memory_stats(device)
             config = GPT2Config(vocab_size=MODEL_VOCAB_SIZE, n_positions=1024, n_ctx=1024, n_embd=256,
                                 n_layer=4, n_head=4, bos_token_id=MODEL_BOS_ID,
                                 eos_token_id=MODEL_DOCUMENT_BOUNDARY_ID)
@@ -198,7 +243,7 @@ def main():
                 train_tokens += sum(token not in (MODEL_BOS_ID, MODEL_DOCUMENT_BOUNDARY_ID) for token in train_ids)
                 train_sequence_tokens += len(inputs[0])
                 train_prediction_tokens += len(train_ids)
-            torch.cuda.synchronize(device)
+            if device.type == 'cuda': torch.cuda.synchronize(device)
             elapsed = time.perf_counter() - started
             groups = evaluate(model, validation, name, bos, device)
             report['results'][name] = {'parameters': sum(p.numel() for p in model.parameters()),
@@ -209,14 +254,14 @@ def main():
                                        'train_documents_consumed': documents_used,
                                        'optimizer_steps': len(model_train),
                                        'train_seconds': round(elapsed, 3),
-                                       'peak_allocated_bytes': torch.cuda.max_memory_allocated(device),
+                                       'peak_allocated_bytes': torch.cuda.max_memory_allocated(device) if device.type == 'cuda' else None,
                                        'groups': groups}
             if diagnostic is not None:
                 report['results'][name]['diagnostic_groups'] = evaluate(model, diagnostic, name, bos, device)
             print(name, 'done', flush=True)
             del model, optimizer
             gc.collect()
-            torch.cuda.empty_cache()
+            if device.type == 'cuda': torch.cuda.empty_cache()
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
