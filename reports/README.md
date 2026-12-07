@@ -353,11 +353,13 @@ Audit yalnızca toplu sayıları, fingerprint özetini ve dosya hash'lerini kayd
 
 ODC-By lisansının veritabanı haklarıyla sınırlı olabileceği, tek tek sayfa içeriklerini ve mahremiyet haklarını otomatik olarak lisanslamadığı; Common Crawl şartlarının kaynak site şartlarının geçerli olabileceğini söylediği ayrıca belgelendi. Bu nedenle derleme kartındaki ODC-By etiketi tek başına model eğitimi/yayımı için izin sayılmıyor; [kaynak incelemesi](../KAYNAKLAR.md) ayrıntıları içeriyor.
 
-### Türkçe tarih-saat test bölümü denetimi — 7 Aralık 2026
+### Türkçe tarih-saat veri kümesi denetimi — 7 Aralık 2026
 
-[Bağımsız test bölümü denetimi](turkish-datetime-test-audit-20261207.json) iki doğrulanmış pilot korpusla sıfır normalize metin kesişimi buldu ve 5.000 kaydın açık tarih/saat alanlarını kontrol etti. 3.334 satırda yıl yazılıydı ve hedefle eşleşti; kalan 1.666 girdide yıl belirtilmediği hâlde hedef 2020 idi. Varsayılan yıl istemde açıkça tanımlanmadan bu satırlar tam doğru etiket sayılamaz. Takvim/saat dilimi, test split veya üretici SHA kontrollerinde hata yoktu. Bu sentetik test artık denetlendi; model puanı değildir ve bağımsız model değerlendirmesinde kullanılmamalıdır. Rapor ham metin içermez.
+[Train denetimi](turkish-datetime-train-audit-20261207.json), sabit revizyondaki beş Parquet parçasının hash'ini ve 490.000 satırın tamamını kontrol etti. Benzersiz ID/parmak izi/girdi, split/provenance, takvim alanları, açıkça belirtilen yıllar ve `Europe/Istanbul` UTC+03:00 hedeflerinde hata yoktu. İki doğrulanmış pilot korpusun bütün split'leriyle birebir normalize metin kesişimi sıfırdı. Buna karşın 163.333 girdide yıl belirtilmezken etiketlerin tamamı 2020; bu kayıtlar görev istemi varsayılan yıl kuralını açıkça belirtmiyorsa tam belirli hedef değildir. Train yalnızca sekiz sentetik bağlam şablonundan oluşuyor (her biri 61.250 kayıt) ve insan dil incelemesi yapılmadı; genel Türkçe yeterliliği kanıtlamaz.
 
-Tekrarlamak için sabit revizyondaki yalnızca `test` Parquet dosyasını indirip şu komutu çalıştırın: `python audit_datetime_test.py <test.parquet> --compare-corpus data/corpus-20261204T154601Z --compare-corpus data/corpus-20261206T094310Z --output reports/<yeni-rapor>.json`. Kod beklenen Parquet SHA-256'sını doğrular ve var olan çıktı dosyasının üzerine yazmaz. Parser testleri: `python -m unittest test_audit_datetime_test -v`.
+[Test denetimi](turkish-datetime-test-audit-20261207-recheck.json) aynı bağımsız kontrolleri 5.000 satırın tamamında tekrarladı; 3.334 hedef açık yıla sahip, 1.666 girdide yıl yok ve hedef 2020. Test bölümü artık içerik denetiminde kullanıldı; bağımsız model benchmark'ı olarak kullanılmamalıdır. İki rapor ham metin içermez ve model puanı değildir.
+
+Train'i tekrarlamak için sabit revizyondaki beş `train-*.parquet` parçasını, test için tek test Parquet dosyasını indirin. `audit_datetime_test.py` beklenen SHA-256'ları ve tam satır sayılarını doğrular; çıktının üstüne yazmaz. Örnek komut: `python audit_datetime_test.py --split train data/cache/turkish-datetime-normalization-500k-df5d926/data/train-*.parquet --compare-corpus data/corpus-20261204T154601Z --compare-corpus data/corpus-20261206T094310Z --output reports/<yeni-rapor>.json`. Parser ve split giriş testleri: `python -m unittest test_audit_datetime_test -v`.
 
 ## Hugging Face veri kartı ve kaynak bağı — 7 Aralık 2026
 
