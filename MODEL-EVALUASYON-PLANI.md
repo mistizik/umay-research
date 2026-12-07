@@ -1,0 +1,51 @@
+# Umay model değerlendirme planı
+
+Bu belge, tokenizer ölçümlerini model yeteneği ölçümlerinden ayıran ve mevcut Türkçe benchmark'ları güvenli biçimde kullanmak için gereken kapıları tanımlar. Henüz Umay ağırlığı, onaylanmış eğitim korpusu veya tamamlanmış nihai model değerlendirmesi yoktur.
+
+## Benchmark adayları ve bugünkü erişim
+
+| Kaynak | Ölçtüğü alan | Kullanım kararı | Açık sınır |
+|---|---|---|---|
+| [TurkBench makalesi](https://arxiv.org/abs/2601.07020) | 21 alt görev, 8.151 örnek; bilgi, anlama, muhakeme, güvenlik, Türkçe dilbilgisi/sözcük ve talimat izleme | Genel Türkçe dış değerlendirme adayı. Resmî lider tablosuna gönderim, görev verisi ve şartları netleşince kullanılabilir. | Makalenin söylediği 8.151 örnek uzman doğrulamalı; ancak 7 Aralık 2026'da HF organizasyon sayfasında public dataset sayısı sıfırdı. Makale judge prompt'larını lider tablo nedeniyle yayımlamadığını söylüyor. Yerel çalıştırma ve tam tekrar üretim henüz mümkün değil. Makalenin CC BY-NC-SA beyanı tek başına benchmark veri kümelerinin lisansını belirlemez. |
+| [Cetvel makalesi](https://arxiv.org/abs/2508.16431) ve [resmî uygulama](https://github.com/KUIS-AI/Cetvel) | 23 görev; çıkarımsal QA, çoktan seçmeli, sınıflandırma, NLI, çeviri, özetleme ve dilbilgisi düzeltme | Bileşen koşulları doğrulanmış görevler için geliştirme/karşılaştırma adayı. | Farklı mevcut veri kümelerini birleştiriyor. Depo kökünde lisans beyanı görünmüyor; verilerin kaynak lisansları ve Umay eğitim verisiyle örtüşmesi görev bazında incelenmeli. Model kıyası, Türkçe muhasebe/uzun belge başarısını doğrudan ölçmüyor. |
+| [TWT morfoloji](reports/twt-morphology-lemma-group-20261207.json), [resmî test](reports/twt-morphology-official-test-20261207.json), [UD Turkish-BOUN](reports/ud-turkish-boun-tokenizer-20261207.json) | Lemma gruplu çekim biçimi ve söz dizimi/kelime bölünmesi proxy'leri | Tokenizer tanısı olarak korunmalı; genel model puanına karıştırılmamalı. | Token sınırı uyumu, doğal dil modeli kalitesi veya muhasebe başarısı değildir. Bazı veriler test amacıyla açıldığı için tokenizer/model eğitimi için kullanılmamalı. |
+| Mistizik Fatrocu değerlendirme kümesi | Belge çıkarımı, hesaplama, kanıta bağlı cevap ve hata yönetimi | Sentetik ya da açıkça kullanım izni alınmış örneklerle yeni, özel bir test paketi oluşturulmalı. Ham belge içeriği yayımlanmamalı. | Küme henüz oluşturulmadı; bu plana göre aşağıdaki görev şeması ve insan puanlama ölçütleri hazırlanmalı. |
+
+Kaynak durumu ve lisanslarla ilgili bulgular [KAYNAKLAR.md](KAYNAKLAR.md#türkçe-llm-değerlendirme-adayları--7-aralık-2026) içinde tutulur. TurkBench makalesi benchmark'taki 7 üretim görevinin GPT-4o-mini ile yargılandığını ve prompt'ların paylaşılmadığını bildiriyor. Bu nedenle resmî skorlar kendi deneylerimizle birebir karşılaştırılabilir varsayılmamalı. Cetvel makalesi açık veri kümelerinin bir araya getirildiğini anlatıyor; her görev için veri kaynağı, lisans ve split doğrulaması gerekiyor.
+
+## Değişmez deney kuralları
+
+1. Temel modelin kimliği ve commit revizyonu, ağırlık ve tokenizer dosya karmaları, çalışma kodu, veri manifesti ve tüm bağımlılık sürümleri rapora yazılır. `main` gibi değişken referansla nihai sonuç yayımlanmaz.
+2. Her deney eğitim/validation/test bölümlerini ve veri kaynağı revizyonlarını ayrı sabitler. Benchmark test soruları eğitim korpusuna, örnek prompt'larına, sentetik veri üreticisine veya tokenizer eğitimine alınmaz.
+3. Önce temel model, sonra aynı sabit ayarlarla Umay ince ayarlı sürüm çalıştırılır. Model değişikliği, tokenizer değişikliği ve istem değişikliği aynı koşuda bir arada yapılmaz.
+4. Her görev için istem şablonu, sistem mesajı, çözümleme ayarları, bağlam sınırı, örnek kimlikleri ve puanlama kodu sürümlenir. Üretim görevlerinde ham model yanıtı ve ayrıştırma hatası da özel raporda saklanır; yayımlanan özetler hassas örnek metinlerini içermez.
+5. Skorlar görev bazında, dil ve kaynak gruplarına göre verilir. Tek bir bileşik puan başarısız görevleri gizlemek için kullanılmaz. LLM-yargıçlı puanlar yargıç modeli/sürümü/istemi, körleme ve insan doğrulama örneklemesiyle raporlanır.
+6. Tekrarlı eğitim tohumları ve eşleştirilmiş örnek belirsizliği, mümkün olduğunda önceden belirlenmiş bootstrap yöntemiyle gösterilir. Küçük pilotlardan kesin üstünlük iddiası çıkarılmaz.
+7. Eğitim ve test kaynakları arasındaki birebir/yakın tekrar araması, kaynak ailesi örtüşmesini ve kamu benchmark kontaminasyonunu tamamen dışlamaz; rapor bu sınırı açıkça belirtir.
+
+## Fatrocu için gereken ürün testleri
+
+Test belgeleri her biri tek bir değişmez kimlik ve altın cevapla saklanan, sentetik veya kullanımı açıkça izinli örneklerden kurulmalı. Başlangıç görevleri:
+
+- **Alan çıkarımı:** tarih, belge numarası, tedarikçi, vergi alanları, kalem, miktar, birim fiyat, KDV ve toplamı yapılandırılmış şemaya çıkarma. Ölçütler alan bazlı precision/recall/F1 ve tam kayıt eşleşmesidir.
+- **Hesap doğruluğu:** satır toplamı, indirim, KDV, yuvarlama ve genel toplamı kontrollü senaryolarda hesaplama. Doğru toplam oranı yanında farkın büyüklüğü ve hata türü raporlanır.
+- **Kanıtlı cevap:** her çıkarılan iddianın belge sayfası/bölümü ve alıntı aralığını göstermesi. Kanıtsız iddia oranı ve kanıtın cevabı destekleme oranı ölçülür.
+- **Belirsizlik ve abstain:** eksik, çelişkili veya düşük kaliteli belgede eksikliği söyleme ya da insan incelemesine yönlendirme. Yanlış kesin cevap ve gereksiz çekimserlik ayrı sayılır.
+- **Uzun belge ve bağlam:** girdi uzunluğu kademeli artırılır; ilgili bilgiyi baştan/ortadan/sondan bulma, çelişki çözümü, atlanan kritik madde ve gecikme kaydedilir. 128k bağlam sınırı, uzun girdide doğru çalışma kanıtlanmadan destekleniyor denmez.
+- **Tekrar kontrol:** aynı belgeyi bağımsız iki çıkarım veya hesap geçişiyle denetleme; ortak mod hatalarını bulmak için iki geçiş farklı yöntem ve kanıt şartı kullanmalı. İki aynı model yanıtı bağımsız doğrulama sayılmaz.
+
+Yüksek etkili mali alanlarda sıfır kritik aritmetik/kimlik hatası küçük pilotta gerekli olsa da yeterli değildir; insan onayı, veri yönetişimi ve temsil gücü kanıtı olmadan otomatik işlem iddiası yapılmaz. Test erişimi ve ham metin tutulması ayrıca sınırlandırılır.
+
+## Çalışma sırası ve tamamlanma ölçütü
+
+1. Benchmark görevleri, lisansı, sürümü, split'i ve eğitim verisi sızıntı riski için envantere alınır; belirsiz görevler bekletilir.
+2. Her seçilen görevde mevcut temel modelin sonucu alınır; benchmark'ın resmi çalıştırma/puanlama düzeni doğrulanır.
+3. Tokenizer karşılaştırması TWT/BOUN ve aynı eğitim/validation belgelerinde ayrı raporlanır; tokenizer kararı yalnızca token sayısı veya morfem sınırı proxy'siyle verilmez.
+4. Umay ince ayarından sonra aynı model görevi, aynı split, istem ve örnekleme ayarlarıyla tekrarlanır. Dış testlerin sonuçları eğitim ayarını seçmek için kullanılmaz.
+5. Fatrocu için sabitlenmiş, izinli özel test seti ve altın etiketler oluşturulur; değişiklikler yeni sürüm olarak saklanır.
+6. Nihai rapor yalnızca biten testleri, başarısız örnekleri, kaynak karmalarını ve eksikleri bildirir. Henüz benchmark/model kalitesi sonuçları yoktur.
+
+## Kaynaklar
+
+- Toraman et al., [TurkBench](https://arxiv.org/abs/2601.07020), v2, 3 Şubat 2026. Makale: [HTML](https://arxiv.org/html/2601.07020v2); resmi organizasyon: [Hugging Face](https://huggingface.co/TurkBench).
+- Er et al., [Cetvel](https://arxiv.org/abs/2508.16431), v1, 22 Ağustos 2025. Uygulama ve görev listesi: [KUIS-AI/Cetvel](https://github.com/KUIS-AI/Cetvel).
