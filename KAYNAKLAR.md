@@ -140,6 +140,10 @@ Veri kartı upstream FineWeb-2/Common Crawl içeriğini ODC-By ile dağıttığ�
 
 Örnekler yalnızca otomatik ön taramadır; ham metin rapora yazılmadı. Üç adayın hiçbiri şu aşamada eğitim için onaylanmadı. Sayısal örnekleme, kaynak lisansları/hakları, kapsamlı mahremiyet, içerik kalitesi veya benchmark sızıntısı incelemesinin yerini almaz. Ayrıntılar: [ham metin içermeyen örnekleme raporu](reports/source-candidate-review-20261207.json).
 
+### ODC-By etiketi ile web sayfası içeriğinin ayrımı
+
+TurkishFineWeb2 kartı FineWeb-2/Common Crawl üst verisini ODC-By olarak tanımlar. Ancak [ODC-By lisansı](https://opendatacommons.org/licenses/by/1-0/) 2.4. maddede veri tabanı lisansının içerikteki bağımsız eserlerin telif, mahremiyet veya kişilik haklarını kapsamadığını; [Common Crawl kullanım şartları](https://commoncrawl.org/terms-of-use) ise taranan içeriğin kaynak site koşullarına tabi olabileceğini ve hak sahiplerinin sorumluluğunu açıkça belirtir. Bu belgelerden çıkan pratik sonuç: derleme lisansı tek başına her sayfa metninin yeniden kullanım hakkını kanıtlamaz. Bu bir hukuki görüş değildir; URL/alan adı bazında kaynak ve hak incelemesi yapılana kadar FineWeb2 karantinada kalır ve model eğitimine alınmaz.
+
 ### Karantina indirimi sonrası denetim
 
 23:20:43 UTC'de Wget PID 3419206 artık çalışmıyordu; sabit manifestteki 203 parçanın tamamı tam boyuttaydı ve toplam 70.466.784.085 baytla birebir eşleşti. Bu dosya boyutu kontrolü SHA-256 veya Parquet içeriği doğrulaması değildir.
