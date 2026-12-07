@@ -1,0 +1,171 @@
+{
+  "purpose": "reproduction check of the same three tokenizer fits and validation metrics; not a new independent quality benchmark",
+  "original_report": "tokenizer-bytecomplete-validation-20261206.json",
+  "original_report_sha256": "56ef243e8d2c27861f83104db7bddf1a2bab1a295addf9f75f95cb6336a4dd2e",
+  "rerun_report_sha256": "0e3e2a2401cd9c99ecf05c643c13bfa16b822585d7f62e1a780cdd787b334a6e",
+  "benchmark_script_sha256": "beba39a3e0831dd1fa62296c88c4066a269f5a2a89cc21c04e5a748d49b8894c",
+  "corpus": "corpus-20261206T094310Z",
+  "train_sha256": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+  "validation_sha256": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+  "tokenizers_version": "0.23.2",
+  "original_python_version": "3.14.4",
+  "rerun_python_version": "3.14.8",
+  "rerun_documents": {
+    "train": 2825,
+    "validation": 367
+  },
+  "results": {
+    "bpe": {
+      "original_tokenizer_sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "rerun_tokenizer_sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "artifact_sha256_matches": true,
+      "aggregate_validation_metrics_match": true,
+      "groups": {
+        "tr": {
+          "documents": 301,
+          "bytes": 121909,
+          "tokens": 34945,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:encyclopedia": {
+          "documents": 88,
+          "bytes": 40643,
+          "tokens": 12126,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_documents": {
+          "documents": 84,
+          "bytes": 40627,
+          "tokens": 14376,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 129,
+          "bytes": 40639,
+          "tokens": 8443,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10534,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en:encyclopedia": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10534,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "wordpiece": {
+      "original_tokenizer_sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "rerun_tokenizer_sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "artifact_sha256_matches": true,
+      "aggregate_validation_metrics_match": true,
+      "groups": {
+        "tr": {
+          "documents": 301,
+          "bytes": 121909,
+          "tokens": 35511,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:encyclopedia": {
+          "documents": 88,
+          "bytes": 40643,
+          "tokens": 12399,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_documents": {
+          "documents": 84,
+          "bytes": 40627,
+          "tokens": 14607,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 129,
+          "bytes": 40639,
+          "tokens": 8505,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10696,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en:encyclopedia": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 10696,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    },
+    "unigram": {
+      "original_tokenizer_sha256": "9e4b39824bd0c19af14bd4e6a9186141c3e04729a2aacae9d5b2e44ec19ebc5d",
+      "rerun_tokenizer_sha256": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "artifact_sha256_matches": false,
+      "aggregate_validation_metrics_match": true,
+      "groups": {
+        "tr": {
+          "documents": 301,
+          "bytes": 121909,
+          "tokens": 39641,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:encyclopedia": {
+          "documents": 88,
+          "bytes": 40643,
+          "tokens": 13138,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_documents": {
+          "documents": 84,
+          "bytes": 40627,
+          "tokens": 16469,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "tr:synthetic_dialogue": {
+          "documents": 129,
+          "bytes": 40639,
+          "tokens": 10034,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 11220,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        },
+        "en:encyclopedia": {
+          "documents": 66,
+          "bytes": 30463,
+          "tokens": 11220,
+          "roundtrip_failures": 0,
+          "unknown_tokens": 0
+        }
+      }
+    }
+  },
+  "interpretation": "BPE and WordPiece artifacts and aggregate validation metrics matched byte-for-byte/field-for-field across Python patch versions. Unigram aggregate metrics match exactly, but its tokenizer file hash differs; other repeated fits in unigram-repro reports also changed token IDs. Report aggregate quality metrics separately from tokenizer artifact determinism.",
+  "limitations": "The validation corpus is small and synthetic-heavy; this does not establish a final tokenizer, downstream model quality, Turkish coverage, or determinism on other datasets or library versions. No raw text or tokenizer artifacts are stored in this report."
+}

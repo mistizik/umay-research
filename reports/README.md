@@ -46,6 +46,8 @@ Aynı eğitim ve doğrulama dosyalarıyla yapılan [yeniden eğitimde](tokenizer
 
 Üç ek eğitim, aynı 2.825 eğitim kaydı ve sıralanmış başlangıç alfabesiyle ayrı süreçlerde, `TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1` ayarları altında RTX bilgisayarında CPU üzerinde yapıldı. Üç dosyanın özeti yine farklıydı. İlk dosyaya karşı [ikinci](unigram-repro-single-thread-1v2-20261206.json) ve [üçüncü](unigram-repro-single-thread-1v3-20261206.json) dosyada sırasıyla 144 ve 151 tokenın ID'si farklıydı; 367 doğrulama parçasında token dizgileri, sayıları ve çözümlenen metinler bu karşılaştırmalarda aynıydı. Bu küçük gözlem farklı veri veya sürümlerde aynı sonucu garanti etmez. Tek iş parçacığı ayarı sorunu çözmedi; neden ve deterministik eğitim yolu açık araştırmadır.
 
+7 Aralık'ta `benchmark.py`, aynı sabit korpus ve `tokenizers==0.23.2` ile Python 3.14.8'de yeniden çalıştırıldı; önceki rapor Python 3.14.4 kullanmıştı. BPE ve WordPiece dosya SHA-256'ları ve validation özetleri birebir eşleşti. Unigram dosya özeti değişti, ancak dil/kaynak başına token sayıları, bilinmeyenler ve geri dönüş ölçüleri aynı kaldı. [Yeniden üretim raporu](tokenizer-repro-20261207.json), iki sürümü ve her yöntemin özetlerini kaydeder. Unigram hash farkı tek başına model çıktısının değiştiğini göstermez; fakat yeni eğitimde önceki model embedding'leriyle kullanılacak tokenizer dosyası ayrıca sabitlenmelidir.
+
 Tekrar etmek için aynı korpusu ve kütüphane sürümünü kullanın, her eğitim komutunu ayrı süreçte ve farklı bir çıktı adıyla çalıştırın:
 
 ```sh
