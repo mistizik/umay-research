@@ -45,7 +45,7 @@ RTX 4060/8 GB WSL2 ortamında küçük bir sıfırdan model eğitimi, Qwen'in ke
 
 Farklı ön filtrelerle oluşturulmuş küçük korpuslar, üç tokenizer'ın birden çok tohumla küçük model karşılaştırmaları, Wikisource üzerinde tanı ve Qwen tokenizer referansı [raporlarda](reports/README.md) bulunur. Korpusların büyük bölümü sentetik ve kaynak hakları/mahremiyet incelemesi tamamlanmamıştır. Önceden kullanılan test veya tanı verileri nihai bağımsız değerlendirme sayılmaz. Özel lisans henüz hukuki incelemeden geçmedi.
 
-Eski envanterde aday işaretlenen 1.238 kaynağın tamamına önizleme girişimi yapıldı; bazıları hatalı kaldı. Güncel sayı, HTTP 429 bekleme ve yeniden deneme sınırları [KAYNAKLAR.md](KAYNAKLAR.md) dosyasındadır. Otomatik adaylık eğitim/yayın izni değildir; review/hold kayıtları bu taramaya dahil edilmedi. Sırada daha çeşitli ve izinleri incelenmiş veriler, bağımsız değerlendirme ve karşılaştırılabilir hesap bütçeli gerçek görev deneyleri bulunuyor.
+7 Aralık'ta Hugging Face'in Türkçe etiketli dataset kartları yeniden tarandı: 3.275 kaydın 1.519'u hold, 1.240'ı candidate, 516'sı review olarak sınıflandırıldı. Beyan edilmiş kaynak bağlantıları yönlü denetlenince 7 candidate ek review'e indirildi; son sayılar 1.519 hold, 1.233 candidate, 523 review. Yalnızca kart metaverisi ve en fazla 1.500 karakterlik açıklama tarandı; lisans, içerik kalitesi, mahremiyet veya sızıntı onayı değildir. Finans/belge odaklı kartların ayrıntısı [raporda](reports/hf-dataset-card-audit-20261207.json). İçerik örneklemesi Dataset Viewer tarafından HTTP 429/501 ile sınırlandı; yeni adaylar henüz satır kalitesi bakımından incelenmedi. Sıradaki veri işi, örnekleri ham metni saklamadan denetlemek ve kaynak haklarını ayrı incelemek.
 
 
 ## Güncel model hedefi — 7 Aralık 2026

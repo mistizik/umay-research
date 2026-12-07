@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-07",
+  "purpose": "Refresh the Turkish Hugging Face dataset-card inventory and use declared source links to flag possible benchmark ancestry. This is metadata triage, not training clearance.",
+  "method": {
+    "endpoint": "https://huggingface.co/api/datasets?filter=language%3Atr&limit=100&full=true",
+    "records_reviewed": 3275,
+    "description_limit_chars": 1500,
+    "row_text_sampled": false,
+    "inventory_sha256": "c03d434cce6014848202f8e6eb1608e9df6c6cb20b1a257ef7c75429885b1d0d",
+    "lineage_sha256": "a76e390bc48fbfae99e7d090b6081f5a4fd8d59405f559413b16dab835a47df8",
+    "refined_inventory_sha256": "9a3b5e212db1d84c5b155331d50610634216f1f6720c9c05e83d8cfbdb71b257"
+  },
+  "card_signal_counts_before_lineage_refinement": {
+    "hold": 1519,
+    "candidate": 1240,
+    "review": 516,
+    "possible_evaluation_in_description": 409,
+    "declared_upstream_sources": 407,
+    "synthetic_or_generated_claim": 696,
+    "sensitive_content_review": 260,
+    "no_description": 238,
+    "extraction_or_ocr_claim": 44,
+    "signals_overlap": true
+  },
+  "declared_source_lineage": {
+    "syntactically_valid_repo_edges": 175,
+    "external_repo_nodes": 72,
+    "ignored_non_repo_declarations": 410,
+    "components_with_multiple_inventory_datasets": 46,
+    "datasets_in_shared_components": 120,
+    "candidate_datasets_in_benchmark_signalled_components": 20,
+    "candidate_datasets_with_benchmark_signalled_upstream": 7,
+    "candidates_changed_to_review": 7
+  },
+  "refined_status_counts": {
+    "hold": 1519,
+    "candidate": 1233,
+    "review": 523
+  },
+  "targeted_card_followups": [
+    {
+      "dataset": "moganai/turkish-synthetic-documents",
+      "revision": "d1841c6012f63654f783f7f35ec7e5ee71ce57b8",
+      "hub_license_metadata": "cc-by-4.0",
+      "publisher_claims": ["200,000 synthetic Turkish document examples", "invoice/document extraction fields and QA"],
+      "decision": "High-priority candidate for document-task review. Card claims only; examples, field correctness, privacy, and rights are not cleared."
+    },
+    {
+      "dataset": "yhcelebi/enterprise-data",
+      "revision": "422651eb69dc134675e825528c52db60a9e838e2",
+      "hub_license_metadata": "cc-by-4.0",
+      "publisher_claims": ["fully synthetic, reconciled enterprise data", "30 fictional companies", "Turkish uniform chart of accounts", "75 configurations including invoices, payments, and ledger tables"],
+      "decision": "High-priority structured accounting candidate. Relational and numeric evaluation may be more relevant than Turkish language pretraining; reconciliation and locale details still need independent checks."
+    },
+    {
+      "dataset": "keaxe21/fiscus-financial-workflow-state-fixtures",
+      "revision": "86178237e0c5d75f4ff08b6452cbd9b2d25cb061",
+      "hub_license_metadata": "cc-by-4.0",
+      "publisher_claims": ["fully synthetic, hand-authored", "test split only", "intended for workflow-state checks, not a training benchmark"],
+      "decision": "Keep separate from training; assess as a future harness fixture after schema and expected behavior are independently checked."
+    },
+    {
+      "dataset": "AlicanKiraz0/Turkish-Finance-SFT-Dataset",
+      "revision": "d106acf808bfa59040b1290d360314d079ef1cb7",
+      "hub_license_metadata": "mit",
+      "publisher_claims": ["README license badge says Apache-2.0"],
+      "decision": "Hold: Hub metadata and card badge conflict; verify rights with the publisher before use."
+    },
+    {
+      "dataset": "emre/finance-reasoning-turkish",
+      "revision": "7cbefa2c102f4b75a17b9e2cf1bbc31cb162f267",
+      "hub_license_metadata": "afl-3.0",
+      "publisher_claims": ["README says academic use only and prohibits commercial use", "linked license path is a placeholder"],
+      "decision": "Exclude from commercial-training candidates until the contradictory license statements are resolved."
+    },
+    {
+      "dataset": "Dbmaxwell/turkish-finance-instruction-dataset",
+      "revision": "c5f4d777daf5b1b3c869084f3921724665c2b4ce",
+      "hub_license_metadata": "mit",
+      "publisher_claims": ["combines three sources, including synthetic examples"],
+      "decision": "Review upstream composition and source-specific rights before considering training."
+    },
+    {
+      "dataset": "Werea-co/werea-tr-doc-ocr-enterprise-v2",
+      "revision": "458be35e03ff3caebccb53330bce97466d36b732",
+      "hub_license_metadata": "apache-2.0",
+      "publisher_claims": ["synthetic OCR images and extraction targets", "12 document types with train and test splits"],
+      "decision": "Potential separate OCR/harness data; inspect exact files, test split lineage, and terms before reuse. Not a text-only corpus."
+    }
+  ],
+  "limitations": [
+    "Metadata and descriptions may be wrong, incomplete, or stale; dataset tags and licenses are publisher claims, not legal review.",
+    "Explicit source links catch only declared syntactically valid repository links; no row-level duplicate or semantic benchmark-overlap check was performed across 3,275 records.",
+    "A dataset labeled candidate is not approved. Privacy, quality, source rights, and benchmark contamination remain open for each source.",
+    "The targeted dataset-card claims are pinned to the listed revisions but were not a row-quality audit."
+  ]
+}
