@@ -1,0 +1,69 @@
+{
+  "method": "Join all public split annotations, document metadata, source records, and CSV manifest; validate IDs, splits, field references, image paths and declared QA counts. Independently recompute invoice/offer line and total arithmetic with decimal half-up cents. No image pixels/OCR or real-world validity are assessed.",
+  "input_sha256": {
+    "annotations/test.jsonl": "ca9295cd246b465ba15d2613bda69d67f24f291a60a1e188ebc42e34133170e4",
+    "annotations/train.jsonl": "687dacf74bb27abc32e36755e6227a2f0de8dbb7974b7cb71a3eb4745c3ffa9a",
+    "annotations/val.jsonl": "58f1545001866ad1b4fae14c17a596da9b39657ae498827a44b95bbca0a6bbc8",
+    "documents/test_documents.jsonl": "08aa258c08e40b4b0ce8baafe7779d4efcab0369330b92f918ee303770f96aff",
+    "documents/train_documents.jsonl": "0d389de5400fef480c04930323e3648aa842ceffac4bf012d72c61442085305e",
+    "documents/val_documents.jsonl": "755388e4d06ea8e93f646f0818a7c6b0efe3d566c7f20135677fb973f28c0d1f",
+    "manifests/all_manifest.csv": "00373f8bbdc926b0aa06c874f4c04a2cf5bf2691aa06c6a4a4de2a5bfcaeada6",
+    "source_records/contracts.jsonl": "52ef81ebdd7096a2d219e6b9bfb316ffdcd488b2830fb347c1e6844cada3fe6b",
+    "source_records/invoices.jsonl": "1577c988f2f0e384496a7e3fef9f036027bbcc6b0fa7b982ceb0b6e60bd38775",
+    "source_records/offers.jsonl": "2f6eb5ef14cf0a5ecbc9d93d2aac64c4fa4b17dd868efa964f4488ce8cec4ed9"
+  },
+  "documents_by_split": {
+    "test": 1500,
+    "train": 12000,
+    "val": 1500
+  },
+  "questions_by_split": {
+    "test": 23470,
+    "train": 188026,
+    "val": 23504
+  },
+  "documents_by_split_and_type": {
+    "test:contract": 500,
+    "test:invoice": 500,
+    "test:offer": 500,
+    "train:contract": 4000,
+    "train:invoice": 4000,
+    "train:offer": 4000,
+    "val:contract": 500,
+    "val:invoice": 500,
+    "val:offer": 500
+  },
+  "document_count": 15000,
+  "source_record_count": 15000,
+  "question_count": 235000,
+  "unique_image_path_count": 15000,
+  "structural_errors": {},
+  "arithmetic_checks": {
+    "invoice_documents": 5000,
+    "invoice_grand_total_mismatch": 0,
+    "invoice_line_items": 17569,
+    "invoice_line_total_mismatch": 0,
+    "invoice_line_total_with_vat_mismatch": 0,
+    "invoice_payable_mismatch": 0,
+    "invoice_subtotal_mismatch": 0,
+    "invoice_vat_mismatch": 0,
+    "invoice_vat_total_mismatch": 0,
+    "offer_discount_mismatch": 9,
+    "offer_discount_total_mismatch": 0,
+    "offer_documents": 5000,
+    "offer_grand_total_mismatch": 0,
+    "offer_gross_mismatch": 0,
+    "offer_line_items": 25038,
+    "offer_line_total_mismatch": 0,
+    "offer_line_total_with_vat_mismatch": 0,
+    "offer_net_total_mismatch": 0,
+    "offer_payable_mismatch": 0,
+    "offer_subtotal_mismatch": 0,
+    "offer_vat_mismatch": 0,
+    "offer_vat_total_mismatch": 0
+  },
+  "offer_discount_delta_cents": {
+    "1": 9
+  },
+  "passed_structural_checks": true
+}

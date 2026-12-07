@@ -1,0 +1,42 @@
+{
+  "observed_at_utc": "2026-12-07",
+  "source": "Hugging Face dataset card and all pages of the Hub file-tree API at a pinned revision; selected JSON/CSV annotation and source-record files were subsequently downloaded for the separate content audit; no image payload downloaded",
+  "dataset": "Ethosoft/TR-DocVQA-Synth",
+  "revision": "1f1ee4ba172c85a461fcbb62d41ddb04831f9736",
+  "license_tag": "cc-by-4.0",
+  "manifest": {
+    "files": 15023,
+    "bytes": 5151202784,
+    "by_directory": {
+      "annotations": {"files": 4, "bytes": 118923948},
+      "documents": {"files": 4, "bytes": 11161000},
+      "images": {"files": 15000, "bytes": 4978904423},
+      "manifests": {"files": 4, "bytes": 8116405},
+      "reports": {"files": 5, "bytes": 5362},
+      "source_records": {"files": 3, "bytes": 34058246}
+    }
+  },
+  "card_claims": {
+    "documents": 15000,
+    "qa_pairs": 235000,
+    "splits": {"train": {"documents": 12000, "qa_pairs": 188026}, "validation": {"documents": 1500, "qa_pairs": 23504}, "test": {"documents": 1500, "qa_pairs": 23470}},
+    "document_families": ["invoice", "contract", "offer"],
+    "content": "Synthetic document images, structured source records, Turkish questions and answers; answers are said to be generated from source records.",
+    "data_license": "CC BY 4.0",
+    "code_license": "MIT"
+  },
+  "role": "Potential document-VQA or Fatrocu evaluation/adaptation source after modality and split audit; not general text pretraining",
+  "decision": "Keep as a separate multimodal/document-task candidate. Selected annotation, document metadata, source-record, manifest, and publisher-report files were downloaded into the git-ignored quarantine directory and audited separately; image files were not downloaded. Umay's current target is text-only; image use would require OCR or a vision-capable model. Do not treat the public test split as secret or contamination-proof. No training approval.",
+  "local_audit": {
+    "report": "tr-docvqa-synth-content-audit-20261207.json",
+    "download_directory": "data/quarantine-tr-docvqa-synth-1f1ee4ba/",
+    "image_files_downloaded": 0,
+    "audit_result": "15,000 documents and 235,000 QA rows passed the audited metadata/source-record joins; see the separate report for checked arithmetic and hash values."
+  },
+  "limitations": [
+    "File counts and sizes are from all 16 pages of the pinned Hub tree manifest; this is not a local download or content-integrity check.",
+    "Synthetic origin, data-license coverage, annotation correctness, arithmetic consistency, image quality, and document-level split separation are publisher claims and were not independently audited here.",
+    "A publicly hosted test split is available to anyone and is not a protected blind benchmark.",
+    "The image-heavy dataset is not directly usable as plain-text pretraining data for the current Umay target."
+  ]
+}
