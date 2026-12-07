@@ -1,5 +1,5 @@
 {
-  "method": "Join all public split annotations, document metadata, source records, and CSV manifest; validate IDs, splits, field references, image paths and declared QA counts. Independently recompute invoice/offer line and total arithmetic with decimal half-up cents. No image pixels/OCR or real-world validity are assessed.",
+  "method": "Join all public split annotations, document metadata, source records, and CSV manifest; validate IDs, splits, field references, image paths and declared QA counts. Match every answer against its source-record value exactly or with Turkish date/currency normalization. Independently recompute invoice/offer line and total arithmetic with decimal half-up cents. No image pixels/OCR or real-world validity are assessed.",
   "input_sha256": {
     "annotations/test.jsonl": "ca9295cd246b465ba15d2613bda69d67f24f291a60a1e188ebc42e34133170e4",
     "annotations/train.jsonl": "687dacf74bb27abc32e36755e6227a2f0de8dbb7974b7cb71a3eb4745c3ffa9a",
@@ -38,6 +38,9 @@
   "question_count": 235000,
   "unique_image_path_count": 15000,
   "structural_errors": {},
+  "answer_value_checks": {
+    "matched": 235000
+  },
   "arithmetic_checks": {
     "invoice_documents": 5000,
     "invoice_grand_total_mismatch": 0,
@@ -65,5 +68,6 @@
   "offer_discount_delta_cents": {
     "1": 9
   },
-  "passed_structural_checks": true
+  "passed_structural_checks": true,
+  "passed_source_value_checks": true
 }

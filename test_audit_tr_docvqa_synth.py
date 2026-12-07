@@ -1,12 +1,17 @@
 import csv, json, tempfile, unittest
 from pathlib import Path
-from audit_tr_docvqa_synth import audit, offer_discount_delta_cents
+from audit_tr_docvqa_synth import audit, answer_matches_source, offer_discount_delta_cents
 
 
 class TRDocVQASynthAuditTest(unittest.TestCase):
     def test_offer_discount_rounding_delta_is_reported_in_cents(self):
         item={'quantity':1,'unit_price':100,'discount_rate':10,'discount_amount':9.99}
         self.assertEqual(offer_discount_delta_cents(item),1)
+
+    def test_source_answers_normalize_turkish_money_and_dates(self):
+        self.assertTrue(answer_matches_source(1091897.32,'₺1.091.897,32'))
+        self.assertTrue(answer_matches_source('2025-12-14','14.12.2025'))
+        self.assertFalse(answer_matches_source(1091897.32,'₺1.091.897,31'))
 
     def test_checks_document_question_source_and_manifest_links(self):
         with tempfile.TemporaryDirectory() as tmp:

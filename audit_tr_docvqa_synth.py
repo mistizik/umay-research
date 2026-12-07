@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Audit TR-DocVQA-Synth split references and generated invoice/offer arithmetic."""
-import argparse, csv, hashlib, json
+"""Audit TR-DocVQA-Synth source-value labels, split links, and financial arithmetic."""
+import argparse, csv, hashlib, json, re
 from collections import Counter
-from decimal import Decimal, ROUND_HALF_UP
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 
@@ -46,10 +47,46 @@ def resolve_field(record, name):
     return value
 
 
+def numeric_answer(value):
+    text = re.sub(r'[^0-9,.-]', '', str(value))
+    if ',' in text:
+        text = text.replace('.', '').replace(',', '.')
+    elif text.count('.') > 1:
+        text = text.replace('.', '')
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        return None
+
+
+def answer_matches_source(value, answer):
+    if not isinstance(answer, str):
+        return False
+    if str(value) == answer:
+        return True
+    if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
+        parsed = numeric_answer(answer)
+        return parsed is not None and Decimal(str(value)) == parsed
+    if isinstance(value, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+        try:
+            expected = date.fromisoformat(value)
+        except ValueError:
+            return False
+        for fmt in ('%d.%m.%Y', '%d/%m/%Y', '%d-%m-%Y'):
+            try:
+                if datetime.strptime(answer, fmt).date() == expected:
+                    return True
+            except ValueError:
+                pass
+        return False
+    return None if isinstance(value, (dict, list)) or value is None else False
+
+
 def audit(root):
     errors = Counter()
     doc_by_id, source_by_id, image_paths = {}, {}, set()
     questions_by_doc, seen_questions = Counter(), set()
+    answer_value_checks = Counter()
     doc_counts, question_counts, type_counts = Counter(), Counter(), Counter()
     hashes, manifest_paths = {}, set()
 
@@ -106,8 +143,17 @@ def audit(root):
                 errors['annotation_image_path_mismatch'] += 1
             if row.get('image_path') not in image_paths:
                 errors['annotation_image_not_in_document_manifest'] += 1
-            if resolve_field(source, row.get('field', '')) is None:
+            expected_answer = resolve_field(source, row.get('field', ''))
+            if expected_answer is None:
                 errors['annotation_field_missing_from_source_record'] += 1
+            else:
+                match = answer_matches_source(expected_answer, row.get('answer'))
+                if match is True:
+                    answer_value_checks['matched'] += 1
+                elif match is False:
+                    answer_value_checks['mismatched'] += 1
+                else:
+                    answer_value_checks['unverifiable_type'] += 1
             if not isinstance(row.get('question'), str) or not row['question'].strip() or not isinstance(row.get('answer'), str) or not row['answer'].strip():
                 errors['empty_question_or_answer'] += 1
             questions_by_doc[doc_id] += 1
@@ -170,7 +216,7 @@ def audit(root):
                 arithmetic['offer_grand_total_mismatch'] += cents(Decimal(str(row['net_total'])) + Decimal(str(row['vat_total']))) != cents(row['grand_total'])
             arithmetic[f'{doc_type}_payable_mismatch'] += cents(row['grand_total']) != cents(row['payable_amount'])
 
-    return {'method': 'Join all public split annotations, document metadata, source records, and CSV manifest; validate IDs, splits, field references, image paths and declared QA counts. Independently recompute invoice/offer line and total arithmetic with decimal half-up cents. No image pixels/OCR or real-world validity are assessed.',
+    return {'method': 'Join all public split annotations, document metadata, source records, and CSV manifest; validate IDs, splits, field references, image paths and declared QA counts. Match every answer against its source-record value exactly or with Turkish date/currency normalization. Independently recompute invoice/offer line and total arithmetic with decimal half-up cents. No image pixels/OCR or real-world validity are assessed.',
             'input_sha256': dict(sorted(hashes.items())),
             'documents_by_split': dict(sorted(doc_counts.items())),
             'questions_by_split': dict(sorted(question_counts.items())),
@@ -178,9 +224,11 @@ def audit(root):
             'document_count': len(doc_by_id), 'source_record_count': len(source_by_id),
             'question_count': len(seen_questions), 'unique_image_path_count': len(image_paths),
             'structural_errors': dict(sorted(errors.items())),
+            'answer_value_checks': dict(sorted(answer_value_checks.items())),
             'arithmetic_checks': dict(sorted(arithmetic.items())),
             'offer_discount_delta_cents': dict(sorted(discount_deltas.items())),
-            'passed_structural_checks': not errors}
+            'passed_structural_checks': not errors,
+            'passed_source_value_checks': answer_value_checks['mismatched'] == 0 and answer_value_checks['unverifiable_type'] == 0}
 
 
 def main():
@@ -193,6 +241,7 @@ def main():
         json.dump(result, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
     print(json.dumps({'output': str(args.output), 'passed_structural_checks': result['passed_structural_checks'],
+                      'passed_source_value_checks': result['passed_source_value_checks'],
                       'documents': result['document_count'], 'questions': result['question_count'],
                       'structural_errors': result['structural_errors']}, ensure_ascii=False))
 
