@@ -52,6 +52,8 @@ Dev sonuçları: web/wiki morfem sınırı recall BPE 0,7538/0,7473; WordPiece 0
 
 Chinchilla, DoReMi, Phi-1, LIMA, STaR, süreç denetimi ve LongLoRA birincil makalelerinden Umay için kararlar çıkarıldı. Öneri: uygun hazır temel modeli ve kendi tokenizer'ını koru; karantinadaki web korpusunu temizleme/lisans incelemesinden geçirmeden eğitime verme; önce kısa bağlamlı QLoRA, ardından doğrulanmış görevler ve uzun bağlam testleri. Bu bir strateji notudur, eğitim sonucu değildir. Kaynaklar, kapsam ve açık riskler [EGITIM-STRATEJISI.md](../EGITIM-STRATEJISI.md) dosyasında.
 
+7 Aralık'ta HGA'nın uzun-bağlam QLoRA uyarlaması da incelendi: 8B model için 16 GB kartta 16k eğitim raporlanıyor; 128k yalnızca değerlendirme bağlamı, 8 GB/12B uyumluluğu gösterilmemiş. TBPTT gradyan sınırı ve makalede bildirilen uzun-koşu nedensel sızıntı riski nedeniyle Umay'a alınmadı; sınırlı ve dense kontrollü bir pilot için araştırma adayı olarak bırakıldı.
+
 7 Aralık'taki aday güncellemesi Qwen3.5-9B'nin hibrit dikkat yapısından 128k/256k BF16 K/V önbelleği için yaklaşık 4/8 GiB hesaplıyor. Bu yalnızca dikkat önbelleği bileşenidir; QLoRA veya 8 GB üzerinde tam model için sığma deneyi değildir. Hesap varsayımları ve karşılaştırma planı [eğitim stratejisinde](../EGITIM-STRATEJISI.md) yer alıyor.
 
 `tokenizer-validation-2.json`, `corpus-20261204T154713Z` eğitim bölümüyle eğitilen üç tokenizer'ın doğrulama bölümü sonuçlarıdır. Dosya, veri ve tokenizer SHA-256 özetlerini ve kütüphane sürümünü içerir. Diller ve kaynak türleri ayrıca raporlanır; süreler yalnızca tek koşudaki kaba ölçümlerdir.
