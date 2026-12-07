@@ -1,0 +1,41 @@
+{
+  "report": "sigmorphon-2024-inflection-screen",
+  "retrieved_date_utc": "2026-12-07",
+  "source": "https://github.com/sigmorphon/2024InflectionST/tree/59045011a594b5f39806323ce88c917aa1a7ac26",
+  "source_commit": "59045011a594b5f39806323ce88c917aa1a7ac26",
+  "screened_material": [
+    "Public repository root listing",
+    "Official repository README"
+  ],
+  "repository_root_entries_observed": [
+    "data/",
+    "surprise_languages/",
+    "README.md"
+  ],
+  "repository_tree_file_count": 11,
+  "license_or_copying_file_found_anywhere_in_tree": false,
+  "turkish_data_file_metadata": {
+    "path": "data/tur.tsv",
+    "size_bytes": 2939548,
+    "downloaded": false
+  },
+  "readme_mentions_data_license_or_provenance": false,
+  "turkish_task_metadata_publisher_claim": {
+    "lemmas": 380,
+    "mean_paradigm_forms": 211.2,
+    "tag_sets": 295
+  },
+  "oracle_usage": {
+    "calls_made_by_this_research": 0,
+    "repository_says_each_call_affects_score": true,
+    "repository_says_counter_can_be_reset": false
+  },
+  "data_downloaded": false,
+  "decision": "Do not include in corpus or benchmark until nested data files, attribution, and licensing are reviewed.",
+  "limitations": [
+    "Root listing does not establish whether nested folders contain license files or notices.",
+    "Publisher README statistics are not an independent data audit.",
+    "The task measures morphological inflection, not general language or Umay document skills.",
+    "Oracle calls can have persistent scoring side effects and were not tested."
+  ]
+}
