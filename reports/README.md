@@ -1,5 +1,9 @@
 # Ön inceleme sonuçları
 
+## Güncel veri erişimi — 8 Aralık 2026
+
+TürkçeFineWeb2-Cleaned'in 203 Parquet parçasının (70,47 GB) indirildiğini söyleyen eski rapor, ev sunucusundaki geçmiş koşuyu anlatır. Sunucu şu an kapalı olduğundan bu çalışma alanında tam kopyanın durduğunu varsaymıyorum. Yerel kontrolde yalnız `0000.parquet` ve `0101.parquet` bulundu (toplam 712.634.197 bayt); ikisinin SHA-256 değeri sabitlenmiş kaynak manifestiyle eşleşti. Bu makinede 30 GiB boş alan var; kalan kaynak buraya sığmıyor. Dolayısıyla veri şu an yerel eğitim kümesi olarak mevcut değil. Lisans, mahremiyet, kalite ve benchmark sızıntısı incelemesi tamamlanana kadar karantinada. [Güncel erişim kanıtı](fineweb2-current-availability-20261208.json).
+
 ## Uzun bağlam ve 8 GiB model adayları — 8 Aralık 2026
 
 Mistral Nemo 12B'nin BF16 KV önbelleği 128K'da yaklaşık 20 GiB tutarken, Qwen3.5-9B'nin hibrit lineer/tam-attention mimarisi için kaba tahmin yaklaşık 4 GiB'dir. Qwen3.5 Türkçe kalite testinden geçmedi ve tam modelin 8 GiB'ye sığdığı doğrulanmadı; karşılaştırma ve bellek hesabı [araştırma notunda](long-context-model-candidates-20261208.md).

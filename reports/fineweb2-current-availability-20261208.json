@@ -1,0 +1,34 @@
+{
+  "checked_on": "2026-12-08",
+  "dataset": "moganai/turkishfineweb2-cleaned",
+  "revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+  "expected_shards": 203,
+  "expected_bytes": 70466784085,
+  "local_directory": "data/quarantine-fineweb2-shards-20261207",
+  "local_shards": 2,
+  "local_bytes": 712634197,
+  "local_shards_verified": [
+    {
+      "filename": "0000.parquet",
+      "bytes": 369110085,
+      "sha256": "da6cb55d6fea69dcde4eebde8bc36725da3c08bc1395b193fa8004d1603805c1"
+    },
+    {
+      "filename": "0101.parquet",
+      "bytes": 343524112,
+      "sha256": "258fc5ca7a00921e84d7b5c80249c7da28972fc90d9d5b660f4603e2efc9ae4c"
+    }
+  ],
+  "filesystem": {
+    "total_bytes": 231906226176,
+    "used_bytes": 188199960576,
+    "available_bytes": 31851565056
+  },
+  "status": "partial_local_quarantine_sample_only",
+  "limitations": [
+    "The earlier full 203-shard download is recorded as a historical run on the home server; its current availability was not verified because that server is offline.",
+    "Only the two locally present shards listed above were SHA-256 verified during this check.",
+    "The remaining pinned source is larger than current local free disk; do not treat it as a present training corpus.",
+    "The dataset remains quarantined pending rights, privacy, quality, and benchmark-contamination review."
+  ]
+}
