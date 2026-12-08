@@ -1,0 +1,199 @@
+{
+  "purpose": "external-source token compression and lossless roundtrip diagnostic; not tokenizer selection or model quality",
+  "sample": {
+    "source": "MOT v1.11 VOA articles",
+    "hash_rule": "SHA256(article filename) first 8 bytes modulo 32 == 0",
+    "minimum_body_characters": 500,
+    "documents_after_exact_dedup": 13302,
+    "language_documents": {
+      "tr": 3362,
+      "en": 9940
+    },
+    "languages_verified_against_source_metadata": true,
+    "source_priority_for_duplicate_Turkish_articles": [
+      "tur_voaturkce.tgz",
+      "tur_amerikaninsesi.tgz"
+    ],
+    "exact_overlap_with_tokenizer_fit_corpus": 0,
+    "fit_corpus_split_sha256": {
+      "train": "c91a7acd491c625b4c41d107af0497276ed47d950a0b61d06b3ae2f8836fc7d2",
+      "validation": "e6fc9e4804bb28ec1364593b2b7a95fcb82c7098d218ea5d28c569771c0b1e23",
+      "test": "54bdaf294386e13a7cea05e53a14d5e89fb06d3c905d79053203f4dc33204105"
+    },
+    "year_range": [
+      "2001",
+      "2025"
+    ]
+  },
+  "archive_sha256": {
+    "eng_voanews.tgz": "1fc6da0ff27f3650fa1e40bf87e909002cc0fcb213c0207bcb5d0b01171dae4a",
+    "tur_voaturkce.tgz": "58338f473a807b8693d4674f39894871a7577bce7f707633fcdb55674d017b62",
+    "tur_amerikaninsesi.tgz": "0ff9502b055f0f4f4daf622989f05240d4d199fa76f27a07d4e9703d20701c68"
+  },
+  "provenance": {
+    "benchmark_script_sha256": "e6f918284df346fa32fdccf54acbd6ca9b156fffe2560fb8e0a5a206d61e2a35",
+    "tokenizer_fit_report_sha256": "8297921865b11ecc6d60ea7272ee72c0684d79b4f8c136518cd33bf5d3a8e0b4",
+    "sentencepiece_reproducibility_report_sha256": "f533722e6f441c2a8e8925a2708c03ac25f821858e03363cd49f204503e5326f"
+  },
+  "vocabulary_size": 8000,
+  "tokenizers": {
+    "bpe": {
+      "tokenizer_sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "groups": {
+        "en": {
+          "documents": 9940,
+          "bytes": 28668980,
+          "tokens": 9966556,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.34764250419791703
+        },
+        "tr": {
+          "documents": 3362,
+          "bytes": 8935394,
+          "tokens": 2496505,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.27939506640669676
+        }
+      }
+    },
+    "wordpiece": {
+      "tokenizer_sha256": "e068726df920f8c922bfb131f3dca6364d0fa560d9814098f84779d0c1cfe437",
+      "groups": {
+        "en": {
+          "documents": 9940,
+          "bytes": 28668980,
+          "tokens": 10128203,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.3532808980298567
+        },
+        "tr": {
+          "documents": 3362,
+          "bytes": 8935394,
+          "tokens": 2536322,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.283851165376703
+        }
+      }
+    },
+    "unigram": {
+      "tokenizer_sha256": "5a68f6390f28eeed30b00f2331138f0cfa641c42c4b125d46e24eaeb84740258",
+      "groups": {
+        "en": {
+          "documents": 9940,
+          "bytes": 28668980,
+          "tokens": 10453974,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.3646440856982006
+        },
+        "tr": {
+          "documents": 3362,
+          "bytes": 8935394,
+          "tokens": 2625386,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.29381871689149913
+        }
+      }
+    },
+    "sentencepiece_unigram": {
+      "tokenizer_sha256": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7",
+      "groups": {
+        "en": {
+          "documents": 9940,
+          "bytes": 28668980,
+          "tokens": 10373319,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.36183076621491245
+        },
+        "tr": {
+          "documents": 3362,
+          "bytes": 8935394,
+          "tokens": 2607465,
+          "unknown_tokens": 0,
+          "roundtrip_failures": 0,
+          "tokens_per_byte": 0.29181309744147826
+        }
+      }
+    }
+  },
+  "paired_document_bootstrap_candidate_minus_bpe": {
+    "wordpiece": {
+      "tr": {
+        "difference_tokens_per_byte": 0.004456098970006247,
+        "bootstrap_95_interval": [
+          0.004319885767037458,
+          0.004592205824521385
+        ],
+        "iterations": 2000,
+        "seed": 42
+      },
+      "en": {
+        "difference_tokens_per_byte": 0.005638393831939609,
+        "bootstrap_95_interval": [
+          0.0055510019125300705,
+          0.005727187241497141
+        ],
+        "iterations": 2000,
+        "seed": 42
+      }
+    },
+    "unigram": {
+      "tr": {
+        "difference_tokens_per_byte": 0.014423650484802349,
+        "bootstrap_95_interval": [
+          0.014111689052176779,
+          0.01473838432714566
+        ],
+        "iterations": 2000,
+        "seed": 42
+      },
+      "en": {
+        "difference_tokens_per_byte": 0.01700158150028358,
+        "bootstrap_95_interval": [
+          0.016790237883282273,
+          0.01720463312458762
+        ],
+        "iterations": 2000,
+        "seed": 42
+      }
+    },
+    "sentencepiece_unigram": {
+      "tr": {
+        "difference_tokens_per_byte": 0.012418031034781455,
+        "bootstrap_95_interval": [
+          0.012101089695464399,
+          0.01273681360122852
+        ],
+        "iterations": 2000,
+        "seed": 42
+      },
+      "en": {
+        "difference_tokens_per_byte": 0.014188262016995372,
+        "bootstrap_95_interval": [
+          0.013982333471646718,
+          0.014400047978460662
+        ],
+        "iterations": 2000,
+        "seed": 42
+      }
+    }
+  },
+  "versions": {
+    "python": "3.14.8",
+    "tokenizers": "0.23.2",
+    "sentencepiece": "0.2.1"
+  },
+  "limitations": [
+    "Filename-hash sampling is reproducible but not a random, human-reviewed sample.",
+    "MOT is a single-source news corpus; these token counts do not indicate Turkish fluency or model quality.",
+    "Exact deduplication does not remove near duplicates, translations, or benchmark contamination.",
+    "The four tokenizer pipelines use different normalization and pre-tokenization; this is not an algorithm-only ablation.",
+    "No training-data, privacy, legal, or publication approval is implied."
+  ]
+}

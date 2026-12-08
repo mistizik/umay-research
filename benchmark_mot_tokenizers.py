@@ -121,6 +121,7 @@ def main():
     parser.add_argument('--archives', type=Path, default=ROOT / 'data/quarantine-mot-v1.11/releases')
     parser.add_argument('--corpus', type=Path, default=ROOT / 'data/corpus-20261206T094310Z')
     parser.add_argument('--tokenizers', type=Path, default=ROOT / 'data/tokenizer-repro-20261207')
+    parser.add_argument('--fit-report', type=Path, default=ROOT / 'data/tokenizer-repro-20261207/sonuclar.json')
     parser.add_argument('--sentencepiece-model', type=Path, default=ROOT / 'data/sentencepiece-unigram-repro-20261207/first.model')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
@@ -129,7 +130,7 @@ def main():
     if args.output.exists():
         raise FileExistsError(args.output)
 
-    fit_report_path = ROOT / 'data/tokenizer-repro-20261207/sonuclar.json'
+    fit_report_path = args.fit_report
     spm_report_path = ROOT / 'reports/sentencepiece-unigram-seeded-repro-20261207.json'
     fit_report = json.loads(fit_report_path.read_text(encoding='utf-8'))
     spm_report = json.loads(spm_report_path.read_text(encoding='utf-8'))

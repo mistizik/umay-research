@@ -2,6 +2,8 @@
 
 ## Sonuç
 
+Bu ilk ölçümdeki WordPiece dosyası `##` devam işaretinin ham ByteLevel metniyle çakışması nedeniyle İngilizce örneklemde üç geri-dönüş hatası verdi. Hata kaynağı belirlendi, `U+E000` devam işaretiyle yeni aday eğitildi ve aynı örneklemde yeniden ölçüldü; güncel sonuç için [düzeltme raporuna](tokenizer-mot-v1.11-sentinel-prefix-20261208.md) bakın. Aşağıdaki tablo ilk, artık eski kabul edilen adaya aittir.
+
 Önceden eğitilmiş dört sabit 8.000-parçalı aday, MOT v1.11'den deterministik seçilen aynı 13.302 haber metninde kodlandı: 3.362 Türkçe ve 9.940 İngilizce. Örneklemde önceki tokenizer-fit korpusunun train/validation/test bölümleriyle sıfır birebir metin kesişimi bulundu. Her aday sıfır bilinmeyen token üretti. BPE dışındaki WordPiece, İngilizce örneklemde 3 tam geri-dönüş hatası verdi; BPE, iki Unigram uygulaması ve Türkçe WordPiece örneğinde hata yoktu.
 
 | Aday | Türkçe token/UTF-8 bayt | İngilizce token/UTF-8 bayt |

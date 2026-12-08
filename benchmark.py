@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import tokenizers
 from tokenizers import Tokenizer, models, pre_tokenizers, trainers
-from tokenizer_decoders import decoder_for
+from tokenizer_decoders import WORDPIECE_CONTINUATION_PREFIX, decoder_for
 from verify_corpus import verify
 
 
@@ -25,7 +25,8 @@ def evaluate(tokenizer, rows):
 def wordpiece_trainer(vocab_size):
     alphabet = sorted(pre_tokenizers.ByteLevel.alphabet())
     return trainers.WordPieceTrainer(vocab_size=vocab_size, initial_alphabet=alphabet,
-                                     special_tokens=['[UNK]'] + ['##'+char for char in alphabet])
+                                     continuing_subword_prefix=WORDPIECE_CONTINUATION_PREFIX,
+                                     special_tokens=['[UNK]'] + [WORDPIECE_CONTINUATION_PREFIX+char for char in alphabet])
 
 
 def finalize_wordpiece(tokenizer):
@@ -51,7 +52,8 @@ def main():
        'train_documents':len(train),'evaluation_documents':len(evaluation),'vocab_limit':8000}}
     configs={
       'bpe': (models.BPE(unk_token='[UNK]'), trainers.BpeTrainer(vocab_size=8000,special_tokens=['[UNK]'],initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
-      'wordpiece': (models.WordPiece(unk_token='[UNK]', max_input_chars_per_word=4096), wordpiece_trainer(8000)),
+      'wordpiece': (models.WordPiece(unk_token='[UNK]', max_input_chars_per_word=4096,
+                                     continuing_subword_prefix=WORDPIECE_CONTINUATION_PREFIX), wordpiece_trainer(8000)),
       'unigram': (models.Unigram(), trainers.UnigramTrainer(vocab_size=8000,special_tokens=['[UNK]'],unk_token='[UNK]',initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
     }
     for name,(model,trainer) in configs.items():

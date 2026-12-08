@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from benchmark import evaluate, wordpiece_trainer, finalize_wordpiece
 from tokenizers import Tokenizer, models, pre_tokenizers
-from tokenizer_decoders import decoder_for
+from tokenizer_decoders import WORDPIECE_CONTINUATION_PREFIX, decoder_for
 
 class EvaluationTest(unittest.TestCase):
     def test_grouped_metrics_track_unknown_and_roundtrip(self):
@@ -23,8 +23,10 @@ class EvaluationTest(unittest.TestCase):
         tokenizer.train_from_iterator(['Türkçe English abc 123'] * 10, trainer=wordpiece_trainer(600))
         tokenizer=finalize_wordpiece(tokenizer)
         vocab=tokenizer.get_vocab()
-        self.assertTrue(all('##'+char in vocab for char in pre_tokenizers.ByteLevel.alphabet()))
-        for text in ('Emoji 🫠🚀👩🏽\u200d💻', 'a'*512, '##x ###', 'Çığ İİ  ı\n', 'literal [UNK]'):
+        alphabet=pre_tokenizers.ByteLevel.alphabet()
+        self.assertNotIn(WORDPIECE_CONTINUATION_PREFIX, alphabet)
+        self.assertTrue(all(WORDPIECE_CONTINUATION_PREFIX+char in vocab for char in alphabet))
+        for text in ('Emoji 🫠🚀👩🏽\u200d💻', 'a'*512, '##x ###', '\n###', 'Çığ İİ  ı\n', 'literal [UNK]'):
             with self.subTest(text=text):
                 encoded=tokenizer.encode(text,add_special_tokens=False)
                 self.assertEqual(tokenizer.decode(encoded.ids,skip_special_tokens=False),text)

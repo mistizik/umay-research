@@ -8,6 +8,10 @@
 
 13.302 hash-seçimli MOT haberiyle sabit BPE, WordPiece, HF Unigram ve SentencePiece Unigram dosyaları karşılaştırıldı. BPE iki dilde de token/UTF-8 bayt ölçüsünde en düşük; eşleştirilmiş doküman-bootstrap farkları sıfırdan yüksek. WordPiece'in İngilizce örneklemde 3 geri-dönüş hatası var. Bu yalnız sıkıştırma ve metni geri oluşturma ölçüsü; morfoloji ve küçük LM sonuçlarıyla birlikte okunmalı, dil-modeli kalitesi veya nihai tokenizer kararı sayılmamalı. [Rapor ve tekrar komutu](tokenizer-mot-v1.11-diagnostic-20261208.md), [makine ölçümleri](tokenizer-mot-v1.11-diagnostic-20261208-verified.json).
 
+### WordPiece `##` çakışma düzeltmesi
+
+Üç hatanın nedeni minimal `\n###` örneğinde yeniden üretildi: `##` devam belirteci ByteLevel metnindeki literal `###` ile çakışıp iki karakteri siliyordu. Eğitim/decoder aynı `U+E000` sentinelini kullanacak şekilde güncellendi; aynı dış örneklemde yeniden eğitilip çalıştırılan 13.302 belge için bütün adaylarda bilinmeyen token ve round-trip hatası sıfırlandı. Yeni WordPiece'in token/byte sonucu öncekiyle aynı yuvarlama düzeyinde; BPE iki dilde de sıkıştırmada önde. [Hata analizi, hash'ler ve tekrar komutu](tokenizer-mot-v1.11-sentinel-prefix-20261208.md), [fit ölçümleri](tokenizer-mot-sentinel-fit-20261208.json), [güncel dış test](tokenizer-mot-v1.11-sentinel-prefix-20261208.json).
+
 ## Kaggle Qwen3.5-4B sentetik diyalog SFT pilotu — 8 Aralık 2026
 
 Sabitleştirilmiş 4B temel model/tokenizer ve `3nesdeniz/turkish-daily-dialogues-5k` kaynağından seçilen 32 train + 32 eval örneğiyle dört QLoRA optimizer adımı başarıyla tamamlandı. PyTorch allocator 7,75 GiB ile sınırlandı; gözlenen tepe tahsis/rezervasyon 4,33/5,40 GiB, eval assistant-token loss'u 3,1751'den 3,0632'ye indi. [Makinece okunur ölçüm](kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json). Daha önceki prefix-token maskesi Qwen 3.5'in konuşmanın son assistant mesajına göre değişen `<think>` biçimi yüzünden başarısız olmuştu. Offset tabanlı düzeltme, gerçek 4B tokenizer ile tüm 3.950 train ve 525 eval satırını hatasız kodladı.
