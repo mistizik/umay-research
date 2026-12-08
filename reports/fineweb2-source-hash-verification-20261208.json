@@ -1,0 +1,19 @@
+{
+  "checked_at_utc": "2026-12-08T18:50:41Z",
+  "dataset": "moganai/turkishfineweb2-cleaned",
+  "source_revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+  "parquet_conversion_revision": "51e5b11dce7fe8fd7a8da239908888f2134cbbfc",
+  "status": "all_historical_shard_hashes_match_pinned_hub_lfs_oids",
+  "shards_verified": 203,
+  "mismatches": 0,
+  "total_bytes": 70466784085,
+  "method": "For each shard, compare the historical full-audit SHA-256 with the source revision's Hub LFS OID, and confirm the converted Parquet tree reports the same file size and LFS OID.",
+  "historical_full_audit": "fineweb2-full-audit-20261207.json",
+  "current_local_availability": "Only 0000.parquet and 0101.parquet are present locally; this check does not mean the complete data is currently available in the working tree.",
+  "training_clearance": "not_assessed; source remains quarantined",
+  "limitations": [
+    "Hub metadata correspondence verifies source identity for the historical audit hashes, not current local possession of all shards.",
+    "The prior integrity scan and limited privacy signals do not establish upstream content rights, privacy clearance, benchmark independence, or training suitability.",
+    "ODC-By database terms do not by themselves resolve rights in each upstream web page."
+  ]
+}
