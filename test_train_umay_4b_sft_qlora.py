@@ -5,14 +5,19 @@ from train_umay_4b_sft_qlora import encode_conversation, ids
 
 class FakeTokenizer:
     def apply_chat_template(self, messages, tokenize, add_generation_prompt, **kwargs):
-        tokens = []
-        for message in messages:
-            tokens.extend([10 if message["role"] == "user" else 20])
-            tokens.extend(ord(char) for char in message["content"])
-            tokens.append(11)
+        rendered = "".join(
+            f"<|im_start|>{message['role']}\n{message['content']}<|im_end|>\n"
+            for message in messages
+        )
         if add_generation_prompt:
-            tokens.append(20)
-        return tokens
+            rendered += "<|im_start|>assistant\n"
+        return [ord(char) for char in rendered] if tokenize else rendered
+
+    def __call__(self, rendered, add_special_tokens, return_offsets_mapping):
+        return {
+            "input_ids": [ord(char) for char in rendered],
+            "offset_mapping": [(i, i + 1) for i in range(len(rendered))],
+        }
 
 
 class ConversationEncodingTests(unittest.TestCase):
@@ -30,19 +35,23 @@ class ConversationEncodingTests(unittest.TestCase):
             {"role": "assistant", "content": "a2"},
         ]
         tokenizer = FakeTokenizer()
-        full = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False)
-        example = encode_conversation(messages, tokenizer, 100)
-        supervised = [token for token, label in zip(full, example["labels"]) if label != -100]
-        self.assertEqual(supervised, [ord("a"), ord("1"), 11, ord("a"), ord("2"), 11])
+        rendered = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+        example = encode_conversation(messages, tokenizer, 1000)
+        supervised = [token for token, label in zip(example["input_ids"], example["labels"]) if label != -100]
+        self.assertEqual(supervised, [ord(char) for char in "a1<|im_end|>a2<|im_end|>"])
+        self.assertEqual(example["input_ids"], [ord(char) for char in rendered])
 
     def test_truncation_keeps_only_supervised_tokens_inside_limit(self):
         messages = [
             {"role": "user", "content": "q"},
             {"role": "assistant", "content": "answer"},
         ]
-        example = encode_conversation(messages, FakeTokenizer(), 7)
-        self.assertEqual(len(example["input_ids"]), 7)
-        self.assertEqual(example["labels"], [-100, -100, -100, -100, ord("a"), ord("n"), ord("s")])
+        tokenizer = FakeTokenizer()
+        rendered = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+        limit = rendered.index("answer") + 3
+        example = encode_conversation(messages, tokenizer, limit)
+        self.assertEqual(len(example["input_ids"]), limit)
+        self.assertEqual([x for x in example["labels"] if x != -100], [ord("a"), ord("n"), ord("s")])
 
 
 if __name__ == "__main__":

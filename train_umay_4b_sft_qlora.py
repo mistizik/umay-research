@@ -39,22 +39,35 @@ def ids(value):
 
 
 def encode_conversation(messages, tokenizer, max_length):
-    full = ids(tokenizer.apply_chat_template(
+    rendered = tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=False, enable_thinking=False
+    )
+    assistant_start, message_end = "<|im_start|>assistant\n", "<|im_end|>"
+    spans, cursor = [], 0
+    while (start := rendered.find(assistant_start, cursor)) >= 0:
+        body_start = start + len(assistant_start)
+        end = rendered.find(message_end, body_start)
+        next_message = rendered.find("<|im_start|>", body_start)
+        if end < 0 or (next_message >= 0 and next_message < end):
+            raise ValueError("could not identify assistant message boundaries in chat template")
+        spans.append((body_start, end + len(message_end)))
+        cursor = end + len(message_end)
+    if len(spans) != sum(message["role"] == "assistant" for message in messages):
+        raise ValueError("assistant message boundaries do not match the input conversation")
+
+    encoded = tokenizer(rendered, add_special_tokens=False, return_offsets_mapping=True)
+    full = ids(encoded["input_ids"])
+    template_ids = ids(tokenizer.apply_chat_template(
         messages, tokenize=True, add_generation_prompt=False, enable_thinking=False
     ))
-    labels = [-100] * len(full)
-    for index, message in enumerate(messages):
-        if message["role"] != "assistant":
-            continue
-        prompt = ids(tokenizer.apply_chat_template(
-            messages[:index], tokenize=True, add_generation_prompt=True, enable_thinking=False
-        ))
-        through_turn = ids(tokenizer.apply_chat_template(
-            messages[:index + 1], tokenize=True, add_generation_prompt=False, enable_thinking=False
-        ))
-        if through_turn[:len(prompt)] != prompt or full[:len(through_turn)] != through_turn:
-            raise ValueError("tokenizer chat template is not prefix-stable across assistant turns")
-        labels[len(prompt):len(through_turn)] = full[len(prompt):len(through_turn)]
+    if full != template_ids:
+        raise ValueError("rendered chat and template tokenization produced different input IDs")
+    if len(encoded["offset_mapping"]) != len(full):
+        raise ValueError("tokenizer returned a different number of offsets and input IDs")
+    labels = [
+        token if any(start < finish and end > begin for begin, finish in spans) else -100
+        for token, (start, end) in zip(full, encoded["offset_mapping"])
+    ]
     full, labels = full[:max_length], labels[:max_length]
     return {"input_ids": full, "labels": labels} if any(x != -100 for x in labels) else None
 
