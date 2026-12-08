@@ -125,7 +125,14 @@
       }
     ],
     "oracle_voi_recomputed": false,
-    "oracle_voi_note": "VOI is not independently verified in this audit; retain the publisher-provided values as unverified targets."
+    "oracle_voi_note": "The expected VOI was not numerically recomputed. A separate evidence-invariance audit found that the published oracle_voi values vary for identical evidence and workflow; their semantics/source must be clarified before training use.",
+    "oracle_voi_consistency_audit": {
+      "report": "lavoir-dialogues-tr-voi-consistency-20261208.json",
+      "script": "audit_lavoir_voi_consistency.py",
+      "script_sha256": "d14fde6545772f525ed915612aacb5ffb85286cc14971c7474f51a8ed63a3e53",
+      "method": "Group rows by exact canonical JSON evidence within workflow; compare values for each slot present in at least two rows; retain aggregate counts and hashes only.",
+      "interpretation": "The source card and paper define expected VOI from schema, posterior and answer simulation. Variation at identical evidence is inconsistent with evidence-only exact expected VOI. This does not identify the generating step or prove whether values are realized per-profile training targets instead."
+    }
   },
   "assessment": "Strong narrow SFT/evaluation candidate for clarifying-question behavior in public-service routing; preserve its posterior target and do not replace it with one-hot gold labels. Not general Turkish pretraining data. The held-out splits have not been downloaded or used for training. Candidate only, not approved for Umay training.",
   "limitations": [
@@ -134,7 +141,8 @@
     "The text is model-generated and may be unnatural; the card itself notes cooperative users and limited styles.",
     "Target posteriors were independently recomputed from the pinned workflow schemas and matched all 41,300 probabilities across 8,260 rows within 1e-8. Oracle VOI values were not independently recomputed and remain unverified.",
     "The test splits are from the same synthetic generation pipeline; unseen-workflow evaluation is useful but not a real-world generalization claim.",
-    "CC BY 4.0 attribution must be preserved for distributed derivatives; the dataset license does not change the Mistizik project license."
+    "CC BY 4.0 attribution must be preserved for distributed derivatives; the dataset license does not change the Mistizik project license.",
+    "A follow-up found within-evidence oracle_voi variation; the publisher describes these values as exact expected VOI. The field remains unverified pending clarification of whether it stores expected values or per-profile realized training targets."
   ],
   "surface_prompt_reuse_audit": {
     "report": "lavoir-prompt-reuse-audit-20261207.json",

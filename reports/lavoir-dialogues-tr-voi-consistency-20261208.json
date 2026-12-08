@@ -1,0 +1,39 @@
+{
+  "method": "Within each file, group rows by exact canonical JSON evidence and compare oracle_voi values for slots present in multiple rows.",
+  "tolerance": 1e-08,
+  "published_semantics": {
+    "dataset_card": "https://huggingface.co/datasets/moganai/lavoir-dialogues-tr/tree/c3131e58f600d054d07817f39920128071057d50",
+    "paper": "https://arxiv.org/abs/2609.30706",
+    "paper_definition": "Expected increase in correct-unit posterior, averaging over profiles compatible with evidence and the answer simulator."
+  },
+  "interpretation": "Under the publisher-described schema/evidence-only exact VOI semantics, the same evidence and workflow should yield the same slot value. Variation is a consistency signal, not proof of which field-generation step caused it.",
+  "audit_script_sha256": "d14fde6545772f525ed915612aacb5ffb85286cc14971c7474f51a8ed63a3e53",
+  "files": [
+    {
+      "file": "e_devlet_destek.jsonl",
+      "sha256": "500c8b2167d89853f21a55d37ab74a6b296fe08ce7cbedeff917dc851f82dcaf",
+      "rows": 4108,
+      "unique_evidence_states": 261,
+      "evidence_states_with_repeated_slots": 188,
+      "same_evidence_slot_groups_compared": 848,
+      "same_evidence_slot_groups_with_variation": 292,
+      "oracle_voi_values_in_varying_groups": 8944,
+      "negative_oracle_voi_values": 681,
+      "mean_within_group_range_when_varied": 0.16083251522070016,
+      "max_within_group_range": 0.7838333333333334
+    },
+    {
+      "file": "sgk_işlemleri.jsonl",
+      "sha256": "8c05bdeadd4d3ac6cea60a6b3d4050300c3378516ccf5f4612d3c16b2872763f",
+      "rows": 4152,
+      "unique_evidence_states": 273,
+      "evidence_states_with_repeated_slots": 194,
+      "same_evidence_slot_groups_compared": 869,
+      "same_evidence_slot_groups_with_variation": 316,
+      "oracle_voi_values_in_varying_groups": 9383,
+      "negative_oracle_voi_values": 292,
+      "mean_within_group_range_when_varied": 0.163632888374191,
+      "max_within_group_range": 0.6656378205128206
+    }
+  ]
+}
