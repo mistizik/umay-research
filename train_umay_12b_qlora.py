@@ -126,15 +126,28 @@ def main():
 
     prepared = args.prepared_dir
     manifest_path = prepared / "audit.json"
+    if not manifest_path.is_file():
+        manifest_path = prepared / "manifest.json"
     train_path, eval_path = prepared / "train.jsonl", prepared / "eval.jsonl"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("dataset") != "Uunan/turkish-knowledge-sft":
-        parser.error("prepared data is not the reviewed Uunan Turkish SFT candidate")
+    if manifest.get("dataset") == "Ethosoft/TR-DocVQA-Synth":
+        selected = {
+            "train_rows": manifest["selection"]["train_rows"],
+            "eval_rows": manifest["selection"]["validation_rows"],
+            "train_sha256": manifest["outputs"]["train.jsonl"]["sha256"],
+            "eval_sha256": manifest["outputs"]["eval.jsonl"]["sha256"],
+        }
+        dataset_license = manifest["dataset_license_claim"]
+    elif manifest.get("dataset") == "Uunan/turkish-knowledge-sft":
+        selected = manifest["selected"]
+        dataset_license = manifest["publisher_license"]
+    else:
+        parser.error("prepared data is not a recognized, pinned Turkish SFT candidate")
     for path, key in ((train_path, "train_sha256"), (eval_path, "eval_sha256")):
-        if not path.is_file() or sha256_file(path) != manifest["selected"][key]:
+        if not path.is_file() or sha256_file(path) != selected[key]:
             parser.error(f"prepared data missing or hash mismatch: {path.name}")
-    train_limit = args.train_limit or manifest["selected"]["train_rows"]
-    eval_limit = args.eval_limit or manifest["selected"]["eval_rows"]
+    train_limit = args.train_limit or selected["train_rows"]
+    eval_limit = args.eval_limit or selected["eval_rows"]
 
     random.seed(42)
     torch.manual_seed(42)
@@ -210,9 +223,10 @@ def main():
         "base_license": "Upstream model license and notices apply; an adapter cannot replace them.",
         "dataset": manifest["dataset"],
         "dataset_revision": manifest["revision"],
-        "dataset_license_claim": manifest["publisher_license"],
-        "dataset_train_sha256": manifest["selected"]["train_sha256"],
-        "dataset_eval_sha256": manifest["selected"]["eval_sha256"],
+        "dataset_license_claim": dataset_license,
+        "dataset_task_scope": manifest.get("task_scope"),
+        "dataset_train_sha256": selected["train_sha256"],
+        "dataset_eval_sha256": selected["eval_sha256"],
         "train_rows_tokenized": len(train),
         "eval_rows_tokenized": len(evaluation),
         "max_length": args.max_length,
