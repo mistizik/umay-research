@@ -1,0 +1,28 @@
+# Recurrent-depth architectures: implications for Umay — 8 December 2026
+
+## Decision
+
+Repeatedly applying a small stack is a credible research direction for reducing stored parameters while spending more inference compute, but it does not make a small model automatically smarter or cheaper to train. Do not convert the current Mistral-Nemo QLoRA pilot into a recurrent model or present a looped architecture as the current Umay design. Keep the present adapter as a baseline; evaluate recurrent depth as a separate from-scratch/architecture study after the data and training pipeline are stable.
+
+## What the papers establish
+
+- [How Much Is One Recurrence Worth?](https://arxiv.org/abs/2604.21106) fits an iso-depth scaling law across recurrence counts 1, 2, 4, and 8, with a recurrence-equivalence exponent of 0.46. In that sweep, a 410M model with four recurrences matched a 580M non-looped model, while incurring training compute comparable to a 1B non-looped model. The authors also report that truncated backpropagation lowered the exponent from 0.46 to 0.38, while hyperconnections raised it to 0.65. Recurrence buys some effective capacity, but the result argues against treating four passes as four independent layers.
+- [Sparse Layers are Critical to Scaling Looped Language Models](https://arxiv.org/abs/2605.09165) finds dense looped models scale worse than standard dense models in its controlled sweep. A looped model with sparse MoE FFNs recovered the gap: at the reported `10^18` training-FLOP budget, Looped-MoE scored 39.6 versus 38.7 for its standard baseline while storing 216M versus 246M unique parameters. The study uses an 800K-token test set at this budget; it does not establish 12B-scale or Turkish performance. Its result makes routed experts a serious later candidate, with routing and load balancing added to the complexity budget.
+- [DeepLoop](https://arxiv.org/abs/2607.13491) studies residual scaling under weight reuse. It proposes loop-aware Post-LN scaling and reports controlled GPT-2-small/medium results. If recurrence is prototyped, initialization and residual scaling must be treated as explicit experimental factors; simply tying layers from a conventional model is not an adequate method.
+- [Relaxed Recursive Transformers](https://arxiv.org/abs/2410.20672) show a way to retrofit a pretrained model by sharing a block and adding per-depth LoRA deltas, including SVD-based initialization. This may preserve more of the original model's layer specialization, but adds adapter parameters and implementation work. Their throughput claims are analytical estimates, and the paper notes LoRA overhead can reduce gains in memory-constrained, shorter-context cases.
+
+The current Hugging Face [QLoRA guide](https://huggingface.co/docs/transformers/quantization/finetune) describes 4-bit training as updating an adapter while keeping quantized base weights frozen. QLoRA therefore does not itself tie/repeat the backbone's layers; recurrent conversion is a separate architecture operation with its own quality and compatibility checks.
+
+## Implications for this project
+
+1. **Current 12B pilot:** retain it as an adapter feasibility and behavior baseline. Its 25-step run used 2,048-token sequences on an L4 and does not demonstrate 8-GiB training or general quality. Keep the backbone and tokenizer fixed while comparing downstream fine-tuning choices.
+2. **8-GiB reality check:** the pinned 4B QLoRA smoke test passed only at 128 synthetic tokens under a simulated 7.75-GiB allocator cap and OOMed at 256 tokens. This is a warning against assuming a looped 12B training run will fit just because the stored weights are shared. Activations, logits/loss, optimizer state, and context remain material.
+3. **If we build an Umay architecture prototype:** compare a dense model, a dense looped model, and a looped model with depth-wise low-rank deltas at the same tokenizer, data split, validation protocol, and optimizer-token budget. Report both unique parameters and effective depth, plus actual FLOPs/step, peak memory, training time, and inference latency. Add a routed-expert variant only after the dense loop ablation isolates the effect of recurrence.
+4. **Testable new hypothesis, not a claimed discovery:** use an uncertainty-triggered extra recurrent pass and measure whether it helps Turkish morphology, document-field extraction, arithmetic, and contradictory-field handling more than it helps generic text. Compare against a non-looped model given the same inference FLOPs; report pass-count distribution and failure changes. A small fixed benchmark is a screening tool, not evidence of a novel method.
+5. **Do not tune against locked tests:** use a newly authored development suite for iteration; retain UD BOUN and PUD test results as one-time diagnostics already consumed for comparison. Require held-out source groups and blinded human review before making a model-quality claim.
+
+## Next experiment gate
+
+Before any recurrent implementation, freeze a small, source-cleared train/validation dataset and define the three architecture variants above. Start at a size that can train reproducibly on CPU or one rented GPU; do not extrapolate that result to Umay 12B. Run multiple seeds, equalize both prediction-token budget and measured FLOPs, and preserve a separate test set. If the looped dense baseline loses at matched compute, stop that branch or test the specific mechanism intended to recover expressivity (depth-wise LoRA, sparse routing, or both) as a separate ablation.
+
+This is a literature synthesis and experiment proposal, not a new empirical result. No recurrent model was trained in this work.
