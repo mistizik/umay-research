@@ -19,6 +19,8 @@ Sabit `f4c0ebe5e145939b5ba7d21b36f9548bab98b272` dosyasında 15.499 satır var; 
 
 **Umay 1.0 için iki dilli, yayıma uygun sohbet eğitim kümesi hâlâ hazır değil.** Mevcut Türkçe günlük diyalog kümesi sentetik ve tek dillidir; Akisame kaynağı hak/kalite kapılarından geçmemiştir.
 
+OASST1'in sabit hazır dışa aktarımında 41.305 İngilizceye karşı yalnız 37 Türkçe mesaj (9 ağaç) var; iki dilli eğitim için Türkçe payı yetersiz. [Ölçüm ve tekrar komutu](reports/oasst1-language-coverage-fdf72ae.md), [toplu rapor](reports/oasst1-language-coverage-fdf72ae.json).
+
 ## Eğitim durumu ve sıradaki kapılar
 
 - 12B üzerinde kısa SFT pilotları yapılmıştır; bunlar Mistral-Nemo tabanlı adaptörlerdir. Ayrıca Qwen3.5-4B ile 32 sentetik sohbet örneğinde dört optimizer adımlı QLoRA denemesi Kaggle T4 üzerinde 7,75 GiB allocator simülasyonunda geçti. Bunların hiçbiri sıfırdan eğitilmiş Umay değildir; 128k eğitim veya gerçek 8 GiB RTX 4060 uygunluğu gösterilmedi. [4B pilot ölçümü](reports/kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json).

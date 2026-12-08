@@ -1,5 +1,9 @@
 # Ön inceleme sonuçları
 
+## OpenAssistant OASST1 Türkçe kapsamı — iki dilli kullanım için yetersiz
+
+Sabit hazır dışa aktarımda 41.305 İngilizce mesaj ve yalnızca 37 Türkçe mesaj/9 konuşma ağacı var. Hub kartında Türkçe listelense de bu revizyon Türkçe SFT ihtiyacını karşılamıyor. [Denetim ve tekrar komutu](oasst1-language-coverage-fdf72ae.md), [toplu sayımlar](oasst1-language-coverage-fdf72ae.json).
+
 ## İki dilli SFT adayı: Akisame v1.0 — bekletildi
 
 15.499 satırlı sabit Akisame JSONL'ı yerel karantinaya indirildi ve ham metin yayımlanmadan yapısal olarak tarandı. Karttaki kaynak sayılarının toplamı 12.495; gerçek dosyada 5.597 agentic ve 6.077 Turkish-GPT4 satırı var. `No Robots` bileşeni CC BY-NC 4.0 olduğundan ticari model için dışlandı; diğer bileşenlerin kaynak/lisans zinciri de bağımsız doğrulanamadı. Bu aday Umay 1.0 eğitimine alınmadı. [Denetim ve tekrar komutu](akisame-sft-audit-f4c0ebe5.md), [toplu ölçümler](akisame-sft-audit-f4c0ebe5.json).
