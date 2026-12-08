@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-08",
+  "dataset": "MarulAI/Marul-SFT-TR",
+  "dataset_url": "https://huggingface.co/datasets/MarulAI/Marul-SFT-TR",
+  "dataset_revision": "6751921b6b50fdad26906e2e3c6a671a8f6b5f5e",
+  "viewer_revision_pinned": false,
+  "revision_note": "Hub revision was read before and after sampling and matched, but the Dataset Viewer rows endpoint does not accept a revision parameter; this sample is not strictly pinned to that revision.",
+  "total_rows": 99847,
+  "card_claims": {
+    "license": "Apache-2.0; attribution required by card",
+    "conversations": 99847,
+    "messages": 662640,
+    "multi_turn_conversations": 85552,
+    "conversations_with_system": 78307,
+    "tool_definitions": 16724,
+    "tool_calls": 24510,
+    "synthetic": true,
+    "identity_note": "Card says 54,243 system prompts mention Yedikule/Marul AI and 2,250 conversations mention it in assistant/reasoning."
+  },
+  "sample": {
+    "method": "10 evenly spaced start offsets across row order; 10 consecutive rows per offset",
+    "offsets": [
+      0,
+      11093,
+      22186,
+      33279,
+      44372,
+      55465,
+      66558,
+      77651,
+      88744,
+      99837
+    ],
+    "rows": 100,
+    "sha256_canonical_rows": "96560fe8104f9a8f174c2ae530d4ac42ccd8ee03183eb3dce6db735452637b2f",
+    "raw_text_saved": false
+  },
+  "observed": {
+    "messages_by_role": {
+      "system": 76,
+      "user": 266,
+      "assistant": 296,
+      "tool": 32
+    },
+    "multi_turn_conversations": 87,
+    "with_system_prompt": 76,
+    "ends_with_assistant": 100,
+    "conversations_with_tool_calls": 16,
+    "tool_calls": 32,
+    "invalid_json_tool_arguments": 0,
+    "assistant_messages_with_reasoning": 296,
+    "assistant_messages": 296,
+    "sample_conversations_mentioning_identity": 62,
+    "system_messages_mentioning_identity": 57,
+    "assistant_content_mentions_identity": 1,
+    "assistant_reasoning_mentions_identity": 0,
+    "privacy_regex_message_text_field_hits": 0,
+    "text_fields_with_turkish_chars": 913,
+    "assistant_text_share_chars": 0.664
+  },
+  "assessment": "Promising Turkish multi-turn SFT candidate for small-scale controlled evaluation. Synthetic judge-filter claims are publisher-reported, not independently verified. The sample confirms reasoning traces and tool JSON are present, but does not establish factual accuracy, privacy, legal clearance, chat quality, or benefit. Do not train from it yet; filter/replace Yedikule identity, decide whether to omit reasoning_content, validate tool schema and factual/financial examples, then evaluate against unseen Turkish and English data.",
+  "status": "candidate_not_approved"
+}

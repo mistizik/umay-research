@@ -260,6 +260,8 @@ Finans ve belge kartlarından ayrıca sınırlı bir takip listesi oluşturuldu:
 
 Bu notlar yalnız kart iddialarını sabit commit'lerde okur. MoganAI, Enterprise Data ve FISCUS için sınırlı satır örneklemesi aşağıdadır; Turkish Finance SFT, Finance Reasoning ve Werea satırları örneklenmedi. Eğitim korpusuna hiçbir şey eklenmedi.
 
+[Marul-SFT-TR](https://huggingface.co/datasets/MarulAI/Marul-SFT-TR) kartı 99.847 sentetik Türkçe konuşma, 662.640 mesaj ve Apache-2.0 (atıf şartıyla) beyan ediyor. 10 eşit aralıklı pencereden 100 konuşmalık metinsiz özet örneği alındı ([rapor](reports/marul-sft-tr-sample-20261208.json)); 87'si çok turlu, 16'sında araç çağrısı vardı. Tüm asistan iletilerinde `reasoning_content` bulundu; kartın kendisi Yedikule/Marul kimliği taşıyan sistem ve asistan örnekleri olduğunu söylüyor. Örnek yalnız aday taramasıdır; doğruluk, gizlilik ve lisans zinciri onaylanmadı. Viewer satır API'si revizyonu sabitlemediğinden örnek hash'i aynı kaynak revizyonuna kesin bağlanmış sayılmaz. Eğitimden önce kimlik izleri ve düşünme alanları temizlenmeli, araç şemaları ile olgusal/muhasebe örnekleri ayrıca değerlendirilmelidir.
+
 ### Finans/belge satır örneklemesi — 7 Aralık 2026
 
 [MoganAI sentetik belge verisinde](https://huggingface.co/datasets/moganai/turkish-synthetic-documents) sabit kart SHA'sı öncesi ve sonrası eşleşen 60 aralıklı satır örneklendi. Tüm örnekler `tur`, `text`, `fields` sütunlarını taşıdı ve Türkçe özel karakter içerdi; sınırlı e-posta/telefon/kimlik/vergi desenleri en az bir kez eşleşti. Sentetik iddiası bu biçimleri açıklayabilir ama eşleşmelerin gerçek olmadığı kanıtlanmadı.

@@ -504,3 +504,7 @@ Colab T4 üzerinde `Qwen/Qwen3-0.6B` tabanına 3.000 sentetik yapılandırılmı
 Ayrı 12 örneklik otomatik sohbet duman testinde adaptör taban modelden düşük kaldı (%72,4'e karşı %75,9). Bu nedenle yayıma veya genel sohbet için hazır sayılmıyor. Model 0,6B Qwen tabanlı bir LoRA adaptörüdür; 12B Umay 1.0, bağımsız model ya da özel tokenizer değildir. T4'te örneklenen VRAM kullanımı 13.503 MiB olduğundan 8 GiB hedef doğrulanmadı. Gerçek belge, OCR, gizli benchmark, insan değerlendirmesi ve muhasebe doğruluğu sınanmadı. Tam ölçüm ve artifact SHA-256 bilgileri [raporda](umay-0.6b-docqa-sft-pilot-20261208.json).
 
 Ağırlıklar bu rapor hazırlanırken yalnızca Colab runtime'ındaydı; paket Drive'a yüklenmedi. Colab'ın Drive'ı bağlaması tüm Drive dosyalarına erişim izni istediğinden bu izin verilmedi. Runtime kapatılırsa adapter kaybolabilir; paketleme adımı tamamlandı ama arşiv henüz yerel diske alınmış değil.
+
+## Marul-SFT-TR aday taraması — 8 Aralık 2026
+
+100 konuşmanın metinsiz sayım örneği 87 çok turlu konuşma ve 16 araç kullanan konuşma gösterdi. Bütün örnek asistan iletilerinde `reasoning_content` alanı vardı; kart ayrıca Yedikule/Marul kimliği izlerini bildiriyor. Örnek, doğruluk veya gizlilik denetimi değildir ve Viewer API revizyon sabitlemesini desteklemediğinden hash belirli Hub revizyonunu kanıtlamaz. Eğitim onayı verilmedi. [Rapor](marul-sft-tr-sample-20261208.json).
