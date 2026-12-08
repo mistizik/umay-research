@@ -1,0 +1,77 @@
+{
+  "observed_at_utc": "2026-12-08",
+  "dataset": "moganai/turkishfineweb2-cleaned",
+  "dataset_revision": "7c5bd76fa456f1748ceb603d8e57acf24a173339",
+  "historical_full_audit": "fineweb2-full-audit-20261207.json",
+  "current_local_availability_report": "fineweb2-local-availability-20261207.json",
+  "method": {
+    "parquet_reader": "pyarrow.parquet.ParquetFile.iter_batches",
+    "pyarrow_version": "24.0.0",
+    "batch_rows": 2048,
+    "privacy_patterns": "corpus.privacy_flags",
+    "raw_text_retained_or_printed": false,
+    "checks": [
+      "local file SHA-256 against historical full-audit shard entries",
+      "Parquet schema and readable text batches",
+      "nonempty rows and Turkish-character presence",
+      "language_score and fasttext_clean_score below 0.8",
+      "publisher minhash_cluster_size greater than one",
+      "UTF-8 text length buckets",
+      "limited email, Turkish mobile, labeled identity-number and tax-number patterns"
+    ]
+  },
+  "scope": {
+    "status": "two_shard_partial_scan",
+    "expected_shards_in_dataset": 203,
+    "observed_shards": 2,
+    "observed_bytes": 712634197,
+    "observed_rows": 617100,
+    "schema": [
+      "text",
+      "id",
+      "url",
+      "date",
+      "language_score",
+      "minhash_cluster_size",
+      "fasttext_clean_score"
+    ],
+    "rows_nonempty": 617100,
+    "rows_with_turkish_characters": 616642,
+    "language_score_below_0_8": 0,
+    "fasttext_clean_score_below_0_8": 19819,
+    "publisher_duplicate_cluster_size_gt_1": 474127,
+    "utf8_text_length_buckets": {
+      "lt_512": 18310,
+      "512_to_4095": 462175,
+      "gte_4096": 136615
+    },
+    "limited_privacy_rows_by_pattern": {
+      "email": 6453,
+      "tr_mobile": 2760,
+      "tr_identity_label": 14,
+      "tax_id_label": 15
+    }
+  },
+  "files": [
+    {
+      "filename": "0000.parquet",
+      "bytes": 369110085,
+      "sha256": "da6cb55d6fea69dcde4eebde8bc36725da3c08bc1395b193fa8004d1603805c1",
+      "rows": 305560
+    },
+    {
+      "filename": "0101.parquet",
+      "bytes": 343524112,
+      "sha256": "258fc5ca7a00921e84d7b5c80249c7da28972fc90d9d5b660f4603e2efc9ae4c",
+      "rows": 311540
+    }
+  ],
+  "training_clearance": "not_assessed; these two shards remain quarantined",
+  "limitations": [
+    "This covers only the two locally present shards, not the 203-shard dataset; do not scale the rates or counts to the full corpus.",
+    "The limited privacy patterns miss many forms of personal or confidential data; a matched row may trigger multiple patterns.",
+    "Publisher duplicate-cluster metadata is a screening signal, not proof of exact duplicate content.",
+    "The scan does not establish Turkish language quality, legal rights, benchmark independence, or training suitability.",
+    "Only aggregate counts and shard hashes are recorded; no raw text is in this report."
+  ]
+}
