@@ -14,7 +14,9 @@ def verify(path):
         counts=Counter()
         file=path/(split+'.jsonl')
         with file.open('rb') as binary:
-            if hashlib.file_digest(binary,'sha256').hexdigest() != manifest.get('files_sha256',{}).get(file.name): raise ValueError('file hash mismatch')
+            expected_hash=manifest.get('files_sha256',{}).get(file.name)
+            if expected_hash is None: raise ValueError(f'missing file hash in manifest: {file.name}')
+            if hashlib.file_digest(binary,'sha256').hexdigest() != expected_hash: raise ValueError(f'file hash mismatch: {file.name}')
         with file.open(encoding='utf-8') as f:
             for line in f:
                 r=json.loads(line); sha=fingerprint(r['text'])

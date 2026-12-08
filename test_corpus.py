@@ -109,11 +109,15 @@ class CorpusTest(unittest.TestCase):
                 mixed=corpus.make_run(1, 'wiki50')
             self.assertEqual(json.loads((mixed/'manifest.json').read_text())['source_mix'],'wiki50')
             verify_corpus.verify(mixed)
+            manifest_path=run/'manifest.json'; original_manifest=json.loads(manifest_path.read_text())
+            original_manifest['files_sha256'].pop('test.jsonl'); manifest_path.write_text(json.dumps(original_manifest))
+            with self.assertRaisesRegex(ValueError,'missing file hash in manifest: test.jsonl'): verify_corpus.verify(run)
+            original_manifest['files_sha256']['test.jsonl']=hashlib.sha256((run/'test.jsonl').read_bytes()).hexdigest(); manifest_path.write_text(json.dumps(original_manifest))
             rows=[json.loads(x) for x in (mixed/'train.jsonl').read_text().splitlines()]
             tr=[r for r in rows if r['language']=='tr']
             wiki_bytes=sum(len(r['text'].encode()) for r in tr if r['kind']=='encyclopedia')
             self.assertAlmostEqual(wiki_bytes/sum(len(r['text'].encode()) for r in tr), .5, delta=.03)
             train=run/'train.jsonl'; train.write_text(train.read_text() + train.read_text().splitlines()[0]+'\n')
-            with self.assertRaises(ValueError): verify_corpus.verify(run)
+            with self.assertRaisesRegex(ValueError,'file hash mismatch: train.jsonl'): verify_corpus.verify(run)
 
 if __name__ == '__main__': unittest.main()
