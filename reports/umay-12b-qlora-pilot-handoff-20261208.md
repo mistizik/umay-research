@@ -15,9 +15,9 @@ A short QLoRA adapter pilot completed on a Colab NVIDIA L4 (22.03 GiB reported V
 
 Colab session path: `/content/umay-12b-qlora/umay-12b-qlora-adapter.zip` (11,935,493 bytes; SHA-256 `c0c59f3254c3c4119e65d71807b20c6f6877adc4b9809cd794783ce6c48b1fe1`). Contains adapter weights, tokenizer/config, pilot report, dataset notice/audit, and chat smoke predictions/scores. The archive is currently only in ephemeral Colab session storage; it was not copied to Drive or this computer.
 
-## Recovery status — 2026-12-08
+## Recovery status — 2026-12-08, 12:20 Europe/Istanbul
 
-The live Colab L4 session still contains the ZIP with the size and SHA-256 above; the runtime is active at the time of this check. A Drive copy has not been verified. Re-running `google.colab.files.download()` showed the expected size and hash in the notebook, but no local downloaded file was produced through the available browser download interface. Keep the runtime alive until a copy is independently verified. The notebook's displayed hash alone is not proof of a Drive backup.
+The live Colab L4 session still contains the ZIP with the size and SHA-256 above. The runtime is active and costs approximately 2.73 CU/hour. The kernel check found no mounted Drive at `/content/drive` and no Drive mount in `/proc/mounts`; the visible `Unmount Drive` checkbox did not correspond to an accessible filesystem path. The approved target folder currently lists three older ZIPs and not this adapter. Re-running `google.colab.files.download()` and using the Colab file-browser Download action did not yield a local file through the available browser download interface. The archive remains only in ephemeral Colab storage. Keep the runtime alive until it is copied and independently verified; the notebook's displayed hash alone is not proof of a Drive backup. Mounting Drive from the runtime would grant it access to the user's Drive and has not been authorized at action time.
 
 ## Limits and next step
 
