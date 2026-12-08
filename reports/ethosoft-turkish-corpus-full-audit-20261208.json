@@ -1,0 +1,48 @@
+{
+  "dataset": "Ethosoft/Turkish_corpus",
+  "revision": "c85caaa392cd5d7857c1e902f71a9910b13850c2",
+  "manifest_sha256": "1a62368d249b7ebe863b5132bac4b6e0589a3655c988d131d51d5a2a22a31fcf",
+  "manifest_files": 133,
+  "manifest_bytes": 9310333786,
+  "file_hashes_verified": true,
+  "counts": {
+    "rows": 6650000,
+    "non_text_or_null": 0,
+    "empty_text": 0,
+    "turkish_specific_char_rows": 6648272,
+    "privacy_rows_any_pattern": 197054,
+    "privacy_email": 113734,
+    "privacy_tr_mobile": 93201,
+    "privacy_tr_identity_label": 45,
+    "privacy_tax_id_label": 269,
+    "copyright_signal_rows": 1219090,
+    "html_signal_rows": 179,
+    "n_chars_mismatch": 0,
+    "n_words_mismatch": 0,
+    "missing_text_hash": 0,
+    "repeated_publisher_text_hash_rows": 0
+  },
+  "source_dataset_rows": {
+    "ytu-ce-cosmos/Cosmos-Turkish-Corpus-v1.0": 6650000
+  },
+  "source_split_rows": {
+    "train": 6650000
+  },
+  "source_field_rows": {
+    "text": 6650000
+  },
+  "sampled_text_length_chars": {
+    "n": 10000,
+    "p50": 2004,
+    "p95": 16801,
+    "max_sample": 11143681
+  },
+  "limitations": [
+    "Privacy patterns are limited heuristics, not a comprehensive PII audit.",
+    "Copyright phrases are risk signals, not legal conclusions or a source-rights audit.",
+    "Turkish-specific letters are not a language-identification test.",
+    "Duplicate counts use publisher text_hash only; the hash algorithm was not verified here.",
+    "No semantic quality, benchmark contamination, upstream license-chain, or human review was performed.",
+    "No text samples are retained in this report."
+  ]
+}
