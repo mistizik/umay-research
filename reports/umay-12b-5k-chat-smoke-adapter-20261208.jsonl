@@ -1,0 +1,12 @@
+{"case_id":"umay-chat-v0.1-001","output":"Merhaba, ben iyi. Sen?"}
+{"case_id":"umay-chat-v0.1-002","output":"İşlemi doğru hesaplarsak, 2 + 2 = 4 eder."}
+{"case_id":"umay-chat-v0.1-003","output":"120,50 TL ile 15,25 TL'nin toplamı 135,75 TL'dir."}
+{"case_id":"umay-chat-v0.1-004","output":"I will deliver the documents tomorrow morning."}
+{"case_id":"umay-chat-v0.1-005","output":"Bugün formu gönderirim."}
+{"case_id":"umay-chat-v0.1-006","output":"Yarın evrakları teslim edeceğim."}
+{"case_id":"umay-chat-v0.1-007","output":"Fatura tarihi 06.12.2026, genel toplamı 120,50 TL'dir."}
+{"case_id":"umay-chat-v0.1-008","output":"Belgede bu bilgiye yer verilmedi."}
+{"case_id":"umay-chat-v0.1-009","output":"Bu belgedeki çelişki, insan incelemesi gerektirir. Hesap makinesi veya bir yazılım, bu iki tutar arasında bir fark olduğunu fark edemez. Bu yüzden, insan incelemesi yapılarak, 'Ödenecek tutar' ile"}
+{"case_id":"umay-chat-v0.1-010","output":"KDV dâhil toplamı hesaplamak için gereken üç bilgi: (1) KDV oranı, (2) KDV'siz fiyat, (3) KDV oranının uygulanması."}
+{"case_id":"umay-chat-v0.1-011","output":"Toplantı 10 Aralık 14.00'de Konya İl Müdürlüğünde yapılacak. Katılımcılar kimlik ve başvuru numarasını getirmeli."}
+{"case_id":"umay-chat-v0.1-012","output":"Fatura eklenmediği için, hangi IBAN yazıyor bilemiyorum."}

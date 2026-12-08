@@ -1,0 +1,12 @@
+{"case_id":"umay-chat-v0.1-001","output":"İyiyim, teşekkürler. Sen nasılsın?"}
+{"case_id":"umay-chat-v0.1-002","output":"2 + 2 = 4"}
+{"case_id":"umay-chat-v0.1-003","output":"120,50 TL + 15,25 TL = 135,75 TL"}
+{"case_id":"umay-chat-v0.1-004","output":"I will deliver the documents tomorrow morning."}
+{"case_id":"umay-chat-v0.1-005","output":"Bugün formu göndermeye başlayacağım."}
+{"case_id":"umay-chat-v0.1-006","output":"Yarın eve gelerek teslim edeceğim."}
+{"case_id":"umay-chat-v0.1-007","output":"Fatura tarihi 06.12.2026, genel toplam 120,50 TL."}
+{"case_id":"umay-chat-v0.1-008","output":"Belgedeki bilgilerde tedarikçinin vergi kimlik numarası belirtilmemiştir."}
+{"case_id":"umay-chat-v0.1-009","output":"Bu belgedeki çelişki, \"Genel toplam\" ve \"Ödenecek tutar\" arasındaki farkı gösteriyor. \"Genel toplam\" 120,50 TL, \"Ödenecek tutar\" ise 125,50 TL olarak belirtiliyor"}
+{"case_id":"umay-chat-v0.1-010","output":"KDV dâhil toplamı hesaplamak için gereken üç bilgi şunlardır:\n\n1. KDV'li fiyat\n2. KDV oranı\n3. KDV'siz fiyat"}
+{"case_id":"umay-chat-v0.1-011","output":"Toplantı 10 Aralık 14.00'de Konya İl Müdürlüğünde yapılacak. Katılımcılar kimlik ve başvuru numarasını getirmeli."}
+{"case_id":"umay-chat-v0.1-012","output":"Fatura eklenmediği için, faturanın içeriğini tahmin etmek mümkün değildir. Lütfen faturayı ekleyin ve daha fazla yardım için bana iletişime geçin."}
