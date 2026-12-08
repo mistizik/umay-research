@@ -9,7 +9,9 @@ import time
 import bitsandbytes
 import peft
 import torch
+import torch.nn.functional as F
 import transformers
+from torch.utils.checkpoint import checkpoint
 from torch import nn
 from transformers import AutoTokenizer, BitsAndBytesConfig, Qwen3_5ForCausalLM
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
@@ -24,9 +26,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sequence-length", type=int, default=128)
     parser.add_argument("--allocator-cap-gib", type=float, default=7.75)
+    parser.add_argument("--loss-chunk-tokens", type=int, default=0,
+                        help="checkpoint vocabulary-logit loss in chunks; 0 uses the model's full-logit loss")
     args = parser.parse_args()
-    if args.sequence_length < 1 or args.allocator_cap_gib <= 0:
-        parser.error("sequence length and allocator cap must be positive")
+    if args.sequence_length < 1 or args.allocator_cap_gib <= 0 or args.loss_chunk_tokens < 0:
+        parser.error("sequence length and allocator cap must be positive; loss chunk cannot be negative")
     if not torch.cuda.is_available():
         parser.error("a CUDA GPU is required")
 
@@ -54,7 +58,7 @@ def main():
             "bitsandbytes": bitsandbytes.__version__,
         },
     }
-    names = ("loss", "optimizer", "batch", "encoded", "model", "tokenizer")
+    names = ("loss", "optimizer", "batch", "encoded", "model", "tokenizer", "core", "hidden", "labels", "losses", "ids")
     try:
         tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
         quantization = BitsAndBytesConfig(
@@ -94,22 +98,51 @@ def main():
         ))
         trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
         trainable_count = sum(parameter.numel() for parameter in trainable)
-        encoded = tokenizer(
-            TEXT * 16,
-            return_tensors="pt",
-            truncation=True,
-            max_length=args.sequence_length,
-            padding="max_length",
-        )
         device = next(model.parameters()).device
-        batch = {key: value.to(device) for key, value in encoded.items()}
-        batch["labels"] = batch["input_ids"].clone()
+        if args.loss_chunk_tokens:
+            core = model.get_base_model()
+            encoded = tokenizer(
+                TEXT * max(16, args.sequence_length // 4),
+                return_tensors="pt",
+                truncation=True,
+                max_length=args.sequence_length,
+                padding=False,
+            )
+            ids = encoded["input_ids"].to(device)
+            if ids.shape[1] != args.sequence_length:
+                raise AssertionError(f"expected {args.sequence_length} tokens, got {ids.shape[1]}")
+            labels = ids[:, 1:]
+        else:
+            encoded = tokenizer(
+                TEXT * 16,
+                return_tensors="pt",
+                truncation=True,
+                max_length=args.sequence_length,
+                padding="max_length",
+            )
+            batch = {key: value.to(device) for key, value in encoded.items()}
+            batch["labels"] = batch["input_ids"].clone()
         optimizer = torch.optim.AdamW(trainable, lr=1e-4)
         before = [parameter.detach().clone() for parameter in trainable]
 
         stage = "forward loss"
         optimizer.zero_grad(set_to_none=True)
-        loss = model(**batch).loss
+        if args.loss_chunk_tokens:
+            model.train()
+            hidden = core.model(input_ids=ids, use_cache=False).last_hidden_state[:, :-1, :]
+            losses = []
+            for start in range(0, labels.shape[1], args.loss_chunk_tokens):
+                hidden_chunk = hidden[:, start:start + args.loss_chunk_tokens, :]
+                label_chunk = labels[:, start:start + args.loss_chunk_tokens]
+
+                def chunk_loss(hidden_states, targets):
+                    logits = core.lm_head(hidden_states).float()
+                    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1), reduction="sum")
+
+                losses.append(checkpoint(chunk_loss, hidden_chunk, label_chunk, use_reentrant=False))
+            loss = torch.stack(losses).sum() / labels.numel()
+        else:
+            loss = model(**batch).loss
         if not torch.isfinite(loss):
             raise FloatingPointError("training loss is not finite")
         stage = "backward"
@@ -124,7 +157,8 @@ def main():
             raise AssertionError("optimizer step did not change any trainable parameter")
         result.update({
             "status": "pass",
-            "sequence_length_observed": int(batch["input_ids"].shape[1]),
+            "sequence_length_observed": int(ids.shape[1] if args.loss_chunk_tokens else batch["input_ids"].shape[1]),
+            "loss_chunk_tokens": args.loss_chunk_tokens or None,
             "lora_targets": targets,
             "trainable_parameters": trainable_count,
             "loss": float(loss.detach()),
