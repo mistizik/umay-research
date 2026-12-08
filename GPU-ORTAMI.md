@@ -52,6 +52,14 @@ Model yapılandırmasında 40 katman, katman başına 8 KV başlığı ve 128 bo
 
 Bunlara ağırlıklar, dikkat çalışma alanı, tokenizer, CUDA ve eğitim aktivasyonları dahil değildir. 256k, modelin belgelenen 128k eğitim bağlamını da aşar. Bu kartta 256k çıkarım/eğitim hedefi gerçekçi değil; bağlamı görev testlerinde ihtiyaç kadar seçip ölçmek gerekir. Düşük bit KV önbelleği sayıyı azaltır, fakat 4-bit KV 256k'da bile yaklaşık 10 GiB teorik alır ve kalite/uygulama desteği ayrıca doğrulanmalıdır.
 
+### 12B + 128k bağlam, 8 GiB hedefinin dışında
+
+Mistral model kartındaki 40 katman, 8 KV başlığı ve 128 başlık boyutuyla 128k dizinin KV önbelleği BF16'da yaklaşık 20 GiB, FP8'de yaklaşık 10 GiB, ideal 4-bit paketlemede yaklaşık 5 GiB'dır. 12B parametrenin yalnızca 4-bit ham ağırlık alt sınırı `12e9 × 0,5 / 2^30 ≈ 5,59 GiB` eder; kuantizasyon ölçekleri, embedding/output katmanı düzeni ve çalışma belleği bu sayıyı artırır. Dolayısıyla 4-bit ağırlık + ideal 4-bit KV bile 8 GiB'ı aşar; FP8 KV zaten ağırlıklar eklenmeden 8 GiB'dan büyüktür. Bu, CPU offload kullanmayan tek-GPU yerleşimi için teorik bütçedir; offload daha fazla sistem RAM'iyle mümkün olabilir ama 8 GB kartın gerçek uzun-bağlam performansını kanıtlamaz.
+
+Gerçek koşular aynı ayrımı destekliyor: sabit 12B QLoRA yolumuz 8 GiB allocator sınırında 256 tokenlık adımda OOM verdi ([ölçüm](reports/qlora-12b-8gib-cap-20261208.md)); L4'te 2.048 tokenlık pilot 13,159 GiB tepe VRAM kullandı. Adaptörlü L4 inference'da FP8 KV ile 40.960 sentetik token geçti, 49.152 ve üzeri OOM oldu ([ölçüm](reports/umay-12b-l4-inference-context-20261208.json)). Bunlar farklı iş yükleridir; birlikte 12B + 128k + 8 GiB kombinasyonunu doğrulamıyor.
+
+**Karar:** 12B adaptörü mevcutken 8 GiB'da 128k bağlamı şu an için desteklenen hedef sayma. 12B eğitimi için L4 benzeri daha büyük VRAM'de kısa dizili QLoRA yolunu, 128k inference içinse ayrı daha yüksek-VRAM/host-offload ölçümünü kullan; RTX 4060 üzerinde 12B ile 128k'yı birlikte vaat etme. 8 GiB'de bu şartlar değişmezse daha küçük bir temel model ayrı benchmarkla seçilmelidir.
+
 ### 128k QLoRA eğitim belleği ve uygulanabilir yol
 
 Mistral NeMo Instruct 12B'nin yapılandırması 40 katman, 5.120 gizli boyut ve `max_position_embeddings=131072` bildiriyor ([model yapılandırması](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/blob/main/config.json)); Mistral dokümanı bağlamını 128k olarak veriyor. Bu, modeli 128k diziyle fine-tune etmenin zorunlu olduğu anlamına gelmez: 128k bağlamı önceden öğrenmiş bir temel model kısa dizi QLoRA ile uyarlanabilir, ancak adapter sonrası uzun bağlam davranışı ayrıca sınanmalıdır.
