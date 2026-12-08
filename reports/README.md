@@ -594,7 +594,7 @@ PUD'nin kaynağı bu treebank'in tümünü test olarak tanımlar ve CoNLL 2017 p
 nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ps.sentencepiece ])' --command python ud_pud_tokenizer_probe.py --output reports/ud-pud-tokenizer-reproduction.json
 ```
 
-Tam sayımlar ve sınırlar [raporda](ud-pud-tokenizer-test-20261208.json), kodda [`ud_pud_tokenizer_probe.py`](../ud_pud_tokenizer_probe.py); birim testleri [`test_ud_pud_tokenizer_probe.py`](../test_ud_pud_tokenizer_probe.py).
+Tam sayımlar ve sınırlar [raporda](ud-pud-tokenizer-test-20261208.json), kodda [`ud_pud_tokenizer_probe.py`](../ud_pud_tokenizer_probe.py); birim testleri [`test_ud_pud_tokenizer_probe.py`](../test_ud_pud_tokenizer_probe.py). Bu komut aynı Nixpkgs ortamında 8 Aralık'ta yeniden çalıştırıldı; 1.000 cümle, kaynak ve tokenizer hash'leri, tüm metrikler ve eşleştirilmiş bootstrap çıktısı mevcut raporla birebir eşleşti. Test bölümü yalnızca tek seferlik harici tanı olarak tutuldu; tokenizer ayarı veya seçimi buna göre değiştirilmedi.
 
 Bağımsız token-sıkıştırma, TWT morfem-sınırı ve BOUN küçük-dil-modeli sonuçlarının yan yana yorumu [tokenizer pilotunda](../TOKENIZER-PILOT.md). Ölçümler farklı özellikleri ve küçük, sınırlı örnekleri kapsar; tokenizer kararı hâlâ açık.
 
