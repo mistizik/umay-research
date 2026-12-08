@@ -39,16 +39,18 @@ def ids(value):
 
 
 def encode_conversation(messages, tokenizer, max_length):
-    full = ids(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False))
+    full = ids(tokenizer.apply_chat_template(
+        messages, tokenize=True, add_generation_prompt=False, enable_thinking=False
+    ))
     labels = [-100] * len(full)
     for index, message in enumerate(messages):
         if message["role"] != "assistant":
             continue
         prompt = ids(tokenizer.apply_chat_template(
-            messages[:index], tokenize=True, add_generation_prompt=True
+            messages[:index], tokenize=True, add_generation_prompt=True, enable_thinking=False
         ))
         through_turn = ids(tokenizer.apply_chat_template(
-            messages[:index + 1], tokenize=True, add_generation_prompt=False
+            messages[:index + 1], tokenize=True, add_generation_prompt=False, enable_thinking=False
         ))
         if through_turn[:len(prompt)] != prompt or full[:len(through_turn)] != through_turn:
             raise ValueError("tokenizer chat template is not prefix-stable across assistant turns")

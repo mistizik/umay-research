@@ -4,7 +4,7 @@ from train_umay_4b_sft_qlora import encode_conversation, ids
 
 
 class FakeTokenizer:
-    def apply_chat_template(self, messages, tokenize, add_generation_prompt):
+    def apply_chat_template(self, messages, tokenize, add_generation_prompt, **kwargs):
         tokens = []
         for message in messages:
             tokens.extend([10 if message["role"] == "user" else 20])
