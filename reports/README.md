@@ -4,6 +4,10 @@
 
 TürkçeFineWeb2-Cleaned'in 203 Parquet parçasının (70,47 GB) indirildiğini söyleyen eski rapor, ev sunucusundaki geçmiş koşuyu anlatır. Sunucu şu an kapalı olduğundan bu çalışma alanında tam kopyanın durduğunu varsaymıyorum. Yerel kontrolde yalnız `0000.parquet` ve `0101.parquet` bulundu (toplam 712.634.197 bayt); ikisinin SHA-256 değeri sabitlenmiş kaynak manifestiyle eşleşti. Bu makinede 30 GiB boş alan var; kalan kaynak buraya sığmıyor. Dolayısıyla veri şu an yerel eğitim kümesi olarak mevcut değil. Lisans, mahremiyet, kalite ve benchmark sızıntısı incelemesi tamamlanana kadar karantinada. [Güncel erişim kanıtı](fineweb2-current-availability-20261208.json).
 
+## Umay eğitim verisi ve model durumu — 8 Aralık 2026
+
+Dar kapsamlı SFT adayı **hazırlandı ve 12B QLoRA ile tam 5.000 satırlık koşu yapıldı**: `Uunan/turkish-knowledge-sft` kaynağından 5.000 train / 1.000 aynı-kaynak eval örneği seçildi; 625 adım tamamlandı. 12B adapter arşivi özel Drive'a kaydedildi. Ancak kaynak sentetik ve yayıncı beyanlı lisans, otomatik PII taraması, aynı-kaynak değerlendirme ve 12 istemlik sohbet kontrolü genel kaliteyi kanıtlamıyor; ölçülen tepe VRAM 14,918 GiB olduğundan 8 GiB hedefi de sağlanmadı. Pilot çıktısında belirgin Türkçe ve görev hataları görüldü. Bu nedenle **dar SFT veri/pilot koşusu mevcut; genel Umay 1.0 için yeterli, kalite ve hak incelemesi tamamlanmış eğitim korpusu ile yayıma hazır model mevcut değil**. Ayrıntılar: [5k SFT koşusu](umay-12b-5k-sft-pilot-20261208.md), [genel SFT kaynak denetimi](turkish-knowledge-sft-full-audit-20261208.json).
+
 ## Uzun bağlam ve 8 GiB model adayları — 8 Aralık 2026
 
 Mistral Nemo 12B'nin BF16 KV önbelleği 128K'da yaklaşık 20 GiB tutarken, Qwen3.5-9B'nin hibrit lineer/tam-attention mimarisi için kaba tahmin yaklaşık 4 GiB'dir. Qwen3.5 Türkçe kalite testinden geçmedi ve tam modelin 8 GiB'ye sığdığı doğrulanmadı; karşılaştırma ve bellek hesabı [araştırma notunda](long-context-model-candidates-20261208.md).
