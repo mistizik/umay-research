@@ -10,6 +10,17 @@ Seeded SentencePiece tokenizer'ı aynı validation metninde 8k sözlüklü BPE, 
 
 8 Aralık'ta dört sabit tokenizer, eğitimde ve önceki tokenizer pilotlarında kullanılmamış UD Turkish-PUD testindeki 1.000 cümlede ölçüldü. BPE'nin UTF-8 bayt başına token sayısı en düşük çıktı; eşleştirilmiş cümle bootstrap aralıkları diğer üçünü de bu metin örnekleminde daha yüksek buldu. Sonuç yalnızca çevrilmiş haber/Wikipedia metninde token verimidir. PUD'nin tamamı resmi test olarak kullanılmıştır; artık yöntem/tokenizer ayarlamak için kullanılmamalıdır. Bu nihai tokenizer seçimi veya dil modeli kalitesi kanıtı değildir. [Sabit kaynak, ölçüm, hash'ler ve sınırlar](reports/ud-pud-tokenizer-test-20261208.json).
 
+### Kanıtların birlikte okunması — 8 Aralık 2026
+
+| Ölçüm | BPE | HF Unigram | Ne gösteriyor |
+|---|---:|---:|---|
+| UD BOUN test, token/UTF-8 bayt | 0,4011 | 0,4316 | BPE daha sıkı paketliyor. |
+| UD PUD test, token/UTF-8 bayt | 0,2813 | 0,2954 | BPE burada da daha sıkı; çevrilmiş haber/Wikipedia metnine özgü tek bir dış tanı. |
+| TWT dev, web/wiki morfem-sınırı recall | 0,7538 / 0,7473 | 0,8052 / 0,7815 | Unigram daha çok etiketli çekim sınırı buluyor; bu sınır proxy'si, model başarısı değil. |
+| Küçük LM, UD BOUN dev, bit/UTF-8 bayt | 3,347 ± 0,014 | 3,293 ± 0,006 | Bu pilotta daha düşük kayıp HF Unigram'da; eşleştirilmiş fark −0,0667, %95 bootstrap aralığı [−0,0913; −0,0457]. |
+
+Kararlar görev ölçütüne göre değişiyor: sıkıştırma BPE'yi, bu küçük morfoloji ve BOUN dil-modeli pilotları HF Unigram'ı destekliyor. Bu yüzden şu aşamada BPE ve HF Unigram'ı ana adaylar olarak tut; WordPiece'e dair avantaj kanıtı yok. SentencePiece Unigram'ın yeniden üretilebilir eğitim artefaktı ayrı bir uygulama adayıdır, algoritmik üstünlük kanıtı değildir. Hiçbir ölçüm 12B modelde, gerçek muhasebe/hukuk/diyalog görevlerinde veya eşit kaynak-metni bütçesinde üstünlük göstermedi; nihai tokenizer seçimi ve model kalitesi kararı açık.
+
 ## Karşılaştırma bütçesi notu
 
 Önceki model pilotları eşit sayıda belge/adım kullandı; tokenizer'lar aynı metinleri farklı sayıda tokene ayırdığı için işlenen eğitim tokenı ve gerçek hesap miktarı eşit değildi. `tokenizer_lm_pilot.py` artık `--budget-mode fixed_tokens` seçeneğiyle her adaya aynı sayıda 1.023-token içerik/paket akışı ve dış BOS bağlamıyla 1.024-token girdi verir. Böylece optimizer adımı, dizi uzunluğu ve hedef tahmin sayısı (adım başına 1.023) eşitlenerek yaklaşık eğitim hesabı karşılaştırılır. BOS ve belge sınırı, tokenizer sözlüğünden bağımsız iki model tokenıdır; `[UNK]` kimliği artık bunlardan biri olarak kullanılmaz. Paket içindeki belge sınırları tahmin hedefine girebilir; raporda içerik tokenları, toplam tahmin sayısı, kaynak belge sayısı ve belge baytları ayrı tutulur. Son belge paket sınırında kesilebildiği için `fixed_tokens` modundaki kaynak bayt sayısı tam tüketilen metin miktarı değildir. Normal belge/bayt koşularında içerik başına BOS ve belge-sonu sınırı eklenir; bu yüzden eğitim örneği en fazla 1.024 model pozisyonudur.
