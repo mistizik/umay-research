@@ -1,6 +1,6 @@
 # Umay model değerlendirme planı
 
-Bu belge, tokenizer ölçümlerini model yeteneği ölçümlerinden ayıran ve mevcut Türkçe benchmark'ları güvenli biçimde kullanmak için gereken kapıları tanımlar. 8 Aralık 2026'da Qwen3-0.6B tabanında iki deneysel LoRA pilotu çalıştırıldı; bunlar Umay 1.0 veya yayınlanabilir model değildir. Onaylanmış geniş eğitim korpusu ve tamamlanmış nihai model değerlendirmesi hâlâ yoktur. En yeni yapılandırılmış-belge pilotu ve sohbet karşılaştırmasının sınırları [raporda](reports/umay-0.6b-docqa-sft-pilot-20261208.json).
+Bu belge, tokenizer ölçümlerini model yeteneği ölçümlerinden ayıran ve mevcut Türkçe benchmark'ları güvenli biçimde kullanmak için gereken kapıları tanımlar. 8 Aralık 2026'da 0.6B Qwen3 ve 12B Mistral NeMo tabanlarında deneysel LoRA pilotları çalıştırıldı; bunlar Umay 1.0 veya yayıma hazır model değildir. 0.6B adapter'lar önceki geçici runtime ile kayboldu; 12B adapter'ın arşivi henüz yalnızca geçici Colab diskinde. Onaylanmış geniş eğitim korpusu ve tamamlanmış nihai model değerlendirmesi hâlâ yoktur. 12B kısa pilotu ve artefakt durumu [devir raporunda](reports/umay-12b-qlora-pilot-handoff-20261208.md), 8 GiB sınama sonucu [GPU raporunda](reports/qlora-12b-8gib-cap-20261208.md) kayıtlıdır.
 
 ## Benchmark adayları ve bugünkü erişim
 
