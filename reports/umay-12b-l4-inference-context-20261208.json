@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-08",
+  "model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "adapter": "experimental Umay 12B QLoRA adapter from the active Colab session",
+  "hardware": {
+    "gpu": "NVIDIA L4",
+    "reported_vram_gib": 22.03,
+    "allocator_cap": "disabled; per-process memory fraction reset to 1.0"
+  },
+  "software_path": {
+    "transformers_generation": true,
+    "attention": "SDPA",
+    "kv_cache": "Transformers quantized cache, fp8 backend",
+    "batch_size": 1,
+    "generated_tokens": 1
+  },
+  "input": "Repeated synthetic Turkish sentence; no real document or quality evaluation",
+  "measurements": [
+    {"input_tokens": 8192, "status": "passed", "elapsed_seconds": 4.6, "peak_allocated_gib": 13.43},
+    {"input_tokens": 16384, "status": "passed", "elapsed_seconds": 9.9, "peak_allocated_gib": 15.02},
+    {"input_tokens": 32768, "status": "passed", "elapsed_seconds": 23.0, "peak_allocated_gib": 18.22},
+    {"input_tokens": 40960, "status": "passed", "elapsed_seconds": 30.7, "peak_allocated_gib": 19.82},
+    {"input_tokens": 49152, "status": "oom", "elapsed_seconds": 33.7, "error": "Tried to allocate 1.31 GiB with 17.12 MiB free"},
+    {"input_tokens": 65536, "status": "oom", "elapsed_seconds": 2.8, "error": "Tried to allocate 1.75 GiB with 209.12 MiB free"},
+    {"input_tokens": 131071, "status": "oom", "error": "Tried to allocate 3.50 GiB with 719.12 MiB free"}
+  ],
+  "conclusion": "On this exact model, adapter, Colab L4, and generation path, one-token synthetic prefill passed through 40,960 tokens; 49,152 tokens and above failed. 32,768 is the highest tested passing length with a more useful memory margin. This is not evidence that 40,960 is a safe production limit.",
+  "limitations": [
+    "This is inference only, not training.",
+    "Only one token was generated after each prefill; multi-token generation increases cache use.",
+    "The prompt repeats a synthetic sentence and does not test long-context retrieval, answer quality, or real documents.",
+    "The configuration has a native 131,072-token position limit, but this L4 setup did not fit that input.",
+    "The measurement is implementation-specific and does not establish a universal VRAM/context limit."
+  ]
+}
