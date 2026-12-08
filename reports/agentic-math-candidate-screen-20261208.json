@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-08",
+  "method": "For each candidate, inspect 6 evenly spaced windows of up to 10 train rows using Hugging Face Dataset Viewer; no sampled text is written or printed.",
+  "candidates": [
+    {
+      "dataset": "atasoglu/turkish-function-calling-20k",
+      "url": "https://huggingface.co/datasets/atasoglu/turkish-function-calling-20k",
+      "purpose": "Turkish agentic function-calling examples",
+      "expected_revision": "aff155df2ed8b92d013ec0bce0383b0c70cc61c4",
+      "observed_revision_before": "aff155df2ed8b92d013ec0bce0383b0c70cc61c4",
+      "publisher_license_metadata": "mit",
+      "revision_matches_inventory_snapshot": true,
+      "splits": [
+        {
+          "config": "default",
+          "split": "train",
+          "reported_rows": 21996,
+          "windows_received": 6,
+          "sample_offsets": [
+            0,
+            4397,
+            8794,
+            13191,
+            17588,
+            21986
+          ],
+          "request_errors": [],
+          "summary": {
+            "rows_received": 60,
+            "unique_sampled_rows": 60,
+            "duplicate_sampled_rows": 0,
+            "features": [
+              {
+                "name": "tools",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "query",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "answers",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              }
+            ],
+            "nonempty_text_field_rows": {
+              "tools": 60,
+              "query": 55,
+              "answers": 40
+            },
+            "rows_with_turkish_specific_characters_in_text_fields": 55,
+            "text_field_utf8_bytes": {
+              "min": 229,
+              "median": 1450,
+              "p95": 2498,
+              "max": 2719
+            },
+            "sampled_category_counts": {},
+            "limited_privacy_pattern_rows_by_type": {}
+          }
+        }
+      ],
+      "viewer_revision_note": "Dataset Viewer rows API does not expose a revision parameter; Hub revision is checked before and after sampling.",
+      "observed_revision_after": "aff155df2ed8b92d013ec0bce0383b0c70cc61c4",
+      "status": "sampled"
+    },
+    {
+      "dataset": "Ethosoft/OpenR1TurkishReasoning",
+      "url": "https://huggingface.co/datasets/Ethosoft/OpenR1TurkishReasoning",
+      "purpose": "Turkish math/reasoning SFT",
+      "expected_revision": "d11a2a7a6e7c569607c796478882be5e6b7aad6c",
+      "observed_revision_before": "d11a2a7a6e7c569607c796478882be5e6b7aad6c",
+      "publisher_license_metadata": "apache-2.0",
+      "revision_matches_inventory_snapshot": true,
+      "splits": [
+        {
+          "config": "default",
+          "split": "train",
+          "reported_rows": 93733,
+          "windows_received": 6,
+          "sample_offsets": [
+            0,
+            18744,
+            37489,
+            56233,
+            74978,
+            93723
+          ],
+          "request_errors": [],
+          "summary": {
+            "rows_received": 60,
+            "unique_sampled_rows": 60,
+            "duplicate_sampled_rows": 0,
+            "features": [
+              {
+                "name": "problem",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "solution",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "answer",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "problem_type",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "question_type",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "source",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "uuid",
+                "type": {
+                  "dtype": "string",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "is_reasoning_complete",
+                "type": {
+                  "feature": {
+                    "dtype": "bool",
+                    "_type": "Value"
+                  },
+                  "_type": "List"
+                }
+              },
+              {
+                "name": "generations",
+                "type": {
+                  "feature": {
+                    "dtype": "string",
+                    "_type": "Value"
+                  },
+                  "_type": "List"
+                }
+              },
+              {
+                "name": "correctness_math_verify",
+                "type": {
+                  "feature": {
+                    "dtype": "bool",
+                    "_type": "Value"
+                  },
+                  "_type": "List"
+                }
+              },
+              {
+                "name": "correctness_llama",
+                "type": {
+                  "feature": {
+                    "dtype": "bool",
+                    "_type": "Value"
+                  },
+                  "_type": "List"
+                }
+              },
+              {
+                "name": "finish_reasons",
+                "type": {
+                  "feature": {
+                    "dtype": "string",
+                    "_type": "Value"
+                  },
+                  "_type": "List"
+                }
+              },
+              {
+                "name": "correctness_count",
+                "type": {
+                  "dtype": "int64",
+                  "_type": "Value"
+                }
+              },
+              {
+                "name": "messages",
+                "type": {
+                  "feature": {
+                    "content": {
+                      "dtype": "string",
+                      "_type": "Value"
+                    },
+                    "role": {
+                      "dtype": "string",
+                      "_type": "Value"
+                    }
+                  },
+                  "_type": "List"
+                }
+              }
+            ],
+            "nonempty_text_field_rows": {
+              "answer": 60,
+              "messages.content": 60,
+              "generations": 60,
+              "solution": 56,
+              "problem": 49
+            },
+            "rows_with_turkish_specific_characters_in_text_fields": 60,
+            "text_field_utf8_bytes": {
+              "min": 7673,
+              "median": 37475,
+              "p95": 128837,
+              "max": 156887
+            },
+            "sampled_category_counts": {},
+            "limited_privacy_pattern_rows_by_type": {}
+          }
+        }
+      ],
+      "viewer_revision_note": "Dataset Viewer rows API does not expose a revision parameter; Hub revision is checked before and after sampling.",
+      "observed_revision_after": "d11a2a7a6e7c569607c796478882be5e6b7aad6c",
+      "status": "sampled"
+    }
+  ],
+  "limitations": [
+    "Dataset Viewer rows are not revision-pinned; Hub SHA is checked before and after sampling.",
+    "The sample cannot verify full-dataset correctness, legal rights, privacy, quality, contamination, or model benefit.",
+    "Card license labels and upstream dataset/source rights remain claims, not legal clearance.",
+    "Rows in this report are not approved for training."
+  ]
+}

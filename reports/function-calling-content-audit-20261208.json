@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-08",
+  "dataset": "atasoglu/turkish-function-calling-20k",
+  "dataset_url": "https://huggingface.co/datasets/atasoglu/turkish-function-calling-20k",
+  "expected_revision": "aff155df2ed8b92d013ec0bce0383b0c70cc61c4",
+  "observed_revision_before": "aff155df2ed8b92d013ec0bce0383b0c70cc61c4",
+  "observed_revision_after": "aff155df2ed8b92d013ec0bce0383b0c70cc61c4",
+  "publisher_license_metadata": "mit",
+  "viewer_revision_pinned": false,
+  "reported_train_rows": 21996,
+  "sample_offsets": [
+    0,
+    4397,
+    8794,
+    13191,
+    17588,
+    21986
+  ],
+  "sample": {
+    "rows_sampled": 60,
+    "unique_sampled_rows": 60,
+    "unique_queries": 60,
+    "sampled_rows_sha256": "f8be1978805c4bb23a0c038a67bfbad924b7dce8d5986e34b2408bed18c03164",
+    "metrics": {
+      "calls_without_matching_tool": 1,
+      "empty_argument_objects": 18,
+      "invalid_answers_shape": 6,
+      "queries_with_turkish_specific_characters": 59,
+      "rows_with_all_calls_structurally_valid": 33,
+      "rows_with_answer_list": 54,
+      "rows_with_at_least_one_call": 54,
+      "rows_with_tool_list": 60,
+      "schema_required_missing": 23,
+      "schema_type_mismatch": 3,
+      "tool_definitions": 147
+    },
+    "answer_call_count_distribution": {
+      "1": 21,
+      "2": 30,
+      "3": 2,
+      "4": 1
+    },
+    "limitations": [
+      "Schema checks cover only declared JSON types, required fields, and additionalProperties=false.",
+      "Automatic structure checks cannot determine whether a call is relevant to the query or whether the tool is safe/useful.",
+      "Rows are sampled from the public Viewer; the endpoint does not pin the requested Hub revision."
+    ]
+  },
+  "decision": "candidate_for_narrow_tool-call SFT only; do not train yet",
+  "not_approved_reasons": [
+    "Card license and rights in any upstream/tool-definition material have not been independently adjudicated.",
+    "A 60-row sample cannot establish semantic call correctness, safety, or whole-dataset quality.",
+    "Tool-call relevance to accounting, document review, or government-office tasks was not validated."
+  ]
+}
