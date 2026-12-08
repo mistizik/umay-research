@@ -525,3 +525,5 @@ Aynı model ve adaptörle 12 sabit geliştirme sohbet isteminde otomatik ekranla
 Ham model ağırlıkları ve geçici Colab çıktıları Git'e konmaz. Pilot ölçümleri ve artefakt karması [yerel devir/deney raporunda](umay-12b-qlora-pilot-handoff-20261208.md) kayıtlıdır; 11.935.493 baytlık arşiv SHA-256: `c0c59f3254c3c4119e65d71807b20c6f6877adc4b9809cd794783ce6c48b1fe1`. Arşiv o anda Colab geçici çalışma diskinde bulunuyordu; bu Git deposunda tutulmaz.
 
 Ardından L4 üzerinde PyTorch allocator 8 GiB'e sınırlandırılarak aynı eğitim betiği 256-token bağlamda sınandı. 363 shard yüklendi, ancak 7,93 GiB süreç kullanımı sırasında 2,50 GiB ek tahsis isteği OOM verdi; optimizer adımı gerçekleşmedi. Bu fiziksel 8 GiB kart testi değildir. Ayrıntı ve sınırlar [raporda](qlora-12b-8gib-cap-20261208.md).
+
+Daha sonra aynı geçici Colab adapter'ı pinned taban modelle yeniden yüklenerek tek turluk Türkçe üretim doğrulandı: 25 giriş tokenı ve en çok 80 yeni tokenla L4'te yaklaşık 3 saniyede tutarlı yanıt verdi. Bu yalnızca çalıştırılabilirlik kanıtıdır; sohbet kalitesi veya 128k bağlamı kanıtlamaz. Tam ayrıntılar ve canlı arşiv özeti [raporda](umay-12b-interactive-smoke-20261208.md).
