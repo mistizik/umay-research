@@ -12,6 +12,6 @@ Hugging Face Transformers, KV önbelleğini CPU'ya taşıma seçeneğini belgeli
 
 ## Karar ve sonraki deney
 
-Şimdilik 12B pilotu iptal etmeyelim; bu deney yalnızca 2K uzunlukta tamamlandı ve adapter arşivi Colab geçici diskinde. Ancak nihai model tabanını yalnızca 12B beklentisiyle sabitlemeyelim. 8 GiB VRAM + en az 128K kullanım hedefi için Qwen3.5-9B, yeni ve ölçülmesi gereken bir adaydır; güçlü lineer attention oranı uzun bağlamın KV maliyetini azaltıyor, ama nicemlenmiş ağırlıklar + KV + çalışma alanının 8 GiB'ye sığacağı henüz gösterilmedi.
+Şimdilik 12B pilotu iptal etmeyelim; bu deney yalnızca 2K uzunlukta tamamlandı. İki ayrı pilot adapter ZIP'i yerel diskte ve özel Drive'da bütünlükleri doğrulanarak yedeklendi. Ancak nihai model tabanını yalnızca 12B beklentisiyle sabitlemeyelim. 8 GiB VRAM + en az 128K kullanım hedefi için Qwen3.5-9B, yeni ve ölçülmesi gereken bir adaydır; güçlü lineer attention oranı uzun bağlamın KV maliyetini azaltıyor, ama nicemlenmiş ağırlıklar + KV + çalışma alanının 8 GiB'ye sığacağı henüz gösterilmedi.
 
 Yedek güvenceye alındıktan sonra aynı metin-yalnız prompt ve deterministik ayarlarla Mistral Nemo ile Qwen3.5-9B'de 8K/32K/64K/128K ön-doldurma, üretim ve bellek ölçümü yap. Sonra aynı Türkçe chat, belge çıkarımı ve talimat izleme setinde kör insan değerlendirmesi ekle. İlk deneyde batch=1, BF16 KV; ardından 4-bit ağırlık + BF16 KV, gerekiyorsa KV offload. 128K başarımı ve kalite ayrı ayrı raporlansın. Parametre sayısı, yayıncı bağlam limiti veya kayıp tek başına kalite kararı değildir.
