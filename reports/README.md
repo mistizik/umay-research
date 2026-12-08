@@ -1,5 +1,9 @@
 # Ön inceleme sonuçları
 
+## Uzun bağlam ve 8 GiB model adayları — 8 Aralık 2026
+
+Mistral Nemo 12B'nin BF16 KV önbelleği 128K'da yaklaşık 20 GiB tutarken, Qwen3.5-9B'nin hibrit lineer/tam-attention mimarisi için kaba tahmin yaklaşık 4 GiB'dir. Qwen3.5 Türkçe kalite testinden geçmedi ve tam modelin 8 GiB'ye sığdığı doğrulanmadı; karşılaştırma ve bellek hesabı [araştırma notunda](long-context-model-candidates-20261208.md).
+
 ## BellaTurca büyük korpus kaynak manifesti — 7 Aralık 2026
 
 Hugging Face API'sindeki sabit beş alt-depo toplam 344 dosya ve 262,345 GB bildiriyor; ana koleksiyon deposu aynı verilerin bir kısmını kopyaladığı için ayrıca eklenmedi. Kartın 246,5 GB iddiası ile güncel manifest toplamı arasındaki fark açıkta. CC BY-SA 4.0 kart etiketi, upstream kaynak izinleri, mahremiyet, kalite veya Umay ağırlıklarının dağıtım koşulları için onay sayılmıyor. [Makinece okunur tarama](bellaturca-source-screen-20261207.json); indirme ve eğitim onayı verilmedi.
