@@ -1,6 +1,6 @@
 # Umay için eğitim stratejisi
 
-Araştırma özeti — 7 Aralık 2026
+Araştırma özeti — 8 Aralık 2026
 
 ## Karar özeti
 
@@ -20,13 +20,15 @@ Umay 1.0'ı sıfırdan 12B model olarak eğitmek yerine, izinleri ve Türkçe ba
 | [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | Apache-2.0; 9B dil modeli; 262k native; hibrit Gated DeltaNet/Gated Attention. | 12B hedefinden küçük. Resmî Transformers belgeleri bunu dense ailede, MoE varyantlarını ayrı gösteriyor. Model kartındaki çok dilli sonuçlar toplu ölçümlerdir, Türkçe özel sonucu değildir. Kaggle'da temel model, Transformers 5.24/bitsandbytes 0.50.2 ile 4-bit dönüşüm sırasında 7,14 GiB süreç sınırını aşıp yüklenemedi; henüz LoRA veya eğitim adımı yok. |
 | [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) | Apache-2.0; 35B toplam, yaklaşık 3B aktif; 256 uzman, token başına 8 yönlendirilen + 1 ortak uzman; 262k native. | Kullanıcının uzman fikrine doğrudan örnek, fakat 8 GB hedefe uygun değil: 4-bit ağırlıkların ham alt sınırı bile yaklaşık 17,5 GB (16,3 GiB), ölçekler/metadata ve aktivasyonlar hariç. Uzman seyrekliği hesaplanan parametre sayısını düşürür; tüm uzman ağırlıklarının saklanması/yüklenmesi ihtiyacını ortadan kaldırmaz. CPU offload ile 8 GB'da kullanım ve eğitim performansı denenmedi. Router yardımcı kaybı için fine-tune sırasında `output_router_logits=True` gereksinimi var. |
 
-### Uzun bağlam için yeni aday: Qwen3.5-9B — 7 Aralık 2026
+### Uzun bağlam için yeni aday: Qwen3.5-9B — 8 Aralık 2026
 
 Güncel [resmî kart](https://huggingface.co/Qwen/Qwen3.5-9B) Qwen3.5-9B'yi 9B parametreli, 262.144 native context'li, görüntü kodlayıcısı olan hibrit bir model olarak tanımlıyor: 32 katman, her dört katmanda üç Gated DeltaNet bloğu ve bir Gated Attention bloğu; dikkat katmanlarında 4 KV başlığı ve 256 boyutlu başlık kullanıyor. Kart ayrıca 201 dil/diyalekt desteği ve çok dilli toplu benchmarklar bildiriyor; bu, Türkçe özel başarım veya 8 GB çalışma garantisi değildir.
 
 Yalnızca klasik dikkat katmanlarının BF16 K/V önbelleğini hesaplarsak, 8 dikkat katmanı × 4 KV başlığı × 256 boyut × K/V × 2 bayt × 128k token ≈ **4 GiB**; 256k'da yaklaşık **8 GiB** eder. Bu mimari bilgiden türetilmiş alt bileşen hesabıdır; DeltaNet durumları, görüntü kodlayıcı, model ağırlıkları, geçici tensörler, CUDA/çalıştırma alanı ve bellek parçalanması dahil değildir. Dolayısıyla hibrit katmanlar Mistral NeMo'nun 40 tam dikkat katmanına kıyasla uzun bağlam belleği için umut verici olsa da 9B modelin 8 GB kartta 128k çalışacağı veya QLoRA ile eğitileceği sonucu çıkmaz. KV quantization/offload ya da framework optimizasyonları ayrıca uygulanıp ölçülmelidir.
 
 Bu nedenle Qwen3.5-9B'yi 12B Mistral NeMo'ya karşı **aday** olarak tutalım; fakat ilk Kaggle 8-GB-eşdeğer yükleme denemesi OOM ile, modelin quantization dönüşümü sırasında durdu. Ölçümde T4'ün 14,56 GiB belleğine 7,14 GiB PyTorch allocator sınırı koyuldu; yaklaşık 7,23 GiB toplam GPU kullanımı sırasında ek 24 MiB istek başarısız oldu. Bu, bu model/yükleme yolunun 8 GB hedefte uygun olmadığını gösteren negatif bulgudur; gerçek RTX 4060 ölçümü, iki GPU'ya dağıtım veya CPU offload testi değildir. Modelin gerçek Türkçe başarımı hakkında da sonuç vermez. Vendor benchmarkları ve native context etiketi bu kontrollü karşılaştırmanın yerini tutmaz. [Deney raporu](reports/kaggle-qwen35-9b-qlora-8gicap-20261207.json).
+
+Kalite için ayrı bir uyarı: Unsloth'un güncel [Qwen3.5 ince ayar kılavuzu](https://unsloth.ai/docs/models/qwen3.5/fine-tune) 4-bit QLoRA'yı alışılmadık ölçüde yüksek quantization farkları nedeniyle önermiyor; bu üretici tavsiyesidir, Umay üzerinde bağımsız bir kalite ölçümü değildir. Dolayısıyla 9B'yi yükleme yolunu değiştirerek sığdırmak tek başına seçim gerekçesi olmaz. Yüksek VRAM'de BF16 LoRA eğitip daha sonra dağıtım için Q4'e quantize etme seçeneğini, doğrudan 4-bit QLoRA ile aynı sabit Türkçe/İngilizce held-out testinde kıyaslamak gerekir. 4B QLoRA'nın tek sentetik kısa adımda sığması da kalite kaybı olmadığını göstermez.
 
 Bu yayımlanmış kart özellikleri Umay için performans kanıtı değildir. Adayları aynı Türkçe/İngilizce gizli belge ve muhakeme testinde, lisansları ve tokenizerları korunarak ölç; karar için yalnızca yayımlanmış genel benchmarklara dayanma. 8 GB hedef cihazda 12B ağırlık ve 128k KV/aktivasyon alanının birlikte sığacağı henüz kanıtlanmış değil.
 
