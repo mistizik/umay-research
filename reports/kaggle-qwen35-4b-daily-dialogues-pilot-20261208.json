@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-08",
+  "status": "bounded_sft_pilot_completed",
+  "trainer_commit": "32078f9cb4da0e2700a3012a48ca047f5f4f0538",
+  "model": "Qwen/Qwen3.5-4B-Base",
+  "model_revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+  "dataset": "3nesdeniz/turkish-daily-dialogues-5k",
+  "dataset_revision": "ed5f958a1e0d115c74f74e5cdde692ec80e594c0",
+  "training_data_sha256": "4f20c186d81f2f0dfc90468c6496e3d2c5afebfd0a1cbb006e5373a42ed886a7",
+  "evaluation_data_sha256": "b2c1a6c92fbb7bca6cb935b8ea48318adec15a6e07916febcffec0b04e7fcde0",
+  "runtime": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "gpu": "Tesla T4",
+  "physical_vram_gib": 14.562,
+  "allocator_cap_gib": 7.75,
+  "sequence_length_limit": 2048,
+  "lora_targets": ["q_proj", "v_proj", "in_proj_qkv", "out_proj"],
+  "train_examples_tokenized": 32,
+  "eval_examples_tokenized": 32,
+  "optimizer_steps": 4,
+  "train_loss_mean": 3.1679153442382812,
+  "eval_before": {
+    "assistant_tokens": 755,
+    "masked_token_cross_entropy": 3.1750936590283123
+  },
+  "eval_after": {
+    "assistant_tokens": 755,
+    "masked_token_cross_entropy": 3.0632465201497867
+  },
+  "peak_allocated_gib": 4.33,
+  "peak_reserved_gib": 5.4,
+  "elapsed_seconds": 85.6,
+  "session": "stopped after run; adapter remained only in ephemeral Kaggle storage and was not published",
+  "limitations": [
+    "The source is a synthetic daily-dialogue SFT candidate, not a general pretraining corpus and not approved Umay 1.0 data.",
+    "The 7.75-GiB PyTorch allocator cap was simulated on a larger Kaggle T4, not on a physical 8-GiB RTX 4060.",
+    "Four optimizer steps and same-source validation loss do not establish quality, generalization, or a usable chatbot.",
+    "The upstream CC BY 4.0 claim and generated dialogue quality still need review before public release."
+  ]
+}

@@ -34,6 +34,14 @@ Aynı 14,56 GiB T4'te PyTorch allocator 8 GiB'e sınırlandı; `Qwen/Qwen3.5-4B-
 
 Bu ölçümlerin tümü 14,56 GiB T4 üzerinde allocator sınırını simüle eder; gerçek 8 GB RTX 4060 çalıştırması değildir. 7 Aralık'taki 2.560-token koşusunda revision dinamik alınmış, 8 Aralık 128-token tam-logit koşusunda tüm tokenlar loss'a katılmıştır. Yeni 2.048-token parçalı-loss deneyi revision'ı sabitler ve padsiz sentetik metin kullanır; yine tek optimizer adımıdır. Bu sonuçlar 4B tam SFT, uzun eğitim kararlılığı/throughput'u, Türkçe kalitesi, 9–12B ya da 128k desteğini kanıtlamaz. Kaggle GPU oturumu durdurulmuştur.
 
+## Qwen3.5-4B sentetik çok turlu sohbet QLoRA pilotu — 8 Aralık 2026
+
+Kaggle T4×2 oturumunda yalnızca GPU0 kullanılarak sabit `Qwen/Qwen3.5-4B-Base` revizyonu ve `3nesdeniz/turkish-daily-dialogues-5k` sabit veri revizyonuyla 32 train, 32 eval örneği üzerinde dört optimizer adımı tamamlandı. 2.048 token üst sınırı ve 7,75 GiB PyTorch allocator sınırı kullanıldı; tek örnek ve parça-loss yolu tepe tahsis/rezervasyonda 4,33/5,40 GiB gösterdi. 755 held-out assistant token üzerindeki loss 3,1751'den 3,0632'ye düştü; koşu 85,6 saniye sürdü. [Tam sonuç](reports/kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json).
+
+Bu koşudan önce prefix eşitliği doğrulaması takılmıştı: Qwen 3.5 şablonu `<think>` bölümünü konuşmadaki son user mesajının konumuna göre geçmiş assistant mesajlarına farklı uygular. Çözüm, tam render edilmiş şablondaki assistant karakter aralıklarını tokenizer offset'leriyle eşlemek oldu; sabit 4B tokenizerla 3.950 train ve 525 eval kaydının tamamı hata vermeden kodlandı. Birim testleri, Türkçe tokenizer geçişi ve Kaggle GPU koşusu geçti.
+
+Bu sonuç yalnızca 4 adımlık sentetik sohbet SFT uygulanabilirlik kanıtıdır. 7,75 GiB sınırı 14,56 GiB T4 üzerinde simüle edildi; fiziksel 8 GiB RTX 4060 deneyi değildir. Aynı sentetik kaynaktaki kısa eval loss iyileşmesi sohbet kalitesi/genelleme, veri lisansı veya veri kalitesi onayı değildir; temel model ön-eğitimi, 12B ya da 128k eğitim değildir. Adapter yalnızca geçici Kaggle depolamasında kaldı; oturum durduruldu ve çıktı kamuya yayımlanmadı.
+
 ## 128k çıkarım için 8 GiB sınır denemesi — 7 Aralık 2026
 
 Kaggle T4 üzerinde Qwen3.5-4B-Base'ın sabitlenmiş 4-bit NF4/BF16 checkpoint'iyle, PyTorch allocator 8 GiB'e ayarlanıp sentetik 131.072-token girişte cache'li forward denendi. Tek parça prefill 2 GiB ek alan isteğinde OOM oldu; 4.096-token bloklarla prefill de 512 MiB isteğinde OOM oldu. Aynı blok boyuyla `DynamicCache(offloading=True)` kullanılması da OOM'u önlemedi (512 MiB istek, 16,79 sn); bu koşuda offload'un etkin çalıştığı ayrıca doğrulanmadı. Ayrıntılar [raporda](reports/kaggle-qwen35-4b-inference-128k-8gicap-20261207.json). Bu 14,56 GiB T4'te simüle edilmiş bir inference sınırıdır; gerçek 8 GB kart, 12B model ya da eğitim deneyi değildir. 2.560-token QLoRA adımının geçmesi 128k bağlamı doğrulamaz. Kaggle oturumu durduruldu.
