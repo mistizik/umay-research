@@ -1,5 +1,7 @@
 # Mistizik — Umay ve İye araştırması
 
+Güncel veri kümesi ve eğitim hazırlık kararı: [VERI-HAZIRLIK.md](VERI-HAZIRLIK.md).
+
 Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece) tokenizer adaylarının çalışma adlarıdır. Tokenizer/veri envanteri deneylerine ek olarak Qwen3-0.6B yapılandırılmış-belge SFT pilotu ve 12B Mistral-Nemo tabanlı kısa QLoRA pilotu yürütüldü. Genel sohbet kalite kapısı henüz doğrulanmadı; önceki 0.6B sohbet testinde adaptör temel modelden düşük kaldı. 12B adaptörü yalnızca küçük, deneysel bir pilot olup yayıma hazır veya bağımsız Umay modeli değildir. Sonuçlar [model değerlendirme planı](MODEL-EVALUASYON-PLANI.md) ve [deney günlüğünde](reports/README.md) kayıtlıdır. Ön tokenizer sonuçları [TOKENIZER-PILOT.md](TOKENIZER-PILOT.md) dosyasındadır.
 
 ## Uzun vadeli hedef
