@@ -16,6 +16,7 @@ from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model
+from pilot_artifacts import persist_archive, sha256_file
 
 
 MODEL = "Qwen/Qwen3-0.6B"
@@ -108,6 +109,8 @@ def main():
                     help="Use an already prepared train.jsonl/eval.jsonl pair and pinned manifest")
     ap.add_argument("--prepare-script", default="prepare_turkish_sft.py")
     ap.add_argument("--work-dir", default="/content/umay-pilot")
+    ap.add_argument("--persist-dir", type=Path,
+                    help="Copy the finished adapter archive here after verifying its SHA-256; directory must already exist")
     ap.add_argument("--train-limit", type=int)
     ap.add_argument("--eval-limit", type=int)
     ap.add_argument("--max-length", type=int, default=768)
@@ -117,6 +120,8 @@ def main():
         ap.error("--train-limit must be positive")
     if args.eval_limit is not None and args.eval_limit < 1:
         ap.error("--eval-limit must be positive")
+    if args.persist_dir is not None and not args.persist_dir.is_dir():
+        ap.error("--persist-dir must be an existing directory (mount persistent storage first)")
 
     work = Path(args.work_dir)
     if args.source and args.prepared_dir:
@@ -131,7 +136,7 @@ def main():
         for name in ("train.jsonl", "eval.jsonl"):
             path = prepared / name
             expected = prepared_manifest.get("outputs", {}).get(name, {}).get("sha256")
-            if not path.is_file() or not expected or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            if not path.is_file() or not expected or sha256_file(path) != expected:
                 ap.error(f"prepared data missing or hash mismatch: {name}")
         provenance = {
             "dataset": prepared_manifest.get("dataset"),
@@ -253,9 +258,13 @@ def main():
             archive.write(work / "DATASET-NOTICE.txt", "DATASET-NOTICE.txt")
         if (work / "dataset-manifest.json").is_file():
             archive.write(work / "dataset-manifest.json", "dataset-manifest.json")
-    archive_sha256 = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    archive_sha256 = sha256_file(archive_path)
     print(json.dumps({"adapter_archive": str(archive_path), "bytes": archive_path.stat().st_size,
                       "sha256": archive_sha256}, ensure_ascii=False), flush=True)
+    if args.persist_dir is not None:
+        persisted_path, persisted_sha256 = persist_archive(archive_path, args.persist_dir)
+        print(json.dumps({"persisted_archive": str(persisted_path), "sha256": persisted_sha256,
+                          "verified": persisted_sha256 == archive_sha256}, ensure_ascii=False), flush=True)
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
 
 
