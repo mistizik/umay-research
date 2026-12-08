@@ -1,10 +1,10 @@
 # Mistizik — Umay ve İye araştırması
 
-Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece) tokenizer adaylarının çalışma adlarıdır. Tokenizer ve veri envanteri deneyleri ile Qwen3-0.6B üzerinde bir SFT pilotu yürütüldü; pilot sohbet kalitesi kapısını geçmedi ve sohbet için kullanılabilir Umay modeli yok. Ön sonuçlar [TOKENIZER-PILOT.md](TOKENIZER-PILOT.md), model değerlendirme kapıları [MODEL-EVALUASYON-PLANI.md](MODEL-EVALUASYON-PLANI.md) dosyasındadır. Ayrıntılar için ARASTIRMA.md dosyasına bakın.
+Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece) tokenizer adaylarının çalışma adlarıdır. Tokenizer/veri envanteri deneylerine ek olarak Qwen3-0.6B yapılandırılmış-belge SFT pilotu ve 12B Mistral-Nemo tabanlı kısa QLoRA pilotu yürütüldü. İkisi de genel sohbet kalite kapısını geçmedi; 12B adaptörü yalnızca küçük, deneysel bir pilot olup yayıma hazır veya bağımsız Umay modeli değildir. Sonuçlar [model değerlendirme planı](MODEL-EVALUASYON-PLANI.md) ve [deney günlüğünde](reports/README.md) kayıtlıdır. Ön tokenizer sonuçları [TOKENIZER-PILOT.md](TOKENIZER-PILOT.md) dosyasındadır.
 
 ## Uzun vadeli hedef
 
-Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan kaynak kodu erişilebilir araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. İlk sohbet edilebilir Umay için 9–12B parametre hedefleniyor; [GPU sınırı](GPU-ORTAMI.md) ve [katman tekrarı araştırması](KATMAN-TEKRARI.md) bu kararın henüz doğrulanmadığını açıklıyor. Fatrocu ile entegrasyon araştırılacaktır. Model henüz eğitilmemiştir ve sistem gerçek muhasebe işlemlerinde doğrulanmış değildir.
+Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan denetimiyle çalışan kaynak kodu erişilebilir araçlar ve modeller geliştirmeyi hedefler. Belge verileri yerel kalır. İlk sohbet edilebilir Umay için 9–12B parametre hedefleniyor; [GPU sınırı](GPU-ORTAMI.md) ve [katman tekrarı araştırması](KATMAN-TEKRARI.md) bu kararın henüz doğrulanmadığını açıklıyor. Fatrocu ile entegrasyon araştırılacaktır. Umay 1.0 henüz eğitilmemiştir: deneysel LoRA/QLoRA adaptörleri bu hedef modeli, kendi tokenizer'ını veya gerçek muhasebe performansını doğrulamaz.
 
 ## Bu deponun kapsamı
 
