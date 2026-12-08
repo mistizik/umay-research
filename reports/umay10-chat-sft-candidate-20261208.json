@@ -1,0 +1,139 @@
+{
+  "status": "quarantined_chat_sft_candidate_not_human_or_rights_approved",
+  "target": "Umay 1.0 concise Turkish/English chat SFT; coding/tool-use excluded",
+  "source_revisions": {
+    "cisimcik/turkish-chat-max-25k": "7cf29049fd24970df3a32fb19a49eedd937128b9",
+    "3nesdeniz/turkish-daily-dialogues-5k": "ed5f958a1e0d115c74f74e5cdde692ec80e594c0",
+    "OpenAssistant/oasst1": "fdf72ae0827c1cda404aff25b6603abec9e3399b"
+  },
+  "licenses_declared_upstream": {
+    "cisimcik/turkish-chat-max-25k": "Apache-2.0",
+    "3nesdeniz/turkish-daily-dialogues-5k": "CC BY 4.0",
+    "OpenAssistant/oasst1": "Apache-2.0"
+  },
+  "split_policy": "Turkish Chat Max grouped by topic hash 80/10/10; OASST1 by message_tree_id hash 80/10/10; Daily Dialogues original train/validation/test; exact cross-split conversation collisions removed.",
+  "system_prompts": {
+    "tr": "Sen Umay'sın; Türkçe ve İngilizce sohbet eden bir yapay zekâ yardımcısısın. Kullanıcının kullandığı dilde cevap ver. Doğal, açık ve konuya uygun konuş; istenmedikçe gereksiz uzatma. Bilmediğin veya emin olmadığın bilgiyi uydurma; belirsizliği dürüstçe belirt. İstek belirsizse kısa bir açıklayıcı soru sor.",
+    "en": "You are Umay, a Turkish-English conversational assistant. Reply in the user's language. Be natural, clear, and concise unless detail is requested. Do not invent facts when you do not know or are unsure; state uncertainty honestly. Ask a brief clarifying question when the request is ambiguous."
+  },
+  "filter_and_provenance_audit": {
+    "chatmax_filter_counts": {
+      "candidate:casual_conversation": 547,
+      "candidate:creative_writing": 275,
+      "candidate:grammatical_error_correction": 454,
+      "candidate:instruction_following": 305,
+      "candidate:machine_translation": 686,
+      "candidate:open_qa": 383,
+      "candidate:planning": 67,
+      "candidate:summarization": 453,
+      "candidate_rows": 3170,
+      "contact_reasoning_or_invalid_chat": 1,
+      "not_turkish_prompt": 290,
+      "reasoning_or_tool": 8194,
+      "sensitive_topic": 53,
+      "source_rows": 11708
+    },
+    "oasst_filter_counts": {
+      "candidate_rows": 3350,
+      "contact_or_invalid_reject": 9,
+      "english_prompt_trees": 3670,
+      "no_rank0_reviewed_reply": 17,
+      "safety_label_reject": 294
+    },
+    "raw_candidate_rows_before_cross_source_dedup": 11520,
+    "exact_duplicate_rows_removed": 0,
+    "cross_split_exact_collision_groups_removed": 0,
+    "source_hashes_sha256": {
+      "turkish_chat_max": {
+        "casual_conversation": "2da4ad1013f52e5cb96a932edb42412f1f7619da366e86a28d8944f23c72b191",
+        "creative_writing": "e61350efbeccac4360567140e96558592c449e93dfd7b5dcc9db02f764ee411b",
+        "grammatical_error_correction": "d5691af15f44bb18e2b106a1978dbd2ce461572eb458724c38af1eecb82a9c46",
+        "instruction_following": "a767a17b19cb72c9cf99bd5a80f26bf574edef55c91ae30f6b645b47eb0dc4a9",
+        "machine_translation": "4d882ae68d82a341972bda9b266bd3a9085c87a2bbc3bffa8bf9d5f5b1d5015e",
+        "open_qa": "dccb980a67f12833a96c9642767fa075a4a9f598485caa52b93569994831708f",
+        "planning": "a07e4ee8ffec05e10f3008c794e7ba7553c0e14567403923a3d8d1f119819529",
+        "summarization": "836ca4a772f0c67347cb87c55ab3f2c38e22395f4bb6f2106aeac92058872942",
+        "README_en.md": "3b3b31fb3a83d7d46a79971a29d9f342ec7aab5d7228e5f2db8f13ba50a23ab8",
+        "README.md": "2e210b585cd19df702cf9196be87154a8c306599e4c3d203c04356c4b57f334d",
+        "LICENSE": "fa4151a8cca507e9ff741cf9f1ccbcd297395f52f3807db3ce4c1ac5e3ad1573",
+        "release_report.json": "37808dfd45554847f44bbe2f633ea355f006f6fa8cbe8f08da11634f0666ee90"
+      },
+      "turkish_daily_dialogues": {
+        "README.md": "50f287d98db64077372932982d9c227af840e853ede40b59998724244343be3f",
+        "LICENSE": "dcbe9d3097e6133b741c26c33f23cd6ad8a38cedf57988b33e7b3898e7bf7727",
+        "SHA256SUMS": "8db1ebc8b5eb270c3bb326453710d716c175fc66ff7a0f271b534416c47935ce",
+        "data/train.jsonl": "4e11cb6e311b355235a8b3174ecc3c6569d48e32f487bb199853035b7389047f",
+        "data/validation.jsonl": "3fbab155a66359f9bb32278cd0e638d5bea37a274ed06a1c24a4220c7bba5962",
+        "data/test.jsonl": "d3907c86283d894e45220501b6848e7cd0befc7a711fe62cbe8cad8533495ad2",
+        "prepared/train.jsonl": "4f20c186d81f2f0dfc90468c6496e3d2c5afebfd0a1cbb006e5373a42ed886a7",
+        "prepared/eval.jsonl": "b2c1a6c92fbb7bca6cb935b8ea48318adec15a6e07916febcffec0b04e7fcde0",
+        "prepared/test.jsonl": "d335ab993f6d284ef16090342c2e8aaff3f198efb59c943439df7de1dcb1173d"
+      },
+      "openassistant_oasst1": {
+        "2023-04-12_oasst_ready.trees.jsonl.gz": "2a9a8fd343e9b28e04a895a669d3253f82d93e9c174d440199ae19d5fafbdff7",
+        "README.md": "68483ac2fcc2f3f7779f453352363827678070ef35b6d746ccb2ca6958540fff",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      }
+    }
+  },
+  "split_counts_by_language_and_source": {
+    "train": {
+      "en:openassistant_oasst1": 2657,
+      "tr:turkish_chat_max:casual_conversation": 416,
+      "tr:turkish_chat_max:creative_writing": 211,
+      "tr:turkish_chat_max:grammatical_error_correction": 358,
+      "tr:turkish_chat_max:instruction_following": 242,
+      "tr:turkish_chat_max:machine_translation": 534,
+      "tr:turkish_chat_max:open_qa": 305,
+      "tr:turkish_chat_max:planning": 54,
+      "tr:turkish_chat_max:summarization": 347,
+      "tr:turkish_daily_dialogues": 3950
+    },
+    "validation": {
+      "en:openassistant_oasst1": 373,
+      "tr:turkish_chat_max:casual_conversation": 63,
+      "tr:turkish_chat_max:creative_writing": 38,
+      "tr:turkish_chat_max:grammatical_error_correction": 63,
+      "tr:turkish_chat_max:instruction_following": 34,
+      "tr:turkish_chat_max:machine_translation": 70,
+      "tr:turkish_chat_max:open_qa": 42,
+      "tr:turkish_chat_max:planning": 5,
+      "tr:turkish_chat_max:summarization": 62,
+      "tr:turkish_daily_dialogues": 525
+    },
+    "test": {
+      "en:openassistant_oasst1": 320,
+      "tr:turkish_chat_max:casual_conversation": 68,
+      "tr:turkish_chat_max:creative_writing": 26,
+      "tr:turkish_chat_max:grammatical_error_correction": 33,
+      "tr:turkish_chat_max:instruction_following": 29,
+      "tr:turkish_chat_max:machine_translation": 82,
+      "tr:turkish_chat_max:open_qa": 36,
+      "tr:turkish_chat_max:planning": 8,
+      "tr:turkish_chat_max:summarization": 44,
+      "tr:turkish_daily_dialogues": 525
+    }
+  },
+  "outputs": {
+    "train.jsonl": {
+      "rows": 9074,
+      "sha256": "f83feee4300dae8b799210961320aec39328f97ec267d7ac57b4f15df9d38574"
+    },
+    "validation.jsonl": {
+      "rows": 1275,
+      "sha256": "50485bdf1c7b20642a6f90b6de3df70b4c17e5bb0d4416bf3add7ab6fc7ae440"
+    },
+    "test.jsonl": {
+      "rows": 1171,
+      "sha256": "a954f1e8dd9612cb8c028f072aa79d95882be79d8d6ab54752db014d32468a63"
+    }
+  },
+  "limitations": [
+    "All Turkish Chat Max and Turkish Daily Dialogues samples are publisher-described synthetic data; no human quality review is implied.",
+    "OASST1 is 2023 English-only here; one top-ranked reviewed first-turn response per tree is used, not full multi-turn paths.",
+    "Topic-keyword and contact-pattern screening is incomplete and can produce false positives/negatives; no privacy clearance is implied.",
+    "The Turkish Chat Max source has only one published train split; hash-grouped validation/test are derived holdouts, not publisher-held-out or blind evaluation sets.",
+    "Source licenses/attributions must accompany redistribution; this candidate is internal quarantine and must not be treated as release-approved.",
+    "No tokenizer/model evaluation or human preference test is included in this preparation step."
+  ]
+}

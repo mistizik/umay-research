@@ -1,5 +1,9 @@
 # Ön inceleme sonuçları
 
+## Umay 1.0 için Türkçe-İngilizce sohbet SFT adayı hazırlandı
+
+11.520 satır (9.074 train / 1.275 validation / 1.171 test) üç sabit kaynak ve dil başına tek sistem istemiyle hazırlandı. Türkçe sentetik iki kaynağa, İngilizce ise yalnız incelenmiş OASST1 ilk yanıt çiftlerine dayanıyor. Bu bir pilot adayıdır; insan kalite incelemesi, hak/atıf onayı ve kör dış değerlendirme yoktur. [Kapsam ve tekrar komutu](umay10-chat-sft-candidate-20261208.md), [kaynak/output hash manifesti](umay10-chat-sft-candidate-20261208.json).
+
 ## OpenAssistant OASST1 Türkçe kapsamı — iki dilli kullanım için yetersiz
 
 Sabit hazır dışa aktarımda 41.305 İngilizce mesaj ve yalnızca 37 Türkçe mesaj/9 konuşma ağacı var. Hub kartında Türkçe listelense de bu revizyon Türkçe SFT ihtiyacını karşılamıyor. [Denetim ve tekrar komutu](oasst1-language-coverage-fdf72ae.md), [toplu sayımlar](oasst1-language-coverage-fdf72ae.json).

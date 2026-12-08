@@ -17,7 +17,9 @@
 
 Sabit `f4c0ebe5e145939b5ba7d21b36f9548bab98b272` dosyasında 15.499 satır var; karttaki bileşen sayılarının toplamı 12.495 ve kaynak dağılımı yerel dosyayla uyuşmuyor. `<think>`, tool ve system içeriği olan alt kümeler Umay 1.0'ın basit sohbet hedefi için uygun değil. `No Robots` bileşeni CC BY-NC; Türkçe upstream bu denetimde 401 döndürdü; SmolTalk lisans zinciri bağımsız doğrulanmadı. Bu aday eğitime onaylanmadı. [Denetim](reports/akisame-sft-audit-f4c0ebe5.md), [makine raporu](reports/akisame-sft-audit-f4c0ebe5.json).
 
-**Umay 1.0 için iki dilli, yayıma uygun sohbet eğitim kümesi hâlâ hazır değil.** Mevcut Türkçe günlük diyalog kümesi sentetik ve tek dillidir; Akisame kaynağı hak/kalite kapılarından geçmemiştir.
+**Umay 1.0 için ön pilotta kullanılabilecek iki dilli SFT adayı hazırlandı:** 11.520 satır (9.074 train / 1.275 validation / 1.171 test), Türkçe ve İngilizce sistem istemleriyle. 3.170 Türkçe örnek Turkish Chat Max'ten, 5.000 sentetik Türkçe günlük diyalogdan, 3.350 İngilizce ilk yanıt örneği OASST1'den geliyor. [Hazırlık raporu](reports/umay10-chat-sft-candidate-20261208.md), [hash manifesti](reports/umay10-chat-sft-candidate-20261208.json).
+
+Bu aday **insan kalite incelemesi, bağımsız lisans/atıf onayı veya kör dış benchmark olmadan nihai yayıma uygun sayılmaz**. Türkçe kaynaklar sentetik; OASST1 İngilizce tarafında yalnız ilk tur çiftleri var. Akisame ve OASST1'in Türkçe kısmı uygun bulunmadı.
 
 OASST1'in sabit hazır dışa aktarımında 41.305 İngilizceye karşı yalnız 37 Türkçe mesaj (9 ağaç) var; iki dilli eğitim için Türkçe payı yetersiz. [Ölçüm ve tekrar komutu](reports/oasst1-language-coverage-fdf72ae.md), [toplu rapor](reports/oasst1-language-coverage-fdf72ae.json).
 

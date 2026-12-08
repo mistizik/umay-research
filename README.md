@@ -10,7 +10,7 @@ Mistizik; Türkçe belgeleri anlayan, masa başı ve muhasebe işlerinde insan d
 
 ## Bu deponun kapsamı
 
-`umay-research`, tokenizer/veri/model deneylerinin kodu, raporları, kaynakları, kararları ve sınırlamaları için araştırma günlüğüdür. Temel model ağırlıkları, eğitilmiş Umay ağırlıkları ve özel eğitim korpusları bu depoda tutulmaz. Yayımlanabilir model dosyaları, lisans ve kaynak incelemesi uygunsa ayrı bir model deposunda yayımlanır; orijinal temel modelin lisansı korunur ve bu depodaki özel lisansla değiştirilmez. Araştırma ve model aktarımı tamamlandığında sonuçlar, sürüm ve ayrı depo bağlantısı burada son kez belgelenir; ardından bu GitHub deposu arşivlenebilir. Bu aşamalar henüz tamamlanmadı.
+`umay-research`, veri kökeni, tokenizer karşılaştırması ve model değerlendirmesi için araştırma kaydıdır; sohbet/çalıştırma kodu ayrı [umay](https://github.com/mistizik/umay) deposundadır. Özel eğitim verisi, adapter ve temel model ağırlıkları Git'e konmaz. Tokenizer uygulamaları kendi deposuna ayrılana kadar bu depodaki deney kodu kaynak kabul edilir. `AGENTS.md`, raporları ve proje notlarını gerektikçe açma kuralını içerir.
 
 Veriyi yerelde parça parça hazırlayıp kalıcı kopyaları Drive'da saklama akışı [VERI-DEPOLAMA.md](VERI-DEPOLAMA.md) dosyasındadır. Büyük kaynakların tamamı depoya veya çalışma makinesine sığmıyorsa yeniden üretilebilir shard işleme kullanılır.
 
