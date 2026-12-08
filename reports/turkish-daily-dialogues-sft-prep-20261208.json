@@ -1,0 +1,266 @@
+{
+  "status": "prepared_synthetic_dialogue_sft_candidate_not_general_corpus",
+  "dataset": "3nesdeniz/turkish-daily-dialogues-5k",
+  "revision": "ed5f958a1e0d115c74f74e5cdde692ec80e594c0",
+  "dataset_license_claim": "CC BY 4.0 on pinned dataset card; preserve attribution and upstream LICENSE",
+  "task_scope": "Synthetic Turkish multi-turn daily-life dialogue SFT; not authentic conversation, factual QA, or high-stakes task training",
+  "source_sha256": {
+    "SHA256SUMS": "8db1ebc8b5eb270c3bb326453710d716c175fc66ff7a0f271b534416c47935ce",
+    "README.md": "50f287d98db64077372932982d9c227af840e853ede40b59998724244343be3f",
+    "LICENSE": "dcbe9d3097e6133b741c26c33f23cd6ad8a38cedf57988b33e7b3898e7bf7727",
+    "data/train.jsonl": "4e11cb6e311b355235a8b3174ecc3c6569d48e32f487bb199853035b7389047f",
+    "data/validation.jsonl": "3fbab155a66359f9bb32278cd0e638d5bea37a274ed06a1c24a4220c7bba5962",
+    "data/test.jsonl": "d3907c86283d894e45220501b6848e7cd0befc7a711fe62cbe8cad8533495ad2"
+  },
+  "selected": {
+    "train_rows": 3950,
+    "eval_rows": 525,
+    "test_rows": 525,
+    "train_sha256": "4f20c186d81f2f0dfc90468c6496e3d2c5afebfd0a1cbb006e5373a42ed886a7",
+    "eval_sha256": "b2c1a6c92fbb7bca6cb935b8ea48318adec15a6e07916febcffec0b04e7fcde0",
+    "test_sha256": "d335ab993f6d284ef16090342c2e8aaff3f198efb59c943439df7de1dcb1173d"
+  },
+  "outputs": {
+    "train.jsonl": {
+      "rows": 3950,
+      "sha256": "4f20c186d81f2f0dfc90468c6496e3d2c5afebfd0a1cbb006e5373a42ed886a7"
+    },
+    "eval.jsonl": {
+      "rows": 525,
+      "sha256": "b2c1a6c92fbb7bca6cb935b8ea48318adec15a6e07916febcffec0b04e7fcde0"
+    },
+    "test.jsonl": {
+      "rows": 525,
+      "sha256": "d335ab993f6d284ef16090342c2e8aaff3f198efb59c943439df7de1dcb1173d"
+    }
+  },
+  "split_audit": {
+    "train": {
+      "source_rows": 3950,
+      "prepared_rows": 3950,
+      "quarantined_pattern_rows": 0,
+      "topics": {
+        "Aile planları": 113,
+        "Bahçe ve bitki bakımı": 112,
+        "Berber ve kuaför randevusu": 113,
+        "Ev eşyası tamiri": 113,
+        "Ev işleri": 113,
+        "Evcil hayvan bakımı": 113,
+        "Evde yemek hazırlama": 113,
+        "Fatura ve ödeme takibi": 112,
+        "Giyim alışverişi": 113,
+        "Günlük resmî işlemler": 112,
+        "Günlük teknoloji desteği": 113,
+        "Günlük telefon görüşmesi": 113,
+        "Hava durumuna göre plan": 114,
+        "Hobi ve kurs": 113,
+        "Kafede buluşma": 114,
+        "Kahvaltı planı": 112,
+        "Kargo ve teslimat": 112,
+        "Komşuluk": 113,
+        "Kutlama organizasyonu": 112,
+        "Kütüphane kullanımı": 113,
+        "Market alışverişi": 113,
+        "Okul ve ders planı": 112,
+        "Otel konaklaması": 113,
+        "Park ve doğa gezisi": 113,
+        "Restoran rezervasyonu": 114,
+        "Sağlık randevusu planlama": 113,
+        "Seyahat planlama": 114,
+        "Sinema ve etkinlik planı": 113,
+        "Spor aktivitesi planlama": 113,
+        "Taksi yolculuğu": 113,
+        "Toplu taşımayla yolculuk": 113,
+        "Uzaktan çalışma": 112,
+        "Yol tarifi sorma": 113,
+        "Çocuklarla günlük plan": 113,
+        "İş günü koordinasyonu": 112
+      },
+      "turn_counts": {
+        "4": 795,
+        "6": 1576,
+        "8": 1579
+      },
+      "formality": {
+        "formal": 336,
+        "informal": 1357,
+        "polite": 2257
+      }
+    },
+    "validation": {
+      "source_rows": 525,
+      "prepared_rows": 525,
+      "quarantined_pattern_rows": 0,
+      "topics": {
+        "Aile planları": 15,
+        "Bahçe ve bitki bakımı": 15,
+        "Berber ve kuaför randevusu": 15,
+        "Ev eşyası tamiri": 15,
+        "Ev işleri": 16,
+        "Evcil hayvan bakımı": 15,
+        "Evde yemek hazırlama": 15,
+        "Fatura ve ödeme takibi": 16,
+        "Giyim alışverişi": 15,
+        "Günlük resmî işlemler": 15,
+        "Günlük teknoloji desteği": 15,
+        "Günlük telefon görüşmesi": 15,
+        "Hava durumuna göre plan": 15,
+        "Hobi ve kurs": 15,
+        "Kafede buluşma": 15,
+        "Kahvaltı planı": 15,
+        "Kargo ve teslimat": 15,
+        "Komşuluk": 15,
+        "Kutlama organizasyonu": 16,
+        "Kütüphane kullanımı": 14,
+        "Market alışverişi": 15,
+        "Okul ve ders planı": 15,
+        "Otel konaklaması": 15,
+        "Park ve doğa gezisi": 15,
+        "Restoran rezervasyonu": 14,
+        "Sağlık randevusu planlama": 15,
+        "Seyahat planlama": 14,
+        "Sinema ve etkinlik planı": 15,
+        "Spor aktivitesi planlama": 15,
+        "Taksi yolculuğu": 15,
+        "Toplu taşımayla yolculuk": 15,
+        "Uzaktan çalışma": 15,
+        "Yol tarifi sorma": 15,
+        "Çocuklarla günlük plan": 14,
+        "İş günü koordinasyonu": 16
+      },
+      "turn_counts": {
+        "4": 102,
+        "6": 212,
+        "8": 211
+      },
+      "formality": {
+        "formal": 46,
+        "informal": 181,
+        "polite": 298
+      }
+    },
+    "test": {
+      "source_rows": 525,
+      "prepared_rows": 525,
+      "quarantined_pattern_rows": 0,
+      "topics": {
+        "Aile planları": 15,
+        "Bahçe ve bitki bakımı": 15,
+        "Berber ve kuaför randevusu": 15,
+        "Ev eşyası tamiri": 15,
+        "Ev işleri": 14,
+        "Evcil hayvan bakımı": 15,
+        "Evde yemek hazırlama": 15,
+        "Fatura ve ödeme takibi": 15,
+        "Giyim alışverişi": 15,
+        "Günlük resmî işlemler": 15,
+        "Günlük teknoloji desteği": 15,
+        "Günlük telefon görüşmesi": 14,
+        "Hava durumuna göre plan": 14,
+        "Hobi ve kurs": 15,
+        "Kafede buluşma": 14,
+        "Kahvaltı planı": 15,
+        "Kargo ve teslimat": 16,
+        "Komşuluk": 15,
+        "Kutlama organizasyonu": 15,
+        "Kütüphane kullanımı": 16,
+        "Market alışverişi": 15,
+        "Okul ve ders planı": 16,
+        "Otel konaklaması": 15,
+        "Park ve doğa gezisi": 15,
+        "Restoran rezervasyonu": 15,
+        "Sağlık randevusu planlama": 15,
+        "Seyahat planlama": 15,
+        "Sinema ve etkinlik planı": 15,
+        "Spor aktivitesi planlama": 15,
+        "Taksi yolculuğu": 15,
+        "Toplu taşımayla yolculuk": 15,
+        "Uzaktan çalışma": 16,
+        "Yol tarifi sorma": 15,
+        "Çocuklarla günlük plan": 15,
+        "İş günü koordinasyonu": 15
+      },
+      "turn_counts": {
+        "4": 103,
+        "6": 212,
+        "8": 210
+      },
+      "formality": {
+        "formal": 46,
+        "informal": 176,
+        "polite": 303
+      }
+    }
+  },
+  "privacy_pattern_rows_by_split": {
+    "email": {
+      "train": 0,
+      "validation": 0,
+      "test": 0
+    },
+    "tr_mobile": {
+      "train": 0,
+      "validation": 0,
+      "test": 0
+    },
+    "11_digit_id_pattern": {
+      "train": 0,
+      "validation": 0,
+      "test": 0
+    }
+  },
+  "cross_split_exact_dialogue_overlap": 0,
+  "cross_split_scenario_family_overlap": 0,
+  "topic_scenario_family_counts": {
+    "Aile planları": 38,
+    "Bahçe ve bitki bakımı": 38,
+    "Berber ve kuaför randevusu": 38,
+    "Ev eşyası tamiri": 38,
+    "Ev işleri": 38,
+    "Evcil hayvan bakımı": 38,
+    "Evde yemek hazırlama": 38,
+    "Fatura ve ödeme takibi": 38,
+    "Giyim alışverişi": 38,
+    "Günlük resmî işlemler": 38,
+    "Günlük teknoloji desteği": 38,
+    "Günlük telefon görüşmesi": 38,
+    "Hava durumuna göre plan": 38,
+    "Hobi ve kurs": 38,
+    "Kafede buluşma": 38,
+    "Kahvaltı planı": 38,
+    "Kargo ve teslimat": 38,
+    "Komşuluk": 38,
+    "Kutlama organizasyonu": 38,
+    "Kütüphane kullanımı": 38,
+    "Market alışverişi": 38,
+    "Okul ve ders planı": 38,
+    "Otel konaklaması": 38,
+    "Park ve doğa gezisi": 38,
+    "Restoran rezervasyonu": 38,
+    "Sağlık randevusu planlama": 38,
+    "Seyahat planlama": 38,
+    "Sinema ve etkinlik planı": 38,
+    "Spor aktivitesi planlama": 38,
+    "Taksi yolculuğu": 38,
+    "Toplu taşımayla yolculuk": 38,
+    "Uzaktan çalışma": 38,
+    "Yol tarifi sorma": 38,
+    "Çocuklarla günlük plan": 38,
+    "İş günü koordinasyonu": 38
+  },
+  "assistant_message_characters": {
+    "min": 18,
+    "median": 38.0,
+    "p95": 51,
+    "max": 73
+  },
+  "limitations": [
+    "All dialogue is synthetic and the scenario library was AI-assisted; fluency and naturalness need human review.",
+    "The user/assistant role names label alternating speakers and do not establish assistant correctness, preference, or persona.",
+    "Basic email/mobile/TCKN-pattern checks are incomplete and are not privacy clearance.",
+    "This small daily-life dialogue candidate is not broad Turkish pretraining, public-service expertise, or a standalone Umay model.",
+    "Use the upstream train split for training, validation for development, and test only once for final held-out evaluation.",
+    "The CC BY 4.0 statement is publisher-declared; preserve attribution and notices and review rights before public release."
+  ],
+  "attribution": "Turkish Daily Dialogues 5K, by Enes Deniz, version 1.0.0. Dataset card declares CC BY 4.0. Source: https://huggingface.co/datasets/3nesdeniz/turkish-daily-dialogues-5k at revision ed5f958a1e0d115c74f74e5cdde692ec80e594c0. Attribution and the upstream LICENSE/README must accompany any redistribution. Synthetic AI-assisted scenarios; dialogue roles are generic alternating speakers, not correctness or preference labels."
+}

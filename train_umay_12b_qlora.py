@@ -47,19 +47,39 @@ def encode_pair(prompt, full, max_length):
     return ids, labels
 
 
+def encode_conversation(messages, tokenizer, max_length):
+    """Train only on assistant turns while preserving all prior dialogue context."""
+    full = token_ids(tokenizer.apply_chat_template(
+        messages, tokenize=True, add_generation_prompt=False
+    ))
+    labels = [-100] * len(full)
+    for index, message in enumerate(messages):
+        if message.get("role") != "assistant":
+            continue
+        prompt = token_ids(tokenizer.apply_chat_template(
+            messages[:index], tokenize=True, add_generation_prompt=True
+        ))
+        through_turn = token_ids(tokenizer.apply_chat_template(
+            messages[:index + 1], tokenize=True, add_generation_prompt=False
+        ))
+        if through_turn[:len(prompt)] != prompt:
+            raise ValueError("chat template changed between conversation turns")
+        if full[:len(through_turn)] != through_turn:
+            raise ValueError("chat template changed when appending later turns")
+        labels[len(prompt):len(through_turn)] = full[len(prompt):len(through_turn)]
+    ids, labels = full[:max_length], labels[:max_length]
+    if not any(label != -100 for label in labels):
+        return None
+    return ids, labels
+
+
 def encode_rows(rows, tokenizer, max_length):
     import torch
 
     encoded = []
     for row in rows:
         messages = row["messages"]
-        prompt = tokenizer.apply_chat_template(
-            messages[:1], tokenize=True, add_generation_prompt=True
-        )
-        full = tokenizer.apply_chat_template(
-            messages, tokenize=True, add_generation_prompt=False
-        )
-        example = encode_pair(prompt, full, max_length)
+        example = encode_conversation(messages, tokenizer, max_length)
         if example is not None:
             encoded.append(tuple(torch.tensor(part, dtype=torch.long) for part in example))
     if not encoded:
@@ -141,6 +161,9 @@ def main():
     elif manifest.get("dataset") == "Uunan/turkish-knowledge-sft":
         selected = manifest["selected"]
         dataset_license = manifest["publisher_license"]
+    elif manifest.get("dataset") == "3nesdeniz/turkish-daily-dialogues-5k":
+        selected = manifest["selected"]
+        dataset_license = manifest["dataset_license_claim"]
     else:
         parser.error("prepared data is not a recognized, pinned Turkish SFT candidate")
     for path, key in ((train_path, "train_sha256"), (eval_path, "eval_sha256")):

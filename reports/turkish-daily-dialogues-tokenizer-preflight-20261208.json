@@ -1,0 +1,54 @@
+{
+  "dataset": "3nesdeniz/turkish-daily-dialogues-5k",
+  "dataset_revision": "ed5f958a1e0d115c74f74e5cdde692ec80e594c0",
+  "tokenizer_model": "unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit",
+  "tokenizer_revision": "a8e82a934394c6858f5ee545fa55e1e8cc67065f",
+  "transformers_version": "5.17.0",
+  "tokenizers_version": "0.23.2",
+  "max_length": 2048,
+  "masking": "only assistant message bodies and their end-of-turn tokens contribute to loss",
+  "splits": {
+    "train": {
+      "rows": 3950,
+      "prepared_sha256": "4f20c186d81f2f0dfc90468c6496e3d2c5afebfd0a1cbb006e5373a42ed886a7",
+      "encoded_rows": 3950,
+      "assistant_turns": 12634,
+      "assistant_target_tokens": 179666,
+      "input_tokens": {
+        "min": 50,
+        "median": 110.0,
+        "p95": 146,
+        "max": 164
+      },
+      "at_or_over_max_length": 0
+    },
+    "eval": {
+      "rows": 525,
+      "prepared_sha256": "b2c1a6c92fbb7bca6cb935b8ea48318adec15a6e07916febcffec0b04e7fcde0",
+      "encoded_rows": 525,
+      "assistant_turns": 1684,
+      "assistant_target_tokens": 24242,
+      "input_tokens": {
+        "min": 56,
+        "median": 112,
+        "p95": 147,
+        "max": 158
+      },
+      "at_or_over_max_length": 0
+    },
+    "test": {
+      "rows": 525,
+      "prepared_sha256": "d335ab993f6d284ef16090342c2e8aaff3f198efb59c943439df7de1dcb1173d",
+      "encoded_rows": 525,
+      "assistant_turns": 1682,
+      "assistant_target_tokens": 23801,
+      "input_tokens": {
+        "min": 52,
+        "median": 110,
+        "p95": 145,
+        "max": 155
+      },
+      "at_or_over_max_length": 0
+    }
+  }
+}
