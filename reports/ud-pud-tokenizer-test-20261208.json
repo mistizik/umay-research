@@ -1,0 +1,339 @@
+{
+  "purpose": "One-time independent-source tokenizer efficiency and orthographic segmentation diagnostic; no tokenizer selected or tuned from this test.",
+  "source": {
+    "repository": "UniversalDependencies/UD_Turkish-PUD",
+    "url": "https://github.com/UniversalDependencies/UD_Turkish-PUD",
+    "revision": "48492f6c7234c8b6bf31e10549b048cd5909a151",
+    "license_claim": "CC BY-SA 3.0",
+    "split": "test; the full treebank is designated as test in its source",
+    "file": "tr_pud-ud-test.conllu",
+    "sha256": "5d749f37ebb74ad623fcf7aefca9592f2ce54182e819ff59072fd4d9c5bc1e8b",
+    "sentences": 1000,
+    "raw_text_in_report": false
+  },
+  "candidate_data": {
+    "vocabulary_sizes": {
+      "bpe": 8000,
+      "wordpiece": 8000,
+      "unigram": 8000,
+      "sentencepiece_unigram": 8000
+    },
+    "tokenizer_sha256": {
+      "bpe": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "wordpiece": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "unigram": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e"
+    },
+    "sentencepiece_model_sha256": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7",
+    "exact_normalized_sentence_overlap_with_candidate_corpora": {
+      "corpus-20261206T192736Z:train": 0,
+      "corpus-20261206T192736Z:validation": 0,
+      "corpus-20261206T192736Z:test": 0,
+      "corpus-20261206T094310Z:train": 0,
+      "corpus-20261206T094310Z:validation": 0,
+      "corpus-20261206T094310Z:test": 0
+    }
+  },
+  "versions": {
+    "python": "3.14.8",
+    "tokenizers": "0.23.2",
+    "sentencepiece": "0.2.1"
+  },
+  "script_sha256": "575e8d65c8084c8ed3a43ebe516a7c3f333efc1cb389e07f02c7113e6450069c",
+  "helper_sha256": "49da71f1791405f8d16ea592038de346c3497aa9eb38270f29b0440ee9c62682",
+  "method": "The same annotated # text sentence is encoded and decoded once by each tokenizer. Orthographic words are encoded separately, including multiword-token surface forms; feature-count buckets union UD FEATS labels across component rows. Paired sentence bootstrap uses 2,000 sentence resamples. Feature labels are not gold morpheme boundaries.",
+  "results": {
+    "bpe": {
+      "tokenizer_sha256": "e8d1c544a33798a8585ea906d52cf03d4b45a9fcc4577ecaba964aae3968db92",
+      "metrics": {
+        "sentences": 1000,
+        "tokens": 33811,
+        "utf8_bytes": 120182,
+        "words": 16535,
+        "split_words": 12282,
+        "multiword_tokens": 346,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0,
+        "tokens_per_utf8_byte": 0.2813316470020469,
+        "tokens_per_word": 2.044814030843665,
+        "word_split_rate": 0.7427880254006652,
+        "word_tokens_p50": 2,
+        "word_tokens_p95": 5,
+        "feature_count_buckets": {
+          "0": {
+            "words": 4128,
+            "tokens": 5875,
+            "bytes": 11066,
+            "split_words": 1133,
+            "tokens_per_utf8_byte": 0.530905476233508,
+            "tokens_per_word": 1.4232073643410852,
+            "word_split_rate": 0.2744670542635659
+          },
+          "1": {
+            "words": 4201,
+            "tokens": 10829,
+            "bytes": 25367,
+            "split_words": 3723,
+            "tokens_per_utf8_byte": 0.42689320771080536,
+            "tokens_per_word": 2.5777195905736727,
+            "word_split_rate": 0.8862175672458938
+          },
+          "2": {
+            "words": 3667,
+            "tokens": 10985,
+            "bytes": 26548,
+            "split_words": 3003,
+            "tokens_per_utf8_byte": 0.4137788157299985,
+            "tokens_per_word": 2.9956367602945186,
+            "word_split_rate": 0.8189255522225253
+          },
+          "3+": {
+            "words": 4539,
+            "tokens": 14701,
+            "bytes": 43845,
+            "split_words": 4423,
+            "tokens_per_utf8_byte": 0.3352947884593454,
+            "tokens_per_word": 3.23881912315488,
+            "word_split_rate": 0.974443710068297
+          }
+        }
+      }
+    },
+    "wordpiece": {
+      "tokenizer_sha256": "e83e3a4253bb63bf517e05f7f9663aac9f4641bc17782efc4c4d8d8f80b7ec43",
+      "metrics": {
+        "sentences": 1000,
+        "tokens": 34252,
+        "utf8_bytes": 120182,
+        "words": 16535,
+        "split_words": 13743,
+        "multiword_tokens": 346,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0,
+        "tokens_per_utf8_byte": 0.28500108169276595,
+        "tokens_per_word": 2.0714847293619596,
+        "word_split_rate": 0.8311460538252192,
+        "word_tokens_p50": 3,
+        "word_tokens_p95": 5,
+        "feature_count_buckets": {
+          "0": {
+            "words": 4128,
+            "tokens": 6905,
+            "bytes": 11066,
+            "split_words": 1727,
+            "tokens_per_utf8_byte": 0.6239833724923188,
+            "tokens_per_word": 1.6727228682170543,
+            "word_split_rate": 0.4183624031007752
+          },
+          "1": {
+            "words": 4201,
+            "tokens": 11913,
+            "bytes": 25367,
+            "split_words": 3969,
+            "tokens_per_utf8_byte": 0.46962589190680804,
+            "tokens_per_word": 2.835753392049512,
+            "word_split_rate": 0.9447750535586765
+          },
+          "2": {
+            "words": 3667,
+            "tokens": 12245,
+            "bytes": 26548,
+            "split_words": 3543,
+            "tokens_per_utf8_byte": 0.46124001808045806,
+            "tokens_per_word": 3.3392418871011724,
+            "word_split_rate": 0.9661848922825198
+          },
+          "3+": {
+            "words": 4539,
+            "tokens": 16953,
+            "bytes": 43845,
+            "split_words": 4504,
+            "tokens_per_utf8_byte": 0.38665754361956894,
+            "tokens_per_word": 3.7349636483807007,
+            "word_split_rate": 0.9922890504516413
+          }
+        }
+      }
+    },
+    "unigram": {
+      "tokenizer_sha256": "e64ae509105c35efb27391693e302cbb2a013242040c1c4c918b71040783ab0e",
+      "metrics": {
+        "sentences": 1000,
+        "tokens": 35499,
+        "utf8_bytes": 120182,
+        "words": 16535,
+        "split_words": 12300,
+        "multiword_tokens": 346,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0,
+        "tokens_per_utf8_byte": 0.295377011532509,
+        "tokens_per_word": 2.1469005140610826,
+        "word_split_rate": 0.7438766253401875,
+        "word_tokens_p50": 3,
+        "word_tokens_p95": 5,
+        "feature_count_buckets": {
+          "0": {
+            "words": 4128,
+            "tokens": 6079,
+            "bytes": 11066,
+            "split_words": 1107,
+            "tokens_per_utf8_byte": 0.5493403217061269,
+            "tokens_per_word": 1.472625968992248,
+            "word_split_rate": 0.26816860465116277
+          },
+          "1": {
+            "words": 4201,
+            "tokens": 11696,
+            "bytes": 25367,
+            "split_words": 3732,
+            "tokens_per_utf8_byte": 0.4610714708085308,
+            "tokens_per_word": 2.7840990240418946,
+            "word_split_rate": 0.8883599143061176
+          },
+          "2": {
+            "words": 3667,
+            "tokens": 11833,
+            "bytes": 26548,
+            "split_words": 3021,
+            "tokens_per_utf8_byte": 0.44572095826427605,
+            "tokens_per_word": 3.2268884646850284,
+            "word_split_rate": 0.8238341968911918
+          },
+          "3+": {
+            "words": 4539,
+            "tokens": 16009,
+            "bytes": 43845,
+            "split_words": 4440,
+            "tokens_per_utf8_byte": 0.36512715246892463,
+            "tokens_per_word": 3.526988323419255,
+            "word_split_rate": 0.9781890284203569
+          }
+        }
+      }
+    },
+    "sentencepiece_unigram": {
+      "tokenizer_sha256": "1c1f4472cfc9028efce90400852aa5b9e895f26f5187da4a4559de95aebc52e7",
+      "metrics": {
+        "sentences": 1000,
+        "tokens": 35891,
+        "utf8_bytes": 120182,
+        "words": 16535,
+        "split_words": 12654,
+        "multiword_tokens": 346,
+        "roundtrip_failures": 0,
+        "unknown_tokens": 0,
+        "tokens_per_utf8_byte": 0.29863873125759266,
+        "tokens_per_word": 2.1706078016329,
+        "word_split_rate": 0.7652857574841245,
+        "word_tokens_p50": 3,
+        "word_tokens_p95": 5,
+        "feature_count_buckets": {
+          "0": {
+            "words": 4128,
+            "tokens": 6193,
+            "bytes": 11066,
+            "split_words": 1184,
+            "tokens_per_utf8_byte": 0.5596421471172962,
+            "tokens_per_word": 1.5002422480620154,
+            "word_split_rate": 0.2868217054263566
+          },
+          "1": {
+            "words": 4201,
+            "tokens": 12426,
+            "bytes": 25367,
+            "split_words": 3905,
+            "tokens_per_utf8_byte": 0.4898490164386802,
+            "tokens_per_word": 2.957867174482266,
+            "word_split_rate": 0.9295405855748631
+          },
+          "2": {
+            "words": 3667,
+            "tokens": 12231,
+            "bytes": 26548,
+            "split_words": 3101,
+            "tokens_per_utf8_byte": 0.46071267138767513,
+            "tokens_per_word": 3.3354240523588765,
+            "word_split_rate": 0.8456503954185983
+          },
+          "3+": {
+            "words": 4539,
+            "tokens": 16224,
+            "bytes": 43845,
+            "split_words": 4464,
+            "tokens_per_utf8_byte": 0.37003079028395486,
+            "tokens_per_word": 3.5743555849306015,
+            "word_split_rate": 0.9834765366820886
+          }
+        }
+      }
+    }
+  },
+  "paired_bootstrap_vs_bpe": {
+    "wordpiece": {
+      "tokens_per_utf8_byte": {
+        "candidate_minus_baseline": 0.0036694346907190645,
+        "bootstrap_95_interval": [
+          0.0029210398567100504,
+          0.004407552864909348
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 1000
+      },
+      "word_split_rate": {
+        "candidate_minus_baseline": 0.08835802842455398,
+        "bootstrap_95_interval": [
+          0.0839351823754324,
+          0.09279475982532759
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 1000
+      }
+    },
+    "unigram": {
+      "tokens_per_utf8_byte": {
+        "candidate_minus_baseline": 0.014045364530462123,
+        "bootstrap_95_interval": [
+          0.012463925718348756,
+          0.015687423210551554
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 1000
+      },
+      "word_split_rate": {
+        "candidate_minus_baseline": 0.0010885999395222612,
+        "bootstrap_95_interval": [
+          -0.0020881955533718077,
+          0.0042669195211568756
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 1000
+      }
+    },
+    "sentencepiece_unigram": {
+      "tokens_per_utf8_byte": {
+        "candidate_minus_baseline": 0.01730708425554578,
+        "bootstrap_95_interval": [
+          0.0153882460166333,
+          0.019104636025174315
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 1000
+      },
+      "word_split_rate": {
+        "candidate_minus_baseline": 0.022497732083459288,
+        "bootstrap_95_interval": [
+          0.019023886221357866,
+          0.026028907398334078
+        ],
+        "bootstrap_iterations": 2000,
+        "paired_sentence_clusters": 1000
+      }
+    }
+  },
+  "limitations": [
+    "The PUD corpus consists of 1,000 translated news/Wikipedia sentences and is not representative of contemporary Turkish chat, accounting, or legal documents.",
+    "The source labels the entire treebank as test and says it was used in the CoNLL 2017 shared task; do not use it for training or tokenizer tuning.",
+    "Exact normalized sentence overlap with the local candidate corpora was checked; translations or related source-page text may still appear elsewhere.",
+    "The public source claims CC BY-SA 3.0. Raw text and the source license are not redistributed in this repository; downstream model/training rights are outside this evaluation.",
+    "Compression, word fragmentation, and roundtrip do not measure language-model quality or gold morpheme boundary accuracy."
+  ]
+}

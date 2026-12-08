@@ -531,3 +531,15 @@ Daha sonra aynı geçici Colab adapter'ı pinned taban modelle yeniden yüklener
 ### Umay 12B L4 inference bağlam ölçümü — 8 Aralık 2026
 
 Önceki 8 GiB allocator sınırı kaldırılarak aynı adapter, pinned temel model ve L4'te Transformers FP8 quantized KV cache ile sentetik prefill ölçüldü. 8k, 16k, 32k ve 40.960 giriş tokenı bir yeni token üretimiyle geçti; 40.960 denemesi 30,7 saniye ve 19,82 GiB tepe tahsis kullandı. 49.152, 65.536 ve 131.071 token OOM verdi. Bu uygulamada 32k, anlamlı VRAM payı bırakan en uzun başarılı ölçüm; 40.960 geçse de güvenli/üretim limiti sayılmamalı. Modelin mimari 131.072 pozisyon sınırı L4'te bu inference yolunun çalıştığını göstermez. Test eğitim, çok tokenlı yanıt, gerçek belge ya da uzun bağlamda cevap kalitesi ölçümü değildir. [Ham ölçüm ve hata ayrıntıları](umay-12b-l4-inference-context-20261208.json).
+
+### Dört tokenizer için UD Turkish-PUD test tanısı — 8 Aralık 2026
+
+Resmi UD test ağacının sabit `48492f6c7234c8b6bf31e10549b048cd5909a151` revizyonundaki 1.000 cümle dört adet 8.000 öğeli tokenizer ile karşılaştırıldı. Yerel tokenizer-fit ve model korpuslarının train/validation/test bölümlerinde normalize cümle düzeyinde birebir eşleşme bulunmadı. Her adayda cümle decode kaybı ve bilinmeyen token sıfırdı. Token/UTF-8 bayt: BPE 0,2813; WordPiece 0,2850; HF Unigram 0,2954; SentencePiece Unigram 0,2986. BPE'ye karşı 2.000 eşleştirilmiş cümle bootstrap'ında token/bayt farkı WordPiece +0,00367 [0,00292; 0,00441], HF Unigram +0,01405 [0,01246; 0,01569], SentencePiece Unigram +0,01731 [0,01539; 0,01910] oldu. Tokenizer kelime bölme oranları sırasıyla %74,28, %83,11, %74,39 ve %76,53'tü. UD FEATS sayısı alt kümelerinde çok özellikli etiketli sözcükler daha sık bölündü; FEATS morfem sınırı değildir.
+
+PUD'nin kaynağı bu treebank'in tümünü test olarak tanımlar ve CoNLL 2017 paylaşımlı görevinde test edildiğini bildirir. Bu nedenle ölçüm yalnız tek seferlik harici tanıdır; sonucu gelecekte tokenizer ayarına/tercihine geri beslemeyin. PUD haber ve Wikipedia'dan seçilmiş, çoğunluğu başka dillerden çevrilmiş cümlelerdir; günlük Türkçe, muhasebe veya hukuk metinlerini temsil etmez. CC BY-SA 3.0 beyanlı ham veri yalnızca `data/` karantinasında kaldı, Git'e eklenmedi ve eğitimde kullanılmadı. Ölçümü aynı kurulu Nixpkgs ortamında tekrarlama komutu:
+
+```sh
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ps.sentencepiece ])' --command python ud_pud_tokenizer_probe.py --output reports/ud-pud-tokenizer-reproduction.json
+```
+
+Tam sayımlar ve sınırlar [raporda](ud-pud-tokenizer-test-20261208.json), kodda [`ud_pud_tokenizer_probe.py`](../ud_pud_tokenizer_probe.py); birim testleri [`test_ud_pud_tokenizer_probe.py`](../test_ud_pud_tokenizer_probe.py).
