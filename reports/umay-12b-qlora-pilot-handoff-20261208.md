@@ -22,3 +22,13 @@ The live Colab L4 session still contains the ZIP with the size and SHA-256 above
 ## Limits and next step
 
 The source is synthetic and its license is publisher-declared; neither legal status nor Turkish language quality received independent human review. The same-source loss and tiny smoke set do not establish general quality, real-document/accounting performance, 8-GiB feasibility, or 128k-context behavior. Retrieve the ZIP from Colab Files before disconnecting the runtime. The exact base model and its upstream license/notices are required to load the adapter.
+
+## Separate structured DocVQA run — 2026-12-08
+
+A later, distinct run trained on the template-held-out split; it does not replace the earlier Uunan pilot above. It completed 375 optimizer steps over 3,000 rows on an NVIDIA L4, at max sequence length 2,048 and gradient accumulation 8. The pinned source is `Ethosoft/TR-DocVQA-Synth` revision `1f1ee4ba172c85a461fcbb62d41ddb04831f9736`; train/eval hashes are `5e94d8611a2f7ad484c77388b276a61fc8d99ad1185e409f4f929bcbbbbedde6` and `69d7ae1688d909d0cae9b4cf3249318534b993e81c59b88bb146ba3a12ad1bbf`. The prepared split had zero exact question/field-template overlap and zero document-ID overlap.
+
+Mean training loss was `0.0162088263`. On a 128-example masked assistant-token evaluation (1,780 target tokens), cross entropy changed from `0.2216624652` to `0.0037311258`. The run took 7,839.6 seconds; peak allocated/reserved VRAM was 20.758/21.785 GiB. This very low same-source score can reflect memorization; it is not evidence of broad generalization or a human-reviewed quality gain.
+
+The resulting experimental adapter archive is `/content/umay-docvqa-12b-pilot-20261208/umay-12b-qlora-adapter.zip`, 11,938,871 bytes, SHA-256 `af7b30615a4135a1ddfd2bc00e9fdd1ff108393f9ed887ccfbd1b616629e9008`. The Colab kernel confirms the file exists and the byte count, but attempts to transfer it through the browser download control did not produce a local file. No independent Drive backup is verified. Keep the Colab runtime alive until the archive is actually copied and its hash checked; do not mistake the older pilot's Drive copy for this artifact.
+
+This is a LoRA adapter over the pinned 4-bit `unsloth/Mistral-Nemo-Instruct-2407-bnb-4bit` base, not a from-scratch Umay 1.0 model or standalone weights. Its task is synthetic QA over structured invoice/contract/offer JSON; it does not test OCR, page layout, real documents, general chat, 128k context, or 8-GiB inference. The upstream model terms and dataset attribution notice still apply; this pilot is not release-ready.
