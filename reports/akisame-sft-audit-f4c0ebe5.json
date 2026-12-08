@@ -1,0 +1,96 @@
+{
+  "dataset": "Neuratal/Akisame-v1.0-SFT",
+  "revision": "f4c0ebe5e145939b5ba7d21b36f9548bab98b272",
+  "source_file_sha256": "4dd7aaf11b3dfcafec949ddcb22bb500e5c5e740b98db8a44fd919780d34dbfa",
+  "card_sha256": "bd79df0b3aca218a48cbf5580619572a234a623d29d0bee9e322e49cdf605086",
+  "card_reported_source_counts": {
+    "agentic_react_cot": 5593,
+    "turkish_gpt4_instruct": 3077,
+    "huggingface_no_robots": 2000,
+    "smoltalk_everyday": 1500,
+    "akisame_identity": 320,
+    "claude_fable_5.1": 5
+  },
+  "card_reported_source_count_sum": 12495,
+  "observed": {
+    "rows": 15499,
+    "malformed_rows": 0,
+    "exact_duplicate_dialogue_rows": 0,
+    "role_counts": {
+      "assistant": 34200,
+      "system": 6877,
+      "tool": 12581,
+      "user": 21854
+    },
+    "turn_count_distribution": {
+      "2": 6317,
+      "3": 682,
+      "4": 469,
+      "5": 2784,
+      "6": 355,
+      "7": 1738,
+      "8": 1264,
+      "9": 893,
+      "10": 40,
+      "11": 494,
+      "12": 6,
+      "13": 234,
+      "14": 2,
+      "15": 129,
+      "17": 50,
+      "19": 26,
+      "21": 16
+    },
+    "source_counts": {
+      "agentic_react_cot": {
+        "plain_chat_rows_no_system_tool_or_think": 0,
+        "rows": 5597,
+        "rows_with_system": 5597,
+        "rows_with_think_marker": 5597,
+        "rows_with_tool_activity": 5597,
+        "rows_without_turkish_specific_characters": 4896
+      },
+      "akisame_identity": {
+        "plain_chat_rows_no_system_tool_or_think": 0,
+        "rows": 320,
+        "rows_with_system": 5,
+        "rows_with_think_marker": 320,
+        "rows_with_tool_activity": 0,
+        "rows_without_turkish_specific_characters": 65
+      },
+      "claude_fable_5.1": {
+        "plain_chat_rows_no_system_tool_or_think": 0,
+        "rows": 5,
+        "rows_with_system": 5,
+        "rows_with_think_marker": 0,
+        "rows_with_tool_activity": 5,
+        "rows_without_turkish_specific_characters": 5
+      },
+      "huggingface_no_robots": {
+        "plain_chat_rows_no_system_tool_or_think": 1840,
+        "rows": 2000,
+        "rows_with_system": 160,
+        "rows_with_think_marker": 0,
+        "rows_with_tool_activity": 0,
+        "rows_without_turkish_specific_characters": 1994
+      },
+      "smoltalk_everyday": {
+        "plain_chat_rows_no_system_tool_or_think": 1500,
+        "rows": 1500,
+        "rows_with_system": 0,
+        "rows_with_think_marker": 0,
+        "rows_with_tool_activity": 0,
+        "rows_without_turkish_specific_characters": 1498
+      },
+      "turkish_gpt4_instruct": {
+        "plain_chat_rows_no_system_tool_or_think": 4854,
+        "rows": 6077,
+        "rows_with_system": 1110,
+        "rows_with_think_marker": 0,
+        "rows_with_tool_activity": 219,
+        "rows_without_turkish_specific_characters": 37
+      }
+    }
+  },
+  "language_marker_note": "Turkish-specific-character counts are a weak script/orthography signal, not language identification."
+}

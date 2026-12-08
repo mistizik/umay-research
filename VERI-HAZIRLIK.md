@@ -13,6 +13,12 @@
 | `Ethosoft/TR-DocVQA-Synth` | Yapılandırılmış sentetik belge görevleri için 3.000 train / 600 eval satırlı, belge ve soru-şablonu ayrımı denetlenmiş aday; 12B L4 SFT denemesi var. | **Belge görevi pilotı.** Kaynak kayıtları JSON'dur, görüntü/OCR öğrenimi değildir; şablonlar kaynak split'lerinde ortak, test kör değildir. [Hazırlama raporu](reports/tr-docvqa-synth-structured-sft-prep-20261208.json). |
 | `3nesdeniz/turkish-daily-dialogues-5k` | 3.950 train / 525 eval / 525 test satırı; sentetik çok turlu diyaloglar. Sabit 4B tokenizerla tüm train/eval satırları kodlandı; Kaggle T4 üzerinde 32+32 satır ve dört adımlı 7,75 GiB sınır simülasyonu geçti. | **Yalnızca teknik pilot.** İnsan dil/cevap kalitesi incelemesi yok; doğal veya gerçek konuşma verisi sayılmaz; genel korpus ya da Umay 1.0 eğitimi değildir. [Hazırlama raporu](reports/turkish-daily-dialogues-sft-prep-20261208.json), [pilot ölçümü](reports/kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json). |
 
+### İki dilli sohbet adayı: Akisame v1.0
+
+Sabit `f4c0ebe5e145939b5ba7d21b36f9548bab98b272` dosyasında 15.499 satır var; karttaki bileşen sayılarının toplamı 12.495 ve kaynak dağılımı yerel dosyayla uyuşmuyor. `<think>`, tool ve system içeriği olan alt kümeler Umay 1.0'ın basit sohbet hedefi için uygun değil. `No Robots` bileşeni CC BY-NC; Türkçe upstream bu denetimde 401 döndürdü; SmolTalk lisans zinciri bağımsız doğrulanmadı. Bu aday eğitime onaylanmadı. [Denetim](reports/akisame-sft-audit-f4c0ebe5.md), [makine raporu](reports/akisame-sft-audit-f4c0ebe5.json).
+
+**Umay 1.0 için iki dilli, yayıma uygun sohbet eğitim kümesi hâlâ hazır değil.** Mevcut Türkçe günlük diyalog kümesi sentetik ve tek dillidir; Akisame kaynağı hak/kalite kapılarından geçmemiştir.
+
 ## Eğitim durumu ve sıradaki kapılar
 
 - 12B üzerinde kısa SFT pilotları yapılmıştır; bunlar Mistral-Nemo tabanlı adaptörlerdir. Ayrıca Qwen3.5-4B ile 32 sentetik sohbet örneğinde dört optimizer adımlı QLoRA denemesi Kaggle T4 üzerinde 7,75 GiB allocator simülasyonunda geçti. Bunların hiçbiri sıfırdan eğitilmiş Umay değildir; 128k eğitim veya gerçek 8 GiB RTX 4060 uygunluğu gösterilmedi. [4B pilot ölçümü](reports/kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json).

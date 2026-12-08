@@ -1,5 +1,9 @@
 # Ön inceleme sonuçları
 
+## İki dilli SFT adayı: Akisame v1.0 — bekletildi
+
+15.499 satırlı sabit Akisame JSONL'ı yerel karantinaya indirildi ve ham metin yayımlanmadan yapısal olarak tarandı. Karttaki kaynak sayılarının toplamı 12.495; gerçek dosyada 5.597 agentic ve 6.077 Turkish-GPT4 satırı var. `No Robots` bileşeni CC BY-NC 4.0 olduğundan ticari model için dışlandı; diğer bileşenlerin kaynak/lisans zinciri de bağımsız doğrulanamadı. Bu aday Umay 1.0 eğitimine alınmadı. [Denetim ve tekrar komutu](akisame-sft-audit-f4c0ebe5.md), [toplu ölçümler](akisame-sft-audit-f4c0ebe5.json).
+
 ## MOT v1.11 Türkçe-İngilizce kaynak taraması — 8 Aralık 2026
 
 İki Türkçe VOA ve bir İngilizce VOA arşivi indirildi, byte boyutu/SHA-256 sabitlendi, güvenli arşiv yolları doğrulandı ve 538.068 haber JSON kaydı tarandı. 434.246 benzersiz normalize edilmiş başlık-gövde parmak izi kaldı; tekrarların çoğu Türkçe sitelerin aynı haberleri. E-posta ve geniş telefon benzeri sayı eşleşmeleri doğrulanmış PII değildir. MOT'un CC BY 4.0/kamu malı kaynak beyanı yararlı olsa da bu yalnız VOA haberlerinden oluşan veri insan hak/mahremiyet incelemesi, near-dedup ve kalite kontrolü bekliyor. **İndirildi ve teknik olarak tarandı; Umay eğitimine onaylanmadı.** [Detay ve sınırlamalar](mot-v1.11-source-audit-20261208.md), [makine ölçümleri ve hash'ler](mot-v1.11-source-audit-20261208.json).
