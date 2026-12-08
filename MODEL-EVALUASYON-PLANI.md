@@ -1,6 +1,6 @@
 # Umay model değerlendirme planı
 
-Bu belge, tokenizer ölçümlerini model yeteneği ölçümlerinden ayıran ve mevcut Türkçe benchmark'ları güvenli biçimde kullanmak için gereken kapıları tanımlar. Henüz Umay ağırlığı, onaylanmış eğitim korpusu veya tamamlanmış nihai model değerlendirmesi yoktur.
+Bu belge, tokenizer ölçümlerini model yeteneği ölçümlerinden ayıran ve mevcut Türkçe benchmark'ları güvenli biçimde kullanmak için gereken kapıları tanımlar. 8 Aralık 2026'da Qwen3-0.6B tabanında iki deneysel LoRA pilotu çalıştırıldı; bunlar Umay 1.0 veya yayınlanabilir model değildir. Onaylanmış geniş eğitim korpusu ve tamamlanmış nihai model değerlendirmesi hâlâ yoktur. En yeni yapılandırılmış-belge pilotu ve sohbet karşılaştırmasının sınırları [raporda](reports/umay-0.6b-docqa-sft-pilot-20261208.json).
 
 ## Benchmark adayları ve bugünkü erişim
 
@@ -29,7 +29,7 @@ Kaynak durumu ve lisanslarla ilgili bulgular [KAYNAKLAR.md](KAYNAKLAR.md#türkç
 
 `benchmarks/umay-chat-smoke-v0.1.jsonl` selamlama, basit matematik, para toplama, iki yönlü çeviri, yazım düzeltme, belgeye bağlı alan çıkarımı, eksik bilgi, çelişkiyi işaretleme, biçim talimatı ve kısa özet için 12 sabit geliştirme istemi içerir. Dosya SHA-256: `7478416a803e1f4bff430b4ddec0086feef0bff2e8bf516803cbfa135aaf6b91`. `generate_umay_chat_predictions.py` tam model commit SHA'sını zorunlu tutarak sabit istemlerden greedy yanıt üretir ve temel model, adapter SHA-256, istem dosyası SHA-256 ve çözümleme ayarlarını her tahmin satırına yazar. Örnek: `python generate_umay_chat_predictions.py --model Qwen/Qwen3-0.6B --revision c1899de289a04d12100db370d81485cdf75e47ca --disable-thinking --output /tmp/umay-base.jsonl`; adapter kıyası için `--adapter /path/to/adapter` eklenir. Ardından `python umay_chat_eval.py --predictions /tmp/umay-base.jsonl --output /tmp/umay-base-score.json` çalıştırılır.
 
-Bu küçük, yayımlanmış duman testi genel kalite benchmark'ı değildir: bazı kelime/format kontrolleri false positive/negative üretebilir, doğal dil yeterliğini ve belge kanıtının anlamsal desteğini ölçmez; tüm çıktılarda insan incelemesi gerekir. Eğitim verisi veya istem ayarı seçmek için kullanılmamalı ve bu setin puanıyla yayın iddiası kurulmamalıdır. 8 Aralık pilotunun örnek çıktıları bu testten önce alınmış olduğundan geriye dönük puan üretmedim.
+Bu küçük, yayımlanmış duman testi genel kalite benchmark'ı değildir: bazı kelime/format kontrolleri false positive/negative üretebilir, doğal dil yeterliğini ve belge kanıtının anlamsal desteğini ölçmez; tüm çıktılarda insan incelemesi gerekir. Eğitim verisi veya istem ayarı seçmek için kullanılmamalı ve bu setin puanıyla yayın iddiası kurulmamalıdır. Yeni 0.6B yapılandırılmış-belge adaptörüne ve aynı revision'lı temel modele bu sabit 12 istem ayrıca uygulandı: adaptör 5/12, temel model 6/12 durumda bütün otomatik ekranlardan geçti. Bu küçük kontrol, adaptörün genel sohbeti iyileştirmediğini gösteriyor; bağımsız insan puanı değildir.
 
 ### Yapılandırılmış belge kaydı pilotu
 
@@ -65,7 +65,7 @@ Bu veri yalnızca hazır seçenekler arasından ekip seçme ve mevcut soru liste
 3. Tokenizer karşılaştırması TWT/BOUN ve aynı eğitim/validation belgelerinde ayrı raporlanır; tokenizer kararı yalnızca token sayısı veya morfem sınırı proxy'siyle verilmez.
 4. Umay ince ayarından sonra aynı model görevi, aynı split, istem ve örnekleme ayarlarıyla tekrarlanır. Dış testlerin sonuçları eğitim ayarını seçmek için kullanılmaz.
 5. Fatrocu için sabitlenmiş, izinli özel test seti ve altın etiketler oluşturulur; değişiklikler yeni sürüm olarak saklanır.
-6. Nihai rapor yalnızca biten testleri, başarısız örnekleri, kaynak karmalarını ve eksikleri bildirir. Henüz benchmark/model kalitesi sonuçları yoktur.
+6. Nihai rapor yalnızca biten testleri, başarısız örnekleri, kaynak karmalarını ve eksikleri bildirir. Dar sentetik yapılandırılmış-kayıt görevi dışındaki genel model kalitesi için sonuç yoktur; TurkBench/Cetvel gibi bağımsız geniş benchmarklar çalıştırılmadı.
 
 ## Kaynaklar
 
