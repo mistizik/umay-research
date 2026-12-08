@@ -29,6 +29,8 @@ def read_rows(path):
 def ids(value):
     if hasattr(value, "input_ids"):
         value = value.input_ids
+    elif hasattr(value, "ids"):
+        value = value.ids
     elif isinstance(value, dict):
         value = value["input_ids"]
     if hasattr(value, "tolist"):

@@ -1,6 +1,6 @@
 import unittest
 
-from train_umay_4b_sft_qlora import encode_conversation
+from train_umay_4b_sft_qlora import encode_conversation, ids
 
 
 class FakeTokenizer:
@@ -16,6 +16,12 @@ class FakeTokenizer:
 
 
 class ConversationEncodingTests(unittest.TestCase):
+    def test_fast_tokenizer_encoding_returns_its_id_list(self):
+        class Encoding:
+            ids = [1, 2, 3]
+
+        self.assertEqual(ids(Encoding()), [1, 2, 3])
+
     def test_only_assistant_turns_are_supervised(self):
         messages = [
             {"role": "user", "content": "u1"},
