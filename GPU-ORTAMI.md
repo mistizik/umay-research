@@ -28,6 +28,8 @@ Bu, 14,56 GiB T4 üzerindeki 8 GiB allocator simülasyonudur; gerçek RTX 4060 d
 
 Aynı 14,56 GiB T4'te PyTorch allocator 8 GiB'e sınırlandı; `Qwen/Qwen3.5-4B-Base` bitsandbytes NF4/double-quant, BF16 compute, batch 1, rank-4 LoRA ve gradient checkpointing ile yüklendi. Tam-logit kaybı yerine 16 pozisyonluk vocab-logit parçalarıyla tek sentetik optimizer adımı 2.560 tokenda 47,43 saniyede tamamlandı; örneklenen süreç tepe tahsisi 7,27 GiB ve rezervasyonu 7,98 GiB oldu. 3.072 ve 4.096 token OOM verdi. [Ölçüm](reports/kaggle-qwen35-4b-qlora-8gicap-20261207.json).
 
+8 Aralık'taki pinned revision denemesinde standart tam-logit loss yoluyla tek sentetik adım 128 tokenda 7,75 GiB allocator sınırında geçti; 256 token forward aşamasında OOM oldu. Bu ayrı loss uygulamasıdır; önceki parça-loss sonucu ile çelişmez. Ayrıntılar ve yeniden üretim kodu [raporda](reports/kaggle-qwen35-4b-qlora-pinned-7.75gib-20261208.json).
+
 Bu, fiziksel 8 GiB kart değil allocator sınırı simülasyonudur; model revision'ı `main` olarak sabitlenmemiş, yalnızca bir sentetik adım denenmiş ve aynı koşuda padding etiketleri maskelenmemiştir. 4B modelin 2.560 tokenlık dar bir yolda çalışabildiğini gösteren donanım kodu kanıtıdır; 4B tam SFT, eğitim kararlılığı/throughput'u, Türkçe kalitesi, gerçek 8 GB RTX 4060 uyumu, 9–12B veya 128k desteği kanıtı değildir. Kaggle GPU oturumu test sonunda durdurulmuştur.
 
 ## 128k çıkarım için 8 GiB sınır denemesi — 7 Aralık 2026

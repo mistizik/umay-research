@@ -1,0 +1,83 @@
+{
+  "generated_on": "2026-12-08",
+  "provider": "Kaggle notebook GPU runtime",
+  "purpose": "One synthetic optimizer-step feasibility probe for the pinned Qwen3.5-4B Base model with bitsandbytes QLoRA under a 7.75 GiB PyTorch allocator cap.",
+  "model": {
+    "id": "Qwen/Qwen3.5-4B-Base",
+    "revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+    "revision_pinned": true,
+    "quantization": "bitsandbytes NF4 with double quantization and BF16 compute",
+    "attention": "SDPA",
+    "gradient_checkpointing": true,
+    "lora": {
+      "rank": 4,
+      "alpha": 8,
+      "dropout": 0.0,
+      "target_modules": ["q_proj", "v_proj", "in_proj_qkv", "out_proj"],
+      "trainable_parameters": 2129920
+    }
+  },
+  "runtime": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "hardware": {
+    "provider_accelerator": "2x Tesla T4",
+    "gpu_used": 0,
+    "reported_total_gib_per_gpu": 14.56,
+    "reported_free_gib_before_probe": 11.58,
+    "simulated_allocator_cap_gib": 7.75,
+    "cap_method": "torch.cuda.set_per_process_memory_fraction using 7.75 GiB divided by reported GPU0 memory",
+    "is_physical_8_gib_gpu_test": false
+  },
+  "training_step": {
+    "batch_size": 1,
+    "optimizer": "AdamW",
+    "optimizer_steps": 1,
+    "loss_path": "model built-in full-vocabulary causal loss",
+    "synthetic_input": "Repeated Turkish administrative-style sentence; no corpus dataset used",
+    "labels": "All input positions copied as labels; this is not chat-template-masked SFT",
+    "successful_sequence_tokens": 128,
+    "successful_loss": 0.7011569738388062,
+    "elapsed_seconds": 5.23,
+    "peak_allocated_gib": 7.64,
+    "peak_reserved_gib": 7.71,
+    "adapter_trainable_parameters": 2129920,
+    "finite_loss_and_gradients": true,
+    "optimizer_step_completed": true
+  },
+  "same_cap_failure": {
+    "sequence_tokens_requested": 256,
+    "failure_stage": "forward loss",
+    "error_type": "OutOfMemoryError",
+    "additional_allocation_requested_mib": 46,
+    "process_memory_in_use_at_error_gib": 7.84,
+    "pytorch_allocated_at_error_gib": 7.61,
+    "pytorch_reserved_unallocated_at_error_mib": 102.93,
+    "optimizer_step_completed": false
+  },
+  "session": {
+    "notebook_draft_autosaved": true,
+    "published_notebook_version_created": false,
+    "gpu_session_stopped_after_probe": true,
+    "gpu_session_stopped_verified_in_ui": true
+  },
+  "reproduction": {
+    "script": "../kaggle_qwen35_4b_qlora_smoke.py",
+    "install": "pip install transformers==5.24.0 peft==0.22.0 accelerate==1.16.0 bitsandbytes==0.50.2",
+    "pass_command": "python kaggle_qwen35_4b_qlora_smoke.py --sequence-length 128 --allocator-cap-gib 7.75",
+    "failure_command": "python kaggle_qwen35_4b_qlora_smoke.py --sequence-length 256 --allocator-cap-gib 7.75",
+    "notebook": "https://www.kaggle.com/code/halilnecatiglen/qwen3-5-9b-4-bit-qlora-8-gib-cap-test/edit"
+  },
+  "limitations": [
+    "Allocator cap was simulated on a 14.56 GiB T4, not tested on a physical 8 GiB RTX 4060.",
+    "This was one step on a 4B base model, not training Umay 1.0 or a 12B model.",
+    "The input and labels were synthetic and unmasked; no corpus, evaluation set, quality metric, or learning claim is involved.",
+    "This full-logit-loss path differs from the earlier custom 16-token vocabulary-chunked 4B probe, which reached 2,560 tokens at an 8 GiB cap; results are implementation-specific.",
+    "The local reproduction script was added after the Kaggle run and has not itself been executed on a GPU."
+  ]
+}
