@@ -543,3 +543,7 @@ nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.
 ```
 
 Tam sayımlar ve sınırlar [raporda](ud-pud-tokenizer-test-20261208.json), kodda [`ud_pud_tokenizer_probe.py`](../ud_pud_tokenizer_probe.py); birim testleri [`test_ud_pud_tokenizer_probe.py`](../test_ud_pud_tokenizer_probe.py).
+
+### Umay 12B taban model–adaptör sohbet karşılaştırması — 8 Aralık 2026
+
+Aynı 12 istem ve greedy üretimde LoRA kapalı taban model ile 25 adımlı adaptörün ikisi de 8/12 örneği otomatik ekrandan geçirdi; tekil kontroller taban için 25/29, adaptör için 24/29 oldu. Ön nitel inceleme, bir yanıtın Türkçe çekim yüzünden yanlış işaretlendiğini ve bir yanıtın anlatım kusurunun kaçtığını gösteriyor; güvenli tutar çelişkisi kontrolünde adaptör taban modelden kötü davrandı. Bu inceleme insan değerlendirmesi değildir ve küçük geliştirme duman testi kalite/üstünlük kanıtı sayılmaz. Değiştirilmemiş v0.1 puanları, dosya karmaları ve sınırlamalar [eşleştirilmiş raporda](umay-12b-chat-paired-triage-20261208.md); ham model çıktıları geçici Colab'da kaldı.
