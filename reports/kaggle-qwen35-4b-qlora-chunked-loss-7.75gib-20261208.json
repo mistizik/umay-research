@@ -52,6 +52,16 @@
     "peak_pytorch_allocated_gib": 7.64,
     "peak_pytorch_reserved_gib": 7.74
   },
+  "longer_context_attempt": {
+    "sequence_tokens": 4096,
+    "target_model": "Qwen/Qwen3.5-4B-Base",
+    "allocator_cap_gib": 7.75,
+    "status": "blocked_before_model_load",
+    "failure": "Transformers did not detect bitsandbytes in the fresh Kaggle draft session, despite an in-cell pip install; the 4-bit model load raised ImportError.",
+    "optimizer_steps": 0,
+    "gpu_step_performed": false,
+    "session_stopped_after_failure": true
+  },
   "session": {
     "notebook": "Kaggle draft notebook qwen3-5-9b-4-bit-qlora-8-gib-cap-test",
     "draft_saved": true,

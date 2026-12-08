@@ -560,7 +560,7 @@ Bu 14,56 GiB T4'te allocator simülasyonudur; fiziksel RTX 4060, uzun eğitim, k
 
 ### Qwen3.5-4B 2k parçalı-loss QLoRA sınaması — 8 Aralık 2026
 
-Aynı pinned model revizyonu ve 7,75 GiB sınırında 2.048-token tam-logit loss ileri geçişte OOM verdi; 16-token vocabulary-logit parçalarını checkpoint ederek yapılan tek sentetik optimizer adımı geçti: 28,21 saniye, 6,12 GiB tepe tahsis ve 6,54 GiB tepe rezervasyon. [Ölçüm](kaggle-qwen35-4b-qlora-chunked-loss-7.75gib-20261208.json). Tek adım kapasite/kalite ya da gerçek RTX 4060 kanıtı değildir. Yeni kod yolu [`kaggle_qwen35_4b_qlora_smoke.py`](../kaggle_qwen35_4b_qlora_smoke.py) içinde `--loss-chunk-tokens 16` ile yeniden kurulabilir; Kaggle GPU oturumu durduruldu.
+Aynı pinned model revizyonu ve 7,75 GiB sınırında 2.048-token tam-logit loss ileri geçişte OOM verdi; 16-token vocabulary-logit parçalarını checkpoint ederek yapılan tek sentetik optimizer adımı geçti: 28,21 saniye, 6,12 GiB tepe tahsis ve 6,54 GiB tepe rezervasyon. [Ölçüm](kaggle-qwen35-4b-qlora-chunked-loss-7.75gib-20261208.json). Tek adım kapasite/kalite ya da gerçek RTX 4060 kanıtı değildir. Yeni kod yolu [`kaggle_qwen35_4b_qlora_smoke.py`](../kaggle_qwen35_4b_qlora_smoke.py) içinde `--loss-chunk-tokens 16` ile yeniden kurulabilir. 4.096-token adım denemesi yeni Kaggle oturumunda `bitsandbytes` algılanmadığı için model yüklemeden durdu; Kaggle GPU oturumu ardından kapatıldı.
 
 ### Recurrent-depth tasarım araştırması — 8 Aralık 2026
 
