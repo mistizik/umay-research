@@ -1,6 +1,6 @@
 # Mistizik — Umay ve İye araştırması
 
-Güncel veri kümesi ve eğitim hazırlık kararı: [VERI-HAZIRLIK.md](VERI-HAZIRLIK.md).
+Güncel veri kümesi ve eğitim hazırlık kararı: [VERI-HAZIRLIK.md](VERI-HAZIRLIK.md). MOT v1.11'in Türkçe/İngilizce haber alt kümeleri ilk kez indirildi ve tarandı; tek kaynaklı olduğu ve hak/mahremiyet incelemesi beklediği için eğitim korpusu olarak onaylanmadı.
 
 Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece) tokenizer adaylarının çalışma adlarıdır. Tokenizer/veri envanteri deneylerine ek olarak Qwen3-0.6B yapılandırılmış-belge SFT, 12B Mistral-Nemo tabanlı kısa QLoRA ve 4B sentetik sohbet SFT pilotları yürütüldü. Genel sohbet kalite kapısı henüz doğrulanmadı; önceki 0.6B sohbet testinde adaptör temel modelden düşük kaldı. Bu küçük adaptör pilotları yayıma hazır veya bağımsız Umay değildir; 4B koşusu yalnızca 32+32 sentetik diyalog ve dört optimizer adımını kapsar. Sonuçlar [model değerlendirme planı](MODEL-EVALUASYON-PLANI.md) ve [deney günlüğünde](reports/README.md) kayıtlıdır. Ön tokenizer sonuçları [TOKENIZER-PILOT.md](TOKENIZER-PILOT.md) dosyasındadır.
 

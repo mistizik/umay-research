@@ -1,0 +1,99 @@
+{
+  "source": "BLT Lab Multilingual Open Text (MOT), release v1.11",
+  "release_commit": "9204cad",
+  "release_url": "https://github.com/bltlab/mot/releases/tag/v1.11",
+  "downloaded_at": "2026-12-08",
+  "status": "quarantined_candidate_not_approved_for_training",
+  "archives": [
+    {
+      "name": "tur_amerikaninsesi.tgz",
+      "bytes": 219280046,
+      "sha256": "0ff9502b055f0f4f4daf622989f05240d4d199fa76f27a07d4e9703d20701c68",
+      "members": 123239,
+      "unsafe_paths_or_links": 0,
+      "articles": 103503,
+      "article_json_bytes_unpacked": 917509713,
+      "body_characters": 211472546,
+      "distinct_normalized_title_body_hashes": 103386,
+      "within_source_exact_duplicate_records": 117,
+      "under_500_body_characters": 8329,
+      "empty_bodies": 0,
+      "missing_url_or_publication_time": 0,
+      "published_year_min": 2001,
+      "published_year_max": 2022,
+      "predicted_language_matches_site_language": true,
+      "email_pattern_articles": 19,
+      "broad_phone_like_pattern_articles": 17826
+    },
+    {
+      "name": "tur_voaturkce.tgz",
+      "bytes": 264239626,
+      "sha256": "58338f473a807b8693d4674f39894871a7577bce7f707633fcdb55674d017b62",
+      "members": 141191,
+      "unsafe_paths_or_links": 0,
+      "articles": 113307,
+      "article_json_bytes_unpacked": 1089017836,
+      "body_characters": 253113103,
+      "distinct_normalized_title_body_hashes": 113189,
+      "within_source_exact_duplicate_records": 118,
+      "under_500_body_characters": 8409,
+      "empty_bodies": 0,
+      "missing_url_or_publication_time": 0,
+      "published_year_min": 2001,
+      "published_year_max": 2025,
+      "predicted_language_matches_site_language": true,
+      "email_pattern_articles": 19,
+      "broad_phone_like_pattern_articles": 19184
+    },
+    {
+      "name": "eng_voanews.tgz",
+      "bytes": 916062539,
+      "sha256": "1fc6da0ff27f3650fa1e40bf87e909002cc0fcb213c0207bcb5d0b01171dae4a",
+      "members": 577997,
+      "unsafe_paths_or_links": 0,
+      "articles": 321258,
+      "article_json_bytes_unpacked": 3552785331,
+      "body_characters": 889328256,
+      "distinct_normalized_title_body_hashes": 321038,
+      "within_source_exact_duplicate_records": 220,
+      "under_500_body_characters": 3216,
+      "empty_bodies": 0,
+      "missing_url_or_publication_time": 0,
+      "published_year_min": 2002,
+      "published_year_max": 2025,
+      "predicted_language_matches_site_language": true,
+      "email_pattern_articles": 263,
+      "broad_phone_like_pattern_articles": 41421
+    }
+  ],
+  "totals": {
+    "compressed_bytes": 1399582211,
+    "article_documents": 538068,
+    "article_json_bytes_unpacked": 5559312880,
+    "article_body_characters": 1353913905,
+    "distinct_normalized_title_body_hashes_across_sources": 434246,
+    "exact_duplicate_records_after_normalizing_whitespace_and_nfkc_casefold": 103822,
+    "within_source_exact_duplicate_records": 455,
+    "cross_source_exact_duplicate_records": 103367,
+    "email_pattern_matches_are_signals_not_confirmed_pii": true,
+    "broad_phone_like_pattern_is_overinclusive_and_not_a_phone_detector": true
+  },
+  "method": {
+    "selected_paths": "article/*.json only; audio, video, and photo records excluded",
+    "article_hash": "SHA-256 of NFKC-normalized, casefolded title plus paragraphs joined by whitespace",
+    "privacy_scan": "regex-only email and broad phone-like number signals; no human review, no redaction, not proof of PII",
+    "quality_scan": "JSON parse, non-empty title/body, URL/publication time presence, site_language and predicted_language agreement, body length"
+  },
+  "limitations": [
+    "This is a narrow VOA news corpus, not a balanced or general Turkish-English pretraining mixture.",
+    "Exact deduplication does not detect near duplicates, translations, benchmark contamination, or repeated boilerplate.",
+    "Automated language, metadata, and privacy checks do not establish factual quality, privacy cleanliness, source-level rights, or safe redistribution.",
+    "The release and paper describe a CC BY 4.0 corpus and public-domain VOA source material with non-public-domain wire content filtered; the downloaded 2025-updated subset still needs source-level sampling and human rights/privacy review before training or redistribution.",
+    "This subset is only a source candidate and is not sufficient evidence that the Umay 1.0 training dataset is ready."
+  ],
+  "references": [
+    "https://github.com/bltlab/mot/releases/tag/v1.11",
+    "https://github.com/bltlab/mot",
+    "https://www.lrec-conf.org/proceedings/lrec2022/pdf/2022.lrec-1.224.pdf"
+  ]
+}

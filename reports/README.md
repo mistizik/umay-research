@@ -1,5 +1,9 @@
 # Ön inceleme sonuçları
 
+## MOT v1.11 Türkçe-İngilizce kaynak taraması — 8 Aralık 2026
+
+İki Türkçe VOA ve bir İngilizce VOA arşivi indirildi, byte boyutu/SHA-256 sabitlendi, güvenli arşiv yolları doğrulandı ve 538.068 haber JSON kaydı tarandı. 434.246 benzersiz normalize edilmiş başlık-gövde parmak izi kaldı; tekrarların çoğu Türkçe sitelerin aynı haberleri. E-posta ve geniş telefon benzeri sayı eşleşmeleri doğrulanmış PII değildir. MOT'un CC BY 4.0/kamu malı kaynak beyanı yararlı olsa da bu yalnız VOA haberlerinden oluşan veri insan hak/mahremiyet incelemesi, near-dedup ve kalite kontrolü bekliyor. **İndirildi ve teknik olarak tarandı; Umay eğitimine onaylanmadı.** [Detay ve sınırlamalar](mot-v1.11-source-audit-20261208.md), [makine ölçümleri ve hash'ler](mot-v1.11-source-audit-20261208.json).
+
 ## Kaggle Qwen3.5-4B sentetik diyalog SFT pilotu — 8 Aralık 2026
 
 Sabitleştirilmiş 4B temel model/tokenizer ve `3nesdeniz/turkish-daily-dialogues-5k` kaynağından seçilen 32 train + 32 eval örneğiyle dört QLoRA optimizer adımı başarıyla tamamlandı. PyTorch allocator 7,75 GiB ile sınırlandı; gözlenen tepe tahsis/rezervasyon 4,33/5,40 GiB, eval assistant-token loss'u 3,1751'den 3,0632'ye indi. [Makinece okunur ölçüm](kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json). Daha önceki prefix-token maskesi Qwen 3.5'in konuşmanın son assistant mesajına göre değişen `<think>` biçimi yüzünden başarısız olmuştu. Offset tabanlı düzeltme, gerçek 4B tokenizer ile tüm 3.950 train ve 525 eval satırını hatasız kodladı.
