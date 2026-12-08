@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Run a bounded, assistant-only Qwen3.5-4B SFT pilot under an 8-GiB cap."""
+
+import argparse
+import hashlib
+import json
+import random
+import time
+from pathlib import Path
+
+
+MODEL = "Qwen/Qwen3.5-4B-Base"
+REVISION = "1001bb4d826a52d1f399e183466143f4da7b741b"
+DATASET = "3nesdeniz/turkish-daily-dialogues-5k"
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def read_rows(path):
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()]
+
+
+def ids(value):
+    if hasattr(value, "input_ids"):
+        value = value.input_ids
+    elif isinstance(value, dict):
+        value = value["input_ids"]
+    if hasattr(value, "tolist"):
+        value = value.tolist()
+    return value[0] if value and isinstance(value[0], list) else value
+
+
+def encode_conversation(messages, tokenizer, max_length):
+    full = ids(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False))
+    labels = [-100] * len(full)
+    for index, message in enumerate(messages):
+        if message["role"] != "assistant":
+            continue
+        prompt = ids(tokenizer.apply_chat_template(
+            messages[:index], tokenize=True, add_generation_prompt=True
+        ))
+        through_turn = ids(tokenizer.apply_chat_template(
+            messages[:index + 1], tokenize=True, add_generation_prompt=False
+        ))
+        if through_turn[:len(prompt)] != prompt or full[:len(through_turn)] != through_turn:
+            raise ValueError("tokenizer chat template is not prefix-stable across assistant turns")
+        labels[len(prompt):len(through_turn)] = full[len(prompt):len(through_turn)]
+    full, labels = full[:max_length], labels[:max_length]
+    return {"input_ids": full, "labels": labels} if any(x != -100 for x in labels) else None
+
+
+def main():
+    import torch
+    import torch.nn.functional as F
+    import transformers
+    import peft
+    import bitsandbytes
+    from torch import nn
+    from torch.utils.checkpoint import checkpoint
+    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from transformers import AutoTokenizer, BitsAndBytesConfig, Qwen3_5ForCausalLM
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prepared-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--allocator-cap-gib", type=float, default=7.75)
+    parser.add_argument("--max-length", type=int, default=2048)
+    parser.add_argument("--train-limit", type=int, default=32)
+    parser.add_argument("--eval-limit", type=int, default=32)
+    parser.add_argument("--max-steps", type=int, default=4)
+    parser.add_argument("--eval-examples", type=int, default=16)
+    parser.add_argument("--loss-chunk-tokens", type=int, default=16)
+    args = parser.parse_args()
+    if not torch.cuda.is_available():
+        parser.error("a CUDA GPU is required")
+    if min(args.allocator_cap_gib, args.max_length, args.train_limit, args.eval_limit,
+           args.max_steps, args.eval_examples, args.loss_chunk_tokens) < 1:
+        parser.error("all limits must be positive")
+
+    prepared = args.prepared_dir
+    manifest = json.loads((prepared / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("dataset") != DATASET:
+        parser.error("prepared data is not the pinned Turkish Daily Dialogues candidate")
+    selected = manifest["selected"]
+    for name, key in (("train.jsonl", "train_sha256"), ("eval.jsonl", "eval_sha256")):
+        if sha256(prepared / name) != selected[key]:
+            parser.error(f"prepared {name} hash does not match its manifest")
+
+    random.seed(42)
+    torch.manual_seed(42)
+    free, total = torch.cuda.mem_get_info(0)
+    fraction = args.allocator_cap_gib / (total / 2**30)
+    if fraction > 1:
+        parser.error("allocator cap exceeds physical GPU memory")
+    torch.cuda.set_per_process_memory_fraction(fraction, 0)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+    if not tokenizer.chat_template:
+        parser.error("pinned base tokenizer has no chat template")
+
+    train_rows = read_rows(prepared / "train.jsonl")
+    eval_rows = read_rows(prepared / "eval.jsonl")
+    random.Random(42).shuffle(train_rows)
+    train_rows, eval_rows = train_rows[:args.train_limit], eval_rows[:args.eval_limit]
+    train = [x for row in train_rows if (x := encode_conversation(row["messages"], tokenizer, args.max_length))]
+    evaluation = [x for row in eval_rows if (x := encode_conversation(row["messages"], tokenizer, args.max_length))]
+    if not train or not evaluation:
+        parser.error("tokenization left no train or evaluation examples")
+    if not all(any(token != -100 for token in item["labels"]) for item in train + evaluation):
+        raise AssertionError("assistant-only supervision is empty")
+
+    quant = BitsAndBytesConfig(
+        load_in_4bit=True, bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16,
+    )
+    started = time.time()
+    model = Qwen3_5ForCausalLM.from_pretrained(
+        MODEL, revision=REVISION, quantization_config=quant, torch_dtype=torch.bfloat16,
+        device_map={"": "cuda:0"}, low_cpu_mem_usage=True, attn_implementation="sdpa",
+    )
+    model.config.use_cache = False
+    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    module_names = {name.rsplit(".", 1)[-1] for name, _ in model.named_modules()}
+    targets = [name for name in ("q_proj", "v_proj", "in_proj_qkv", "out_proj") if name in module_names]
+    if not targets:
+        raise RuntimeError("no supported Qwen attention projection found for LoRA")
+    model = get_peft_model(model, LoraConfig(
+        r=4, lora_alpha=8, lora_dropout=0.0, bias="none",
+        task_type="CAUSAL_LM", target_modules=targets,
+    ))
+    core = model.get_base_model()
+    params = [parameter for parameter in model.parameters() if parameter.requires_grad]
+    optimizer = torch.optim.AdamW(params, lr=1e-4, weight_decay=0.01)
+
+    def loss_for(item, training):
+        input_ids = torch.tensor([item["input_ids"]], device="cuda:0")
+        labels = torch.tensor([item["labels"]], device="cuda:0")[:, 1:]
+        hidden = core.model(input_ids=input_ids, use_cache=False).last_hidden_state[:, :-1, :]
+        losses = []
+        for start in range(0, labels.shape[1], args.loss_chunk_tokens):
+            h = hidden[:, start:start + args.loss_chunk_tokens, :]
+            target = labels[:, start:start + args.loss_chunk_tokens]
+
+            def chunk_loss(states, expected):
+                logits = core.lm_head(states).float()
+                return F.cross_entropy(
+                    logits.reshape(-1, logits.shape[-1]), expected.reshape(-1),
+                    ignore_index=-100, reduction="sum",
+                )
+
+            if training:
+                losses.append(checkpoint(chunk_loss, h, target, use_reentrant=False))
+            else:
+                losses.append(chunk_loss(h, target))
+        count = labels.ne(-100).sum()
+        return torch.stack(losses).sum() / count
+
+    def evaluate():
+        model.eval()
+        total_loss, total_tokens = 0.0, 0
+        with torch.no_grad():
+            for item in evaluation[:args.eval_examples]:
+                count = sum(value != -100 for value in item["labels"][1:])
+                total_loss += float(loss_for(item, False)) * count
+                total_tokens += count
+        model.train()
+        return {"assistant_tokens": total_tokens, "masked_token_cross_entropy": total_loss / total_tokens}
+
+    before = evaluate()
+    order = list(range(len(train)))
+    random.Random(42).shuffle(order)
+    model.train()
+    steps, recent = 0, []
+    torch.cuda.reset_peak_memory_stats(0)
+    for index in order:
+        optimizer.zero_grad(set_to_none=True)
+        loss = loss_for(train[index], True)
+        if not torch.isfinite(loss):
+            raise FloatingPointError("non-finite assistant-only training loss")
+        loss.backward()
+        if any(parameter.grad is not None and not torch.isfinite(parameter.grad).all() for parameter in params):
+            raise FloatingPointError("non-finite LoRA gradient")
+        torch.nn.utils.clip_grad_norm_(params, 1.0)
+        optimizer.step()
+        steps += 1
+        recent.append(float(loss.detach()))
+        if steps >= args.max_steps:
+            break
+    torch.cuda.synchronize()
+    after = evaluate()
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    adapter = args.output_dir / "adapter"
+    model.save_pretrained(adapter, safe_serialization=True)
+    tokenizer.save_pretrained(adapter)
+    report = {
+        "status": "bounded_sft_pilot_completed",
+        "model": MODEL, "model_revision": REVISION,
+        "dataset": DATASET, "dataset_revision": manifest["revision"],
+        "training_data_sha256": selected["train_sha256"],
+        "evaluation_data_sha256": selected["eval_sha256"],
+        "runtime": {"torch": torch.__version__, "transformers": transformers.__version__,
+                    "peft": peft.__version__, "bitsandbytes": bitsandbytes.__version__},
+        "gpu": torch.cuda.get_device_name(0), "physical_vram_gib": round(total / 2**30, 3),
+        "free_before_gib": round(free / 2**30, 3), "allocator_cap_gib": round(total * fraction / 2**30, 3),
+        "sequence_length_limit": args.max_length, "lora_targets": targets,
+        "train_examples_tokenized": len(train), "eval_examples_tokenized": len(evaluation),
+        "optimizer_steps": steps, "train_loss_mean": sum(recent) / len(recent),
+        "eval_before": before, "eval_after": after,
+        "peak_allocated_gib": round(torch.cuda.max_memory_allocated(0) / 2**30, 3),
+        "peak_reserved_gib": round(torch.cuda.max_memory_reserved(0) / 2**30, 3),
+        "elapsed_seconds": round(time.time() - started, 1),
+        "limitations": [
+            "This is a small synthetic-dialogue feasibility pilot, not a general pretraining corpus or Umay 1.0.",
+            "The 7.75-GiB allocator cap is simulated on a larger Kaggle T4, not a physical 8-GiB RTX 4060.",
+            "A few optimizer steps and same-source loss do not establish quality or generalization.",
+            "The upstream CC BY 4.0 claim and generated dialogue quality still need review before public release.",
+        ],
+    }
+    report_path = args.output_dir / "pilot-report.json"
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
+
+
+if __name__ == "__main__":
+    main()
