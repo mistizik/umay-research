@@ -31,6 +31,8 @@ OASST1'in sabit hazır dışa aktarımında 41.305 İngilizceye karşı yalnız 
 
 ## Eğitim durumu ve sıradaki kapılar
 
+- Sabit Mistral NeMo tokenizer'ının şablonu, eğitim için tamamlanmış konuşmayı biçimlendirirken sistem mesajını atıyordu. [Model kodundaki düzeltme](https://github.com/mistizik/umay/commit/88542f3) sistem mesajını son kullanıcı dönüşüne ekler ve bu öneki modelin kendi üretim şablonuyla eşleştirir. 72 özgün sohbet ile iki dilli adayın 9.074 eğitim satırı kodlandı. Her asistan dönüşünde bir bitiş tokenı hedefte kaldı. 2.048 tokenı aşan üç satırın tümü İngilizceydi. Bu üç satır için kesme veya daha uzun eğitim penceresi kararı açık. Kontrol CPU'da yalnız tokenizer ile yapıldı.
+
 - 12B üzerinde kısa SFT pilotları yapılmıştır; bunlar Mistral-Nemo tabanlı adaptörlerdir. Ayrıca Qwen3.5-4B ile 32 sentetik sohbet örneğinde dört optimizer adımlı QLoRA denemesi Kaggle T4 üzerinde 7,75 GiB allocator simülasyonunda geçti. Bunların hiçbiri sıfırdan eğitilmiş Umay değildir; 128k eğitim veya gerçek 8 GiB RTX 4060 uygunluğu gösterilmedi. [4B pilot ölçümü](reports/kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json).
 - Bu koşu tamamlandıktan sonra Kaggle oturumu durduruldu; şu anda devam eden bir eğitim doğrulanmıyor.
 - MOT v1.11 bu çalışma alanına indirildi ve ilk teknik taramadan geçti; henüz karantinada. İnsan hak/mahremiyet örneklemesi, yakın tekrar ve benchmark sızıntısı incelemesi, kaynak çeşitliliği ve belge/zaman bazlı split yapılmalı. Diğer büyük adaylarda da kaynak zinciri ve yeniden dağıtım koşulları netleşmeden veri eğitim için onaylanmamalı.
