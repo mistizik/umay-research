@@ -1,5 +1,13 @@
 # Mistizik — Umay ve İye araştırması
 
+## Umay 1.0 durumu
+
+İlk Türkçe ve İngilizce sohbet sürümü geliştirme aşamasında. Fiziksel RTX 4060'ta dört eğitim adımı tamamlayan 4B adaptör, ayrı stok kartı geliştirme setinde tabanın 21/48 sonucunu 24/48'e çıkardı. Ölçüm, stok kartı görevlerinde sıkı eşleşmeye dayanıyor. Genel sohbet karşılaştırması henüz tamamlanmadı. [GPU deney kaydı](GPU-ORTAMI.md#özel-stok-kartı-pilotu-ve-geliştirme-kıyası-9-aralık-2026).
+
+`prepare_natural72_pilot.py`, 72 özgün sohbet adayından özel inceleme için 24 eğitim ve 8 izleme örneği ayırır. Sabit 4B Qwen tokenizer'ıyla seçilen tam konuşmalar 61–342 token, yani 384 token taslak sınırına sığıyor. CUDA bellek kullanımı ve veri incelemesi açık. Ayrı geliştirme setindeki 24 sohbet ve 56 ölçüt için `umay_natural_dev.py`, taban ve adaptör çıktılarını model adlarını gizleyerek insan değerlendirmesine hazırlar.
+
+## Araştırma özeti
+
 Güncel veri kümesi ve eğitim hazırlık kararı: [VERI-HAZIRLIK.md](VERI-HAZIRLIK.md). MOT v1.11'in Türkçe/İngilizce haber alt kümeleri ilk kez indirildi ve tarandı; tek kaynaklı olduğu ve hak/mahremiyet incelemesi beklediği için eğitim korpusu olarak onaylanmadı.
 
 Umay 1.0 Türkçe ağırlıklı iki dilli ilk model hedefidir. Su İyesi (BPE), Ateş İyesi (Unigram) ve Yer İyesi (WordPiece) tokenizer adaylarının çalışma adlarıdır. Tokenizer/veri envanteri deneylerine ek olarak Qwen3-0.6B yapılandırılmış-belge SFT, 12B Mistral-Nemo tabanlı kısa QLoRA ve 4B sentetik sohbet SFT pilotları yürütüldü. Genel sohbet kalite kapısı henüz doğrulanmadı; önceki 0.6B sohbet testinde adaptör temel modelden düşük kaldı. Bu küçük adaptör pilotları yayıma hazır veya bağımsız Umay değildir; 4B koşusu yalnızca 32+32 sentetik diyalog ve dört optimizer adımını kapsar. Sonuçlar [model değerlendirme planı](MODEL-EVALUASYON-PLANI.md) ve [deney günlüğünde](reports/README.md) kayıtlıdır. Ön tokenizer sonuçları [TOKENIZER-PILOT.md](TOKENIZER-PILOT.md) dosyasındadır.

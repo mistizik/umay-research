@@ -9,6 +9,7 @@ from pathlib import Path
 
 QWEN_4B_MODEL = "Qwen/Qwen3.5-4B-Base"
 QWEN_4B_REVISION = "1001bb4d826a52d1f399e183466143f4da7b741b"
+QWEN_4B_STOP_IDS = [248044, 248046]  # End of text and end of assistant turn for this revision.
 
 
 def model_load_configuration(model, revision, *, qwen_nf4, torch, transformers):
@@ -96,6 +97,11 @@ def main():
     cases = [json.loads(line) for line in args.cases.read_text(encoding="utf-8").splitlines() if line]
     # Both arms use the same tokenizer and template, not an adapter-local copy.
     tokenizer = transformers.AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+    stop_ids = tokenizer.eos_token_id
+    if args.qwen_nf4:
+        stop_ids = [stop_ids, tokenizer.convert_tokens_to_ids("<|im_end|>")]
+        if stop_ids != QWEN_4B_STOP_IDS:
+            parser.error("pinned Qwen EOS or assistant end token differs")
     model = loader.from_pretrained(args.model, **load_kwargs)
     if not torch.cuda.is_available():
         model.to("cpu")
@@ -118,6 +124,7 @@ def main():
     }
     if args.qwen_nf4:
         common["inference_mode"] = "qwen_nf4_double_quant_bfloat16_cuda0_sdpa"
+        common["eos_token_ids"] = stop_ids
         common["chat_template_sha256"] = hashlib.sha256(
             json.dumps(tokenizer.chat_template, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
         common["runtime"] = {"torch": torch.__version__, "transformers": transformers.__version__}
@@ -135,7 +142,7 @@ def main():
             batch = {key: value.to(device) for key, value in batch.items()}
             with torch.inference_mode():
                 generated = model.generate(**batch, max_new_tokens=args.max_new_tokens, do_sample=False,
-                                           pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id)
+                                           pad_token_id=tokenizer.pad_token_id, eos_token_id=stop_ids)
             output = tokenizer.decode(generated[0, batch["input_ids"].shape[-1]:], skip_special_tokens=True)
             stream.write(json.dumps({"case_id": case_id, "output": output, **common}, ensure_ascii=False) + "\n")
     print(json.dumps({"cases": len(cases), "output": str(args.output), **common}, ensure_ascii=False))

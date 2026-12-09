@@ -103,13 +103,13 @@ def arm_commands(fixture, adapter, output):
     return result
 
 
-def checked_predictions(rows, cases, fixture_sha, expected_adapter):
+def checked_predictions(rows, cases, fixture_sha, expected_adapter, max_new_tokens=MAX_NEW_TOKENS):
     ids = [row.get("case_id") for row in rows]
     if len(ids) != len(cases) or set(ids) != set(cases):
         raise ValueError("missing, duplicate or unexpected prediction IDs")
     fixed = {"model": QWEN_4B_MODEL, "revision": QWEN_4B_REVISION,
              "cases_sha256": fixture_sha, "adapter_sha256": expected_adapter,
-             "inference_mode": MODE, "max_new_tokens": MAX_NEW_TOKENS,
+             "inference_mode": MODE, "max_new_tokens": max_new_tokens,
              "disable_thinking": True, "do_sample": False}
     comparable = None
     for row in rows:
