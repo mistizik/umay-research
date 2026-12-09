@@ -24,6 +24,8 @@ Kaggle T4×2 oturumunda yalnızca GPU0 (14,56 GiB) kullanıldı; PyTorch allocat
 
 Bu, 14,56 GiB T4 üzerindeki 8 GiB allocator simülasyonudur; gerçek RTX 4060 deneyi değildir. Bu yazılım/yükleme yolunda 9B modelin 8 GiB sınırda sığmadığını gösterir; başka yükleyici, offload, çoklu GPU, farklı model ve daha yüksek VRAM hakkında hüküm vermez. Kaggle oturumu test sonrasında durduruldu ve arayüzde kapalı olduğu doğrulandı.
 
+Sabit [9B Base revizyonunun](https://huggingface.co/Qwen/Qwen3.5-9B-Base/tree/68c46c4b3498877f3ef123c856ecfde50c39f404) dört SafeTensors başlığını okuyarak metin ağırlıkları için iyimser bir alt tahmin hesapladık. BF16 embedding ve çıkış matrisi birlikte 3,79 GiB. Görüntü kulesi dışarıda tutulup diğer iki boyutlu ağırlıklar ham 4 bit sayılınca toplam **7,13 GiB** oluyor. Ölçekler, çalışma alanı, KV önbelleği ve eğitim belleği bu sayıya dahil değil. Önceden NF4'e çevirme yükleme sırasındaki dönüşüm maliyetini kaldırabilir. Yerleşik bellek hâlâ 4060'la ölçülmeli.
+
 ## Qwen3.5-4B QLoRA için 8 GiB sınır denemesi — 7 Aralık 2026
 
 Aynı 14,56 GiB T4'te PyTorch allocator 8 GiB'e sınırlandı; `Qwen/Qwen3.5-4B-Base` bitsandbytes NF4/double-quant, BF16 compute, batch 1, rank-4 LoRA ve gradient checkpointing ile yüklendi. Tam-logit kaybı yerine 16 pozisyonluk vocab-logit parçalarıyla tek sentetik optimizer adımı 2.560 tokenda 47,43 saniyede tamamlandı; örneklenen süreç tepe tahsisi 7,27 GiB ve rezervasyonu 7,98 GiB oldu. 3.072 ve 4.096 token OOM verdi. [Ölçüm](reports/kaggle-qwen35-4b-qlora-8gicap-20261207.json).
