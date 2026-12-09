@@ -65,6 +65,15 @@ Türkçe kayıp iki tohumda da 16.000 adayında biraz daha düşüktü. İngiliz
 
 Tekrar: `python tokenizer_lm_pilot.py --corpus data/corpus-20261204T154601Z --fit-corpus data/corpus-20261206T094310Z --bpe-fit data/su-vocab-chat-16000 --bpe-fit data/su-vocab-chat-32000 --output data/yeni-su-lm-42.json --steps 40 --block-tokens 255 --budget-mode fixed_tokens --seed 42 --device cpu`.
 
+**Dengeli haber tanısı.** `prepare_mot_su_diagnostic.py`, hash'i sabit MOT v1.11 arşivlerinden 96 Türkçe ve 96 İngilizce VOA haber kesiti seçti. Tam metin ve kesitleri tokenizer-fit ve model korpuslarında tam eşleşme açısından kontrol etti. Dosyalar ikinci çalıştırmada bayt düzeyinde aynı üretildi. Özel veri çıktısı Git'e eklenmedi. Kesitler yalnızca yukarıdaki iki tohumun değerlendirmesinde `--diagnostic` yoluyla kullanıldı.
+
+| Tohum | Türkçe 16k → 32k bit/bayt | İngilizce 16k → 32k bit/bayt |
+|---:|---:|---:|
+| 42 | 3,349 → 3,239 | 4,048 → 3,853 |
+| 43 | 3,244 → 3,145 | 4,115 → 3,916 |
+
+32.000 aday iki dilde ve iki tohumda daha düşük kayıp verdi. Sonuç tek haber kuruluşu ve iki tohumla sınırlı. 282 belgeli önceki Türkçe doğrulamada sıralama ters kaldığı için iki adayı koruyoruz. Tam eşleşme kontrolü yakın kopyaları dışlamaz. Bu puanlar sohbet kalitesini ölçmez. Tanı dosyasının SHA-256 değeri `2d8a6980935cc201faaa163eda65828b889cbda1d7520a616f1792d2896eb8b9`.
+
 Önceki model pilotları eşit sayıda belge/adım kullandı; tokenizer'lar aynı metinleri farklı sayıda tokene ayırdığı için işlenen eğitim tokenı ve gerçek hesap miktarı eşit değildi. `tokenizer_lm_pilot.py` artık `--budget-mode fixed_tokens` seçeneğiyle her adaya aynı sayıda 1.023-token içerik/paket akışı ve dış BOS bağlamıyla 1.024-token girdi verir. Böylece optimizer adımı, dizi uzunluğu ve hedef tahmin sayısı (adım başına 1.023) eşitlenerek yaklaşık eğitim hesabı karşılaştırılır. BOS ve belge sınırı, tokenizer sözlüğünden bağımsız iki model tokenıdır; `[UNK]` kimliği artık bunlardan biri olarak kullanılmaz. Paket içindeki belge sınırları tahmin hedefine girebilir; raporda içerik tokenları, toplam tahmin sayısı, kaynak belge sayısı ve belge baytları ayrı tutulur. Son belge paket sınırında kesilebildiği için `fixed_tokens` modundaki kaynak bayt sayısı tam tüketilen metin miktarı değildir. Normal belge/bayt koşularında içerik başına BOS ve belge-sonu sınırı eklenir; bu yüzden eğitim örneği en fazla 1.024 model pozisyonudur.
 
 `fixed_bytes` seçeneği aynı ortak belge örneklerini ve ham UTF-8 bayt bütçesini kullanır; optimizer adımı belge sayısına göre eşit kalır, token sayısı ve hesap miktarı tokenizer'a göre değişebilir. Rapor her adayın içerik tokenı, model girdi/hedef tokenı, kaynak baytı, belge ve optimizer adımı sayısını verir. `--device auto` CUDA varsa GPU'yu, yoksa CPU'yu seçer; karşılaştırmalı süre ve bellek sonuçları hedef GPU'da alınmalıdır. Önceki raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
