@@ -23,6 +23,8 @@ Bu aday **insan kalite incelemesi, bağımsız lisans/atıf onayı veya kör dı
 
 OASST1'in sabit hazır dışa aktarımında 41.305 İngilizceye karşı yalnız 37 Türkçe mesaj (9 ağaç) var; iki dilli eğitim için Türkçe payı yetersiz. [Ölçüm ve tekrar komutu](reports/oasst1-language-coverage-fdf72ae.md), [toplu rapor](reports/oasst1-language-coverage-fdf72ae.json).
 
+`prepare_oasst_train_continuations.py` mevcut 2.657 İngilizce eğitim satırının 986'sı için aynı ağaçtan ikinci bir kullanıcı ve asistan dönüşü seçti. İlk tur ve kayıt kimliği korundu. İkinci tur adayları topluluk inceleme etiketi, asistan sırası ve mevcut içerik filtrelerinden geçti. Eski tek turlu satırların yerine kullanılabilecek bu alternatifler özel inceleme klasöründe tutuluyor. DEV24'ün 10 İngilizce kullanıcı dönüşüyle tam ve yakın eşleşme bulunmadı. NeMo tokenizer'ı 986 adayın her birinde iki asistan bitişi buldu. Bir aday 2.048 tokenı aştı. İnsan kalite ve kullanım incelemesi bekleniyor.
+
 ### Özgün sohbet adayının ikinci incelemesi
 
 72 sohbetin tamamında AI ile ikinci bir içerik incelemesi yapıldı. Dört hedef yanıt ve ölçütü düzeltildi. Özel pilot yeniden üretildi. 24 eğitim ve 8 izleme örneği sabit Qwen 4B tokenizer'ıyla 61–342 token aralığında. İnsan kalite incelemesi ve kullanım kararı bekleniyor.
