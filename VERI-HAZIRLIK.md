@@ -23,6 +23,12 @@ Bu aday **insan kalite incelemesi, bağımsız lisans/atıf onayı veya kör dı
 
 OASST1'in sabit hazır dışa aktarımında 41.305 İngilizceye karşı yalnız 37 Türkçe mesaj (9 ağaç) var; iki dilli eğitim için Türkçe payı yetersiz. [Ölçüm ve tekrar komutu](reports/oasst1-language-coverage-fdf72ae.md), [toplu rapor](reports/oasst1-language-coverage-fdf72ae.json).
 
+### Özgün sohbet adayının ikinci incelemesi
+
+72 sohbetin tamamında AI ile ikinci bir içerik incelemesi yapıldı. Dört hedef yanıt ve ölçütü düzeltildi. Özel pilot yeniden üretildi. 24 eğitim ve 8 izleme örneği sabit Qwen 4B tokenizer'ıyla 61–342 token aralığında. İnsan kalite incelemesi ve kullanım kararı bekleniyor.
+
+`audit_chat_dev_overlap.py` DEV24'ün 32 kullanıcı dönüşünü, özgün 72 sohbetin ve ayrı 9.074 satırlık iki dilli adayın eğitim istemleriyle karşılaştırdı. İki karşılaştırmada da aynı dil içinde 0 normalize tam eşleşme ve 0 yakın eşleşme bulundu. Yakın eşleşme, iki tarafta en az beş farklı kelime üçlüsü ve yüzde 80 kapsama gerektirir. Kontrol anlamca benzer yeniden yazımları veya eğitim öncesi sızıntıyı dışlamaz. DEV cevap anahtarı işleme alınmadı.
+
 ## Eğitim durumu ve sıradaki kapılar
 
 - 12B üzerinde kısa SFT pilotları yapılmıştır; bunlar Mistral-Nemo tabanlı adaptörlerdir. Ayrıca Qwen3.5-4B ile 32 sentetik sohbet örneğinde dört optimizer adımlı QLoRA denemesi Kaggle T4 üzerinde 7,75 GiB allocator simülasyonunda geçti. Bunların hiçbiri sıfırdan eğitilmiş Umay değildir; 128k eğitim veya gerçek 8 GiB RTX 4060 uygunluğu gösterilmedi. [4B pilot ölçümü](reports/kaggle-qwen35-4b-daily-dialogues-pilot-20261208.json).
