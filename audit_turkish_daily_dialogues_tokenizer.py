@@ -11,10 +11,7 @@ import tokenizers
 import transformers
 from transformers import AutoTokenizer
 
-from train_umay_12b_qlora import MODEL, MODEL_REVISION, encode_conversation
-
-
-def audit_split(path, tokenizer, max_length, expected_hash):
+def audit_split(path, tokenizer, max_length, expected_hash, encode_conversation):
     path = Path(path)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != expected_hash:
@@ -47,6 +44,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-length", type=int, default=2048)
     args = parser.parse_args()
+    try:
+        from train_umay_12b_qlora import MODEL, MODEL_REVISION, encode_conversation
+    except ModuleNotFoundError as exc:
+        if exc.name != "train_umay_12b_qlora":
+            raise
+        parser.error("set PYTHONPATH to the separate mistizik/umay checkout")
     manifest = json.loads((args.prepared_dir / "manifest.json").read_text(encoding="utf-8"))
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=MODEL_REVISION)
     report = {
@@ -61,7 +64,7 @@ def main():
                                 ("eval", "eval.jsonl", "eval_sha256"),
                                 ("test", "test.jsonl", "test_sha256")):
         report["splits"][name] = audit_split(
-            args.prepared_dir / filename, tokenizer, args.max_length, manifest["selected"][key]
+            args.prepared_dir / filename, tokenizer, args.max_length, manifest["selected"][key], encode_conversation
         )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
