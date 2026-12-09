@@ -102,6 +102,12 @@ Bu bulgu, doğal 128k bağlamlı hazır temel modeli kısa dizilerle QLoRA uyarl
 
 Kısa bağlamlı 12B QLoRA tekrar koşucusu [model deposuna taşındı](https://github.com/mistizik/umay/tree/5384adf85ba27d72052fcb8a9256b734678bc664#experimental-12b-training). CPU ön kontrolü, manifest ve split hash'lerini doğrular. Daha önce tamamlanan 5.000 örnekli eğitim Colab not defterinde çalıştı. Taşınan CLI ile CUDA eğitimi henüz tekrar edilmedi. Colab L4'te daha önceki 2.048 tokenlı tek eğitim adımı yaklaşık 16,4 GiB örneklenen VRAM tepesine ulaştı.
 
+### 12B pilot adaptörüyle yerel CPU çıkarımı
+
+625 adımlık 12B pilotun 160 LoRA tensörü llama.cpp `620d222` ile F32 GGUF'a çevrildi. Dönüşüm için sabit NF4 konfigürasyonunun yerel kopyasından yalnızca `quantization_config` alanı çıkarıldı. [Bartowski Q4_K_M tabanının](https://huggingface.co/bartowski/Mistral-Nemo-Instruct-2407-GGUF/blob/a2dd64a0a76ea1bdb2bb6ab6fa5496b003c7c908/Mistral-Nemo-Instruct-2407-Q4_K_M.gguf) 131.072 token kimliği ve sohbet şablonu adaptör arşiviyle bire bir eşleşti. Ağırlıklar yerel kaldı.
+
+Intel i5-10210U'da dört CPU iş parçacığı ve 512 token bağlamla aynı iki istem adaptör ölçeği 0 ve 1 olarak üretildi. Medyan hız 0,99 token/sn, sunucunun tepe yerleşik belleği 7,32 GiB. İki Türkçe yanıt da 48 çıktı tokenı sınırında kesildi. İngilizce yanıtta iki sürüm de kaynakta belirtilmeyen iade koşulunu kesinleştirdi. Bu çalışma adaptörün kısa CPU çıkarımını doğrular. Türkçe veya İngilizce kalite artışı, 128k bağlam ve GPU eğitim uygunluğu açık.
+
 ## Colab G4 üzerinde 128k QLoRA bellek denemesi — 7 Aralık 2026
 
 Colab'da `NVIDIA RTX PRO 6000 Blackwell Server Edition` (94,97 GiB CUDA belleği) üzerinde aynı sabitlenmiş 12B 4-bit checkpoint, batch 1, rank 4 q/v LoRA ve gradient checkpointing ile 131.072 tokenlık sentetik bir geri yayılım denendi. Ölçüm Transformers 5.24.0, PEFT 0.22.0 ve bitsandbytes 0.50.2 kullandı. Deneme **OOM ile başarısız oldu**: 7 GiB daha ayırmak istediğinde 5,39 GiB boştu; `nvidia-smi` örneklemeli tepe 94.289 MiB idi. [Ham ölçüm](reports/qlora-12b-128k-rtxpro6000-20261207.json).
