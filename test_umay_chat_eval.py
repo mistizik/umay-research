@@ -2,8 +2,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
-from generate_umay_chat_predictions import input_messages, tree_sha256
+from generate_umay_chat_predictions import (
+    QWEN_4B_MODEL, QWEN_4B_REVISION, input_messages, model_load_configuration,
+    tree_sha256, validate_qwen_adapter_metadata,
+)
 from umay_chat_eval import check, score
 
 
@@ -39,6 +43,56 @@ class UmayChatEvalTest(unittest.TestCase):
             self.assertEqual(tree_sha256(root), first)
             (root / "b").write_text("two", encoding="utf-8")
             self.assertNotEqual(tree_sha256(root), first)
+
+    @staticmethod
+    def loading_stubs(cuda):
+        torch = SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: cuda),
+                                float16="fp16", float32="fp32", bfloat16="bf16")
+        transformers = SimpleNamespace(AutoModelForCausalLM="auto", Qwen3_5ForCausalLM="qwen",
+                                       BitsAndBytesConfig=lambda **kwargs: kwargs)
+        return torch, transformers
+
+    def test_legacy_generator_load_configuration_is_unchanged(self):
+        for cuda in (False, True):
+            torch, transformers = self.loading_stubs(cuda)
+            loader, kwargs = model_load_configuration("sample", "a" * 40, qwen_nf4=False,
+                                                      torch=torch, transformers=transformers)
+            common = {"revision": "a" * 40, "low_cpu_mem_usage": True}
+            expected = {**common, "torch_dtype": "fp32"}
+            if cuda:
+                expected = {**common, "device_map": "auto", "torch_dtype": "fp16",
+                            "attn_implementation": "sdpa"}
+            self.assertEqual((loader, kwargs), ("auto", expected))
+
+    def test_qwen_nf4_uses_pinned_gpu_with_same_loading_options_for_both_arms(self):
+        torch, transformers = self.loading_stubs(True)
+        loader, kwargs = model_load_configuration(QWEN_4B_MODEL, QWEN_4B_REVISION, qwen_nf4=True,
+                                                  torch=torch, transformers=transformers)
+        self.assertEqual(loader, "qwen")
+        self.assertEqual(kwargs, {
+            "revision": QWEN_4B_REVISION, "low_cpu_mem_usage": True,
+            "device_map": {"": "cuda:0"}, "torch_dtype": "bf16",
+            "attn_implementation": "sdpa", "use_kernels": False,
+            "quantization_config": {"load_in_4bit": True, "bnb_4bit_quant_type": "nf4",
+                                    "bnb_4bit_use_double_quant": True,
+                                    "bnb_4bit_compute_dtype": "bf16"},
+        })
+        validate_qwen_adapter_metadata({"base_model_name_or_path": QWEN_4B_MODEL})
+
+    def test_qwen_nf4_rejects_wrong_target_no_cuda_and_mismatched_adapter(self):
+        for model, revision, cuda, msg in (
+            ("other", QWEN_4B_REVISION, True, "requires the pinned"),
+            (QWEN_4B_MODEL, "a" * 40, True, "requires the pinned"),
+            (QWEN_4B_MODEL, QWEN_4B_REVISION, False, "requires CUDA"),
+        ):
+            torch, transformers = self.loading_stubs(cuda)
+            with self.assertRaisesRegex(ValueError, msg):
+                model_load_configuration(model, revision, qwen_nf4=True,
+                                         torch=torch, transformers=transformers)
+        for config in ({"base_model_name_or_path": "other"},
+                       {"base_model_name_or_path": QWEN_4B_MODEL, "revision": "a" * 40}):
+            with self.assertRaisesRegex(ValueError, "adapter metadata"):
+                validate_qwen_adapter_metadata(config)
 
     def test_generation_drops_reference_assistant_answer(self):
         row = {"messages": [{"role": "user", "content": "Soru?"},

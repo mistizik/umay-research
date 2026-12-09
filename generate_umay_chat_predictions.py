@@ -7,6 +7,44 @@ import json
 from pathlib import Path
 
 
+QWEN_4B_MODEL = "Qwen/Qwen3.5-4B-Base"
+QWEN_4B_REVISION = "1001bb4d826a52d1f399e183466143f4da7b741b"
+
+
+def model_load_configuration(model, revision, *, qwen_nf4, torch, transformers):
+    """Return matching loading settings for both comparison arms."""
+    kwargs = {"revision": revision, "low_cpu_mem_usage": True}
+    if qwen_nf4:
+        if (model, revision.lower()) != (QWEN_4B_MODEL, QWEN_4B_REVISION):
+            raise ValueError("--qwen-nf4 requires the pinned Qwen3.5-4B-Base model and revision")
+        if not torch.cuda.is_available():
+            raise ValueError("--qwen-nf4 requires CUDA")
+        kwargs.update(
+            device_map={"": "cuda:0"},
+            torch_dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+            use_kernels=False,
+            quantization_config=transformers.BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_compute_dtype=torch.bfloat16,
+            ),
+        )
+        return transformers.Qwen3_5ForCausalLM, kwargs
+    if torch.cuda.is_available():
+        kwargs.update(device_map="auto", torch_dtype=torch.float16, attn_implementation="sdpa")
+    else:
+        kwargs.update(torch_dtype=torch.float32)
+    return transformers.AutoModelForCausalLM, kwargs
+
+
+def validate_qwen_adapter_metadata(config):
+    if (config.get("base_model_name_or_path") != QWEN_4B_MODEL or
+            config.get("revision") not in (None, QWEN_4B_REVISION)):
+        raise ValueError("--qwen-nf4 adapter metadata does not match the pinned base model")
+
+
 def tree_sha256(path):
     root = Path(path)
     digest = hashlib.sha256()
@@ -35,6 +73,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-new-tokens", type=int, default=128)
     parser.add_argument("--disable-thinking", action="store_true", help="Pass enable_thinking=False to a compatible chat template")
+    parser.add_argument("--qwen-nf4", action="store_true", help="Use explicit CUDA:0 NF4 for the pinned Qwen3.5-4B-Base in both arms")
     args = parser.parse_args()
     if len(args.revision) != 40 or any(c not in "0123456789abcdef" for c in args.revision.lower()):
         parser.error("--revision must be a full 40-character immutable commit SHA")
@@ -44,16 +83,20 @@ def main():
         parser.error("--adapter must point to an existing local directory")
 
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    import transformers
 
+    try:
+        loader, load_kwargs = model_load_configuration(
+            args.model, args.revision, qwen_nf4=args.qwen_nf4, torch=torch, transformers=transformers)
+        if args.qwen_nf4 and args.adapter:
+            validate_qwen_adapter_metadata(json.loads(
+                (args.adapter / "adapter_config.json").read_text(encoding="utf-8")))
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
     cases = [json.loads(line) for line in args.cases.read_text(encoding="utf-8").splitlines() if line]
-    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
-    load_kwargs = {"revision": args.revision, "low_cpu_mem_usage": True}
-    if torch.cuda.is_available():
-        load_kwargs.update(device_map="auto", torch_dtype=torch.float16, attn_implementation="sdpa")
-    else:
-        load_kwargs.update(torch_dtype=torch.float32)
-    model = AutoModelForCausalLM.from_pretrained(args.model, **load_kwargs)
+    # Both arms use the same tokenizer and template, not an adapter-local copy.
+    tokenizer = transformers.AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+    model = loader.from_pretrained(args.model, **load_kwargs)
     if not torch.cuda.is_available():
         model.to("cpu")
     adapter_hash = None
@@ -62,7 +105,8 @@ def main():
         adapter_hash = tree_sha256(args.adapter)
         model = PeftModel.from_pretrained(model, str(args.adapter))
     model.eval()
-    device = next(model.parameters()).device
+    device = (model.get_input_embeddings().weight.device if args.qwen_nf4
+              else next(model.parameters()).device)
     common = {
         "model": args.model,
         "revision": args.revision,
@@ -72,6 +116,11 @@ def main():
         "do_sample": False,
         "disable_thinking": args.disable_thinking,
     }
+    if args.qwen_nf4:
+        common["inference_mode"] = "qwen_nf4_double_quant_bfloat16_cuda0_sdpa"
+        common["chat_template_sha256"] = hashlib.sha256(
+            json.dumps(tokenizer.chat_template, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+        common["runtime"] = {"torch": torch.__version__, "transformers": transformers.__version__}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
         for case in cases:
