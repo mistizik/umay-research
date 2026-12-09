@@ -126,7 +126,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--corpus', type=Path, required=True)
     p.add_argument('--fit-corpus', type=Path, required=True, help='Corpus used to train candidate tokenizer files')
-    p.add_argument('--tokenizers', type=Path, required=True)
+    candidates = p.add_mutually_exclusive_group(required=True)
+    candidates.add_argument('--tokenizers', type=Path)
+    candidates.add_argument('--bpe-fit', type=Path, action='append', help='Compare two or more BPE fit directories by vocabulary size')
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--steps', type=int, default=100, help='Optimizer steps per tokenizer')
     p.add_argument('--budget-mode', choices=['document_steps', 'fixed_tokens', 'fixed_bytes'], default='document_steps')
@@ -136,7 +138,10 @@ def main():
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--diagnostic', type=Path, help='Optional complete external diagnostic directory')
     p.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='auto')
+    p.add_argument('--block-tokens', type=int, default=1023, help='Content tokens per fixed-token training block')
     args = p.parse_args()
+    if not 1 <= args.block_tokens <= 1023:
+        p.error('--block-tokens must be between 1 and 1023')
     if args.budget_mode == 'fixed_bytes' and (args.target_bytes is None or args.target_bytes < 1):
         p.error('--budget-mode fixed_bytes requires a positive --target-bytes')
     if args.device == 'cuda' and not torch.cuda.is_available(): raise SystemExit('CUDA requested but unavailable')
@@ -144,19 +149,28 @@ def main():
     verify(args.corpus)
     verify(args.fit_corpus)
     names = ('bpe', 'wordpiece', 'unigram')
-    paths = {name: args.tokenizers / (name+'.json') for name in names}
+    paths = {name: args.tokenizers / (name+'.json') for name in names} if args.tokenizers else {}
+    fit_paths = {name: args.tokenizers/'sonuclar.json' for name in paths}
+    if args.bpe_fit:
+        if len(args.bpe_fit) < 2 or args.sentencepiece_model or args.sentencepiece_report:
+            p.error('--bpe-fit requires at least two directories and excludes SentencePiece')
+        for directory in args.bpe_fit:
+            path = directory/'bpe.json'
+            name = f'bpe-{Tokenizer.from_file(str(path)).get_vocab_size()}'
+            if name in paths:
+                p.error('--bpe-fit requires distinct vocabulary sizes')
+            paths[name], fit_paths[name] = path, directory/'sonuclar.json'
     models = {name: Tokenizer.from_file(str(path)) for name, path in paths.items()}
     if (args.sentencepiece_model is None) != (args.sentencepiece_report is None):
         p.error('--sentencepiece-model and --sentencepiece-report must be provided together')
     fit_manifest = json.loads((args.fit_corpus/'manifest.json').read_text(encoding='utf8'))
-    fit_report_path = args.tokenizers/'sonuclar.json'
-    fit_report = json.loads(fit_report_path.read_text(encoding='utf8'))
-    fit_meta = fit_report.get('metadata', {})
-    if (fit_meta.get('train_sha256') != fit_manifest['files_sha256']['train.jsonl'] or
-        fit_meta.get('eval_sha256') != fit_manifest['files_sha256']['validation.jsonl']):
-        raise RuntimeError('Tokenizer fit report does not match fit corpus')
     for name, path in paths.items():
-        if fit_report.get(name, {}).get('tokenizer_sha256') != digest(path):
+        fit_report = json.loads(fit_paths[name].read_text(encoding='utf8'))
+        fit_meta = fit_report.get('metadata', {})
+        if (fit_meta.get('train_sha256') != fit_manifest['files_sha256']['train.jsonl'] or
+            fit_meta.get('eval_sha256') != fit_manifest['files_sha256']['validation.jsonl']):
+            raise RuntimeError('Tokenizer fit report does not match fit corpus')
+        if fit_report.get('bpe' if args.bpe_fit else name, {}).get('tokenizer_sha256') != digest(path):
             raise RuntimeError(f'{name} tokenizer does not match fit report')
     sentencepiece_report = None
     if args.sentencepiece_model:
@@ -170,8 +184,10 @@ def main():
             raise RuntimeError('SentencePiece model does not match its verified fit report and corpus')
         models['sentencepiece_unigram'] = SentencePieceBackend(
             spm.SentencePieceProcessor(model_file=str(args.sentencepiece_model)))
-    if any(m.get_vocab_size() != TOKENIZER_VOCAB_SIZE or m.token_to_id('[UNK]') is None for m in models.values()):
-        raise SystemExit('All tokenizers must have 8000 tokens and an unknown-token ID')
+    if any((not args.bpe_fit and m.get_vocab_size() != TOKENIZER_VOCAB_SIZE) or
+           m.token_to_id('[UNK]') is None for m in models.values()):
+        raise SystemExit('Tokenizers need an unknown-token ID and the standard comparison needs 8000 tokens')
+    largest_vocab = max(m.get_vocab_size() for m in models.values())
     fit_train_hashes, fit_validation_hashes = set(), set()
     for split, destination in (('train', fit_train_hashes), ('validation', fit_validation_hashes)):
         with (args.fit_corpus/(split+'.jsonl')).open(encoding='utf8') as f:
@@ -215,7 +231,8 @@ def main():
     report = {'purpose': 'single-seed exploratory same-document pilot; not tokenizer selection or final model',
               'script_sha256': digest(Path(__file__)), 'train_sha256': manifest['files_sha256']['train.jsonl'],
               'validation_sha256': manifest['files_sha256']['validation.jsonl'],
-              'tokenizer_fit': {'report_sha256': digest(fit_report_path),
+              'tokenizer_fit': {**({'report_sha256': digest(fit_paths['bpe'])} if not args.bpe_fit else
+                                    {'report_sha256_by_candidate': {name: digest(path) for name, path in fit_paths.items()}}),
                                 'train_sha256': fit_meta['train_sha256'],
                                 'validation_sha256': fit_meta['eval_sha256'],
                                 **({'sentencepiece_report_sha256': digest(args.sentencepiece_report),
@@ -235,12 +252,14 @@ def main():
               'train_excluded': train_excluded, 'validation_excluded': validation_excluded,
               'steps_per_model': args.steps if args.budget_mode != 'fixed_bytes' else None,
               'budget_mode': args.budget_mode,
-              'target_train_sequence_tokens_per_model': args.steps * 1024 if args.budget_mode == 'fixed_tokens' else None,
-              'target_train_prediction_tokens_per_model': args.steps * 1023 if args.budget_mode == 'fixed_tokens' else None,
+              'target_train_sequence_tokens_per_model': args.steps * (args.block_tokens + 1) if args.budget_mode == 'fixed_tokens' else None,
+              'target_train_prediction_tokens_per_model': args.steps * args.block_tokens if args.budget_mode == 'fixed_tokens' else None,
               'target_train_bytes_per_model': args.target_bytes if args.budget_mode == 'fixed_bytes' else None,
               'seed': args.seed, 'batch_size': 1, 'max_content_tokens': 1022,
-              'tokenizer_vocab_size': TOKENIZER_VOCAB_SIZE, 'model_vocab_size': MODEL_VOCAB_SIZE,
-              'model_bos_id': MODEL_BOS_ID, 'model_document_boundary_id': MODEL_DOCUMENT_BOUNDARY_ID,
+              'tokenizer_vocab_size': None if args.bpe_fit else TOKENIZER_VOCAB_SIZE,
+              'model_vocab_size': None if args.bpe_fit else MODEL_VOCAB_SIZE,
+              'model_bos_id': None if args.bpe_fit else MODEL_BOS_ID,
+              'model_document_boundary_id': None if args.bpe_fit else MODEL_DOCUMENT_BOUNDARY_ID,
               'learning_rate': 0.0003, 'device': str(device),
               'gpu': torch.cuda.get_device_name(device) if device.type == 'cuda' else None,
               'torch': torch.__version__, 'cuda': torch.version.cuda if device.type == 'cuda' else None,
@@ -253,14 +272,17 @@ def main():
         for name in models:
             torch.manual_seed(args.seed)
             if device.type == 'cuda': torch.cuda.reset_peak_memory_stats(device)
-            config = GPT2Config(vocab_size=MODEL_VOCAB_SIZE, n_positions=1024, n_ctx=1024, n_embd=256,
-                                n_layer=4, n_head=4, bos_token_id=MODEL_BOS_ID,
-                                eos_token_id=MODEL_DOCUMENT_BOUNDARY_ID)
+            bos = models[name].get_vocab_size()
+            boundary = bos + 1
+            # A tied vocabulary adds 256 weights per token; an MLP unit adds 513 per layer.
+            inner = 1024 + round((largest_vocab - bos) * 256 / (4 * 513))
+            config = GPT2Config(vocab_size=bos + 2, n_positions=1024, n_ctx=1024, n_embd=256,
+                                n_layer=4, n_head=4, n_inner=inner, bos_token_id=bos, eos_token_id=boundary)
             model = GPT2LMHeadModel(config).to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003)
-            bos = MODEL_BOS_ID
             if args.budget_mode == 'fixed_tokens':
-                model_train, documents_used, source_bytes_used = pack_fixed_tokens(train, name, args.steps)
+                model_train, documents_used, source_bytes_used = pack_fixed_tokens(
+                    train, name, args.steps, block_tokens=args.block_tokens, boundary=boundary)
             elif args.budget_mode == 'fixed_bytes':
                 model_train = fixed_byte_train
                 documents_used = len(model_train)
@@ -274,20 +296,21 @@ def main():
             for row in model_train:
                 ids = row['ids'][name]
                 train_ids = (ids if args.budget_mode == 'fixed_tokens'
-                             else ids + [MODEL_DOCUMENT_BOUNDARY_ID])
+                             else ids + [boundary])
                 inputs = torch.tensor([[bos] + train_ids], dtype=torch.long, device=device)
                 optimizer.zero_grad(set_to_none=True)
                 loss = model(input_ids=inputs, labels=inputs).loss
                 if not torch.isfinite(loss).item(): raise RuntimeError('Non-finite training loss')
                 loss.backward()
                 optimizer.step()
-                train_tokens += sum(token not in (MODEL_BOS_ID, MODEL_DOCUMENT_BOUNDARY_ID) for token in train_ids)
+                train_tokens += sum(token not in (bos, boundary) for token in train_ids)
                 train_sequence_tokens += len(inputs[0])
                 train_prediction_tokens += len(train_ids)
             if device.type == 'cuda': torch.cuda.synchronize(device)
             elapsed = time.perf_counter() - started
             groups = evaluate(model, validation, name, bos, device)
             report['results'][name] = {'parameters': sum(p.numel() for p in model.parameters()),
+                                       'vocabulary': bos, 'mlp_width': inner,
                                        'train_tokens': train_tokens, 'train_sequence_tokens': train_sequence_tokens,
                                        'train_prediction_tokens': train_prediction_tokens,
                                        'train_source_document_bytes_touched': source_bytes_used,
