@@ -42,6 +42,10 @@ Bu koşudan önce prefix eşitliği doğrulaması takılmıştı: Qwen 3.5 şabl
 
 Bu sonuç yalnızca 4 adımlık sentetik sohbet SFT uygulanabilirlik kanıtıdır. 7,75 GiB sınırı 14,56 GiB T4 üzerinde simüle edildi; fiziksel 8 GiB RTX 4060 deneyi değildir. Aynı sentetik kaynaktaki kısa eval loss iyileşmesi sohbet kalitesi/genelleme, veri lisansı veya veri kalitesi onayı değildir; temel model ön-eğitimi, 12B ya da 128k eğitim değildir. Adapter yalnızca geçici Kaggle depolamasında kaldı; oturum durduruldu ve çıktı kamuya yayımlanmadı.
 
+### Fiziksel RTX 4060: tek sentetik adım (9 Aralık 2026)
+
+Qwen3.5-4B-Base (`1001bb4d826a52d1f399e183466143f4da7b741b`), [Umay koşucusu `18bfaaf`](https://github.com/mistizik/umay/commit/18bfaafbc12cefe9001d2f77c439015e7fabeff7) ve Transformers 5.26.0 ile çevrimdışı tek adım tamamlandı (153,4 sn, model yükleme dahil). Eğitim girdisi 29, değerlendirme girdisi 30 token (128 yalnız tavan); ikisi de sentetik, her birinde 13 denetimli token var. 6,50 GiB PyTorch kota ayarında tepe kullanım 4,191 GiB ayrılmış / 5,408 GiB rezerve; örneklenen cihaz geneli tepe 7.139 MiB. 128 adaptör tensörü sonlu, 64 LoRA-B tensörünün tamamı sıfırdan farklı. Bu sonuç uzun bağlama sığmayı, gerçek veriyle eğitimi veya sohbet kalitesini doğrulamaz. Ağırlıklar, adaptör ve rapor yerel kaldı.
+
 ## 128k çıkarım için 8 GiB sınır denemesi — 7 Aralık 2026
 
 Kaggle T4 üzerinde Qwen3.5-4B-Base'ın sabitlenmiş 4-bit NF4/BF16 checkpoint'iyle, PyTorch allocator 8 GiB'e ayarlanıp sentetik 131.072-token girişte cache'li forward denendi. Tek parça prefill 2 GiB ek alan isteğinde OOM oldu; 4.096-token bloklarla prefill de 512 MiB isteğinde OOM oldu. Aynı blok boyuyla `DynamicCache(offloading=True)` kullanılması da OOM'u önlemedi (512 MiB istek, 16,79 sn); bu koşuda offload'un etkin çalıştığı ayrıca doğrulanmadı. Ayrıntılar [raporda](reports/kaggle-qwen35-4b-inference-128k-8gicap-20261207.json). Bu 14,56 GiB T4'te simüle edilmiş bir inference sınırıdır; gerçek 8 GB kart, 12B model ya da eğitim deneyi değildir. 2.560-token QLoRA adımının geçmesi 128k bağlamı doğrulamaz. Kaggle oturumu durduruldu.
