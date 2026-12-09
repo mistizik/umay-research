@@ -1,4 +1,4 @@
-# Workshop stock-card SFT candidate v1
+# Workshop stock-card SFT candidate v2
 
 This is a small, AI-assisted, project-authored synthetic candidate. No private conversations, commercial documents, customer records, downloaded corpora or benchmark examples are inputs. All codes, locations and quantities are generated. It targets three narrow behaviours: read a requested field, subtract a stated quantity, and state when a field is absent. It is not general language training, accounting or a conversation-quality benchmark.
 
@@ -6,8 +6,10 @@ From the research repository, choose a **new private directory outside Git**:
 
 ```sh
 python -B -m unittest -q test_prepare_workshop_stock_candidate.py
-python -B prepare_workshop_stock_candidate.py --output ../../data/quarantine-workshop-stock-candidate-v1
+python -B prepare_workshop_stock_candidate.py --output ../../data/quarantine-workshop-stock-candidate-v2
 ```
+
+Version 2 corrects English singular/plural in all four subtraction prompts and deterministically includes one-unit cases in both splits. Version 1 remains quarantined and must not be approved; its files are not overwritten.
 
 The generator uses fixed templates and SHA-256-derived integers. All three questions about one card stay in the same split, both languages included. Train has 80 fictional scenarios / 240 rows (160 TR, 80 EN); validation has 16 other scenarios / 48 rows (32 TR, 16 EN). Each task has equal representation; validation uses different layout, identifier namespace, question templates, and cards. Shared task definitions and repeated short answers are intentional. Validation is not blind, production-like, or evidence of generalization. No final test set is generated here. Never train on private held-out evaluations.
 

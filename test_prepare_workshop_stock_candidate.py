@@ -50,6 +50,17 @@ class CandidateTests(unittest.TestCase):
                     self.assertEqual(answer, w.ABSENT[r["language"]])
             self.assertEqual(zeros, {"en", "tr"})
 
+    def test_all_four_english_removal_templates_inflect_one_and_many(self):
+        for split in w.SIZES:
+            for template in w.QUESTIONS[split, "en"][1]:
+                one = w.format_question(template, {"used": 1}, "")
+                two = w.format_question(template, {"used": 2}, "")
+                self.assertRegex(one, r"\b1 (?:part|unit)\b")
+                self.assertRegex(two, r"\b2 (?:parts|units)\b")
+            self.assertTrue(any(r["family"] == "remaining" and r["language"] == "en" and
+                                re.search(r"\b1 (?:part|unit)\b", r["messages"][0]["content"].split("\n\n")[-1])
+                                for r in w.build(split)))
+
     def test_hashes_review_queue_and_reproducibility(self):
         files = w.candidates()
         self.assertEqual(files, w.candidates())

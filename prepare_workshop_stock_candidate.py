@@ -8,7 +8,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-SCHEMA = "mistizik/workshop-stock-candidate-v1"
+SCHEMA = "mistizik/workshop-stock-candidate-v2"
 STATUS = "unreviewed_synthetic_candidate_not_approved_for_training"
 FAMILIES = ("lookup", "remaining", "absent")
 SIZES = {"train": 80, "validation": 16}
@@ -30,8 +30,8 @@ QUESTIONS = {
     ),
     ("train", "en"): (
         ("Copy only the part code.", "Give only the shelf label."),
-        ("If {used} parts are used, how many remain? Reply with the number only.",
-         "Remove {used} units from stock. State only the quantity left."),
+        ("If you use {used} {part_word}, how many remain? Reply with the number only.",
+         "Remove {used} {unit_word} from stock. State only the quantity left."),
         ("What is the {field}? If the card doesn't say, answer only “Not specified.”",
          "Report the {field}. If it is not recorded, respond with “Not specified.”"),
     ),
@@ -45,8 +45,8 @@ QUESTIONS = {
     ("validation", "en"): (
         ("Which item identifier appears on the slip? Return the identifier alone.",
          "Read the listed location and return just its label."),
-        ("Set aside {used} units from this count. How many are left? Give a numeral.",
-         "After {used} units are consumed, return the remaining number without units."),
+        ("Set aside {used} {unit_word} from this count. How many are left? Give a numeral.",
+         "After you consume {used} {unit_word}, return the remaining number without units."),
         ("According to the slip, what is the {field}? Write “Not specified.” if missing.",
          "Read the {field} from this slip. If absent, your reply should be “Not specified.”"),
     ),
@@ -67,9 +67,15 @@ def scenario(split, i):
     ns = {"train": "K", "validation": "V"}[split]
     key = hashlib.sha256(f"{SCHEMA}/{split}/{i}".encode()).digest()
     stock = 5 + int.from_bytes(key[:2], "big") % 496
-    used = stock if i % 11 == 0 else 1 + int.from_bytes(key[2:4], "big") % (stock - 1)
+    used = stock if i % 11 == 0 else (1 if i % 7 == 2 else 1 + int.from_bytes(key[2:4], "big") % (stock - 1))
     return {"code": f"{ns}-{i:03d}", "shelf": f"{ns}{1 + key[4] % 8}-{1 + key[5] % 24:02d}",
             "stock": stock, "used": used}
+
+
+def format_question(template, values, field):
+    singular = values["used"] == 1
+    return template.format(**values, field=field, field_cap=field.capitalize(),
+                           part_word="part" if singular else "parts", unit_word="unit" if singular else "units")
 
 
 def build(split):
@@ -82,7 +88,7 @@ def build(split):
             field = MISSING[lang][(i // 3) % len(MISSING[lang])]
             card = CARDS[split, lang].format(**values)
             template = QUESTIONS[split, lang][j][variant]
-            query = template.format(**values, field=field, field_cap=field.capitalize())
+            query = format_question(template, values, field)
             answer = (values["shelf" if variant else "code"] if family == "lookup" else
                       str(values["stock"] - values["used"]) if family == "remaining" else ABSENT[lang])
             result.append({
