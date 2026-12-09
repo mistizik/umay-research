@@ -25,6 +25,21 @@ Kararlar görev ölçütüne göre değişiyor: sıkıştırma BPE'yi, bu küç�
 
 ## Karşılaştırma bütçesi notu
 
+### İki dilli sohbet metninde token maliyeti
+
+`audit_chat_tokenizers.py` ile 72 özgün sohbet adayının kullanıcı ve asistan metinleri, sohbet şablonu eklenmeden ölçüldü. Altı tokenizer da bu örneklerde giriş metnini bire bir geri çözdü ve bilinmeyen token üretmedi. Özel sohbetler Git'e eklenmedi.
+
+| Tokenizer | Sözlük | Türkçe toplam token | İngilizce toplam token |
+|---|---:|---:|---:|
+| Su İyesi BPE | 8.000 | 5.781 | 3.858 |
+| Ateş İyesi HF Unigram | 8.000 | 6.270 | 4.189 |
+| Yer İyesi WordPiece | 8.000 | 5.881 | 3.903 |
+| SentencePiece Unigram | 8.000 | 6.328 | 4.227 |
+| Qwen3.5-4B Base | 248.066 | 6.296 | 2.516 |
+| Mistral NeMo Instruct | 131.072 | 6.721 | 2.538 |
+
+Bu örneklemde Su İyesi, Mistral NeMo'ya göre Türkçede yüzde 14 daha az, İngilizcede yüzde 52 daha çok token kullandı. Dört araştırma tokenizer'ının sözlüğü aynı boyutta. Hazır model tokenizer'larının daha büyük sözlükleri var. Sonuç metin paketleme maliyetini ölçer. Tokenizer değişiminin model kalitesine etkisi için ayrı eğitim gerekir.
+
 Önceki model pilotları eşit sayıda belge/adım kullandı; tokenizer'lar aynı metinleri farklı sayıda tokene ayırdığı için işlenen eğitim tokenı ve gerçek hesap miktarı eşit değildi. `tokenizer_lm_pilot.py` artık `--budget-mode fixed_tokens` seçeneğiyle her adaya aynı sayıda 1.023-token içerik/paket akışı ve dış BOS bağlamıyla 1.024-token girdi verir. Böylece optimizer adımı, dizi uzunluğu ve hedef tahmin sayısı (adım başına 1.023) eşitlenerek yaklaşık eğitim hesabı karşılaştırılır. BOS ve belge sınırı, tokenizer sözlüğünden bağımsız iki model tokenıdır; `[UNK]` kimliği artık bunlardan biri olarak kullanılmaz. Paket içindeki belge sınırları tahmin hedefine girebilir; raporda içerik tokenları, toplam tahmin sayısı, kaynak belge sayısı ve belge baytları ayrı tutulur. Son belge paket sınırında kesilebildiği için `fixed_tokens` modundaki kaynak bayt sayısı tam tüketilen metin miktarı değildir. Normal belge/bayt koşularında içerik başına BOS ve belge-sonu sınırı eklenir; bu yüzden eğitim örneği en fazla 1.024 model pozisyonudur.
 
 `fixed_bytes` seçeneği aynı ortak belge örneklerini ve ham UTF-8 bayt bütçesini kullanır; optimizer adımı belge sayısına göre eşit kalır, token sayısı ve hesap miktarı tokenizer'a göre değişebilir. Rapor her adayın içerik tokenı, model girdi/hedef tokenı, kaynak baytı, belge ve optimizer adımı sayısını verir. `--device auto` CUDA varsa GPU'yu, yoksa CPU'yu seçer; karşılaştırmalı süre ve bellek sonuçları hedef GPU'da alınmalıdır. Önceki raporları değiştirmez ve yeni sonuçlar gelmeden tokenizer seçimi yapılmamalıdır.
