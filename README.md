@@ -4,7 +4,7 @@
 
 İlk Türkçe ve İngilizce sohbet sürümü geliştirme aşamasında. Fiziksel RTX 4060'ta dört eğitim adımı tamamlayan 4B adaptör, ayrı stok kartı geliştirme setinde tabanın 21/48 sonucunu 24/48'e çıkardı. Ölçüm, stok kartı görevlerinde sıkı eşleşmeye dayanıyor. Genel sohbet karşılaştırması henüz tamamlanmadı. [GPU deney kaydı](GPU-ORTAMI.md#özel-stok-kartı-pilotu-ve-geliştirme-kıyası-9-aralık-2026).
 
-`prepare_natural72_pilot.py`, 72 özgün sohbet adayından özel inceleme için 24 eğitim ve 8 izleme örneği ayırır. Sabit 4B Qwen tokenizer'ıyla seçilen tam konuşmalar 61–342 token, yani 384 token taslak sınırına sığıyor. CUDA bellek kullanımı ve veri incelemesi açık. Ayrı geliştirme setindeki 24 sohbet ve 56 ölçüt için `umay_natural_dev.py`, taban ve adaptör çıktılarını model adlarını gizleyerek insan değerlendirmesine hazırlar.
+`prepare_natural72_pilot.py`, 72 özgün sohbet adayından özel inceleme için 24 eğitim ve 8 izleme örneği ayırır. Sabit 4B Qwen tokenizer'ıyla seçilen tam konuşmalar 61–342 token, yani 384 token taslak sınırına sığıyor. CUDA bellek kullanımı ve veri incelemesi açık. Ayrı geliştirme setindeki 24 sohbet ve 56 ölçüt için `umay_natural_dev.py`, taban ve adaptör çıktılarını model adlarını gizleyerek insan değerlendirmesine hazırlar. Değerlendirici `review.json` üzerinden `ratings-template.json` kopyasına her ölçüt için 0 veya 1 girer. Cevap anahtarını ayrı tutun ve değerlendirme bittiğinde `--packet-dir` ile `--ratings` seçeneklerini kullanarak dil ve beceri sonuçlarını hesaplayın.
 
 ## Araştırma özeti
 
