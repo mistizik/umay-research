@@ -37,9 +37,7 @@ def trigrams(prompt):
     return set(zip(words, words[1:], words[2:]))
 
 
-def compare(train, dev):
-    counts = {"train_user_turns": len(train), "dev_user_turns": len(dev),
-              "exact_dev_turns": 0, "near_dev_turns": 0, "too_short_for_near": 0}
+def prompt_overlap(train):
     exact = set(train)
     index, gram_sets = defaultdict(list), []
     for prompt in exact:
@@ -49,15 +47,27 @@ def compare(train, dev):
             gram_sets.append(grams)
             for gram in grams:
                 index[gram].append(i)
-    for prompt in dev:
-        counts["exact_dev_turns"] += int(prompt in exact)
+    def classify(prompt):
+        if prompt in exact:
+            return "exact"
         grams = trigrams(prompt)
-        if len(grams) < 5:
-            counts["too_short_for_near"] += 1
-        elif prompt not in exact:
+        if len(grams) >= 5:
             candidates = {i for gram in grams for i in index.get(gram, [])}
-            counts["near_dev_turns"] += int(any(
-                len(grams & gram_sets[i]) / min(len(grams), len(gram_sets[i])) >= 0.8 for i in candidates))
+            if any(len(grams & gram_sets[i]) / min(len(grams), len(gram_sets[i])) >= 0.8 for i in candidates):
+                return "near"
+        return None
+    return classify
+
+
+def compare(train, dev):
+    counts = {"train_user_turns": len(train), "dev_user_turns": len(dev),
+              "exact_dev_turns": 0, "near_dev_turns": 0, "too_short_for_near": 0}
+    classify = prompt_overlap(train)
+    for prompt in dev:
+        reason = classify(prompt)
+        if reason:
+            counts[f"{reason}_dev_turns"] += 1
+        counts["too_short_for_near"] += int(len(trigrams(prompt)) < 5)
     return counts
 
 
