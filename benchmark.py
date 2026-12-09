@@ -41,7 +41,12 @@ def main():
     parser.add_argument('--corpus',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True,help='New output directory; must not exist')
     parser.add_argument('--split',choices=['validation','test'],default='validation')
-    args=parser.parse_args(); verify(args.corpus)
+    parser.add_argument('--method', choices=['bpe', 'wordpiece', 'unigram'], help='Fit one tokenizer instead of all three')
+    parser.add_argument('--vocab-size', type=int, default=8000)
+    args=parser.parse_args()
+    if args.vocab_size < 513:
+        parser.error('vocabulary budget must fit the byte alphabet and continuation symbols (513)')
+    verify(args.corpus)
     args.output.mkdir(parents=True,exist_ok=False)
     with (args.corpus/'train.jsonl').open(encoding='utf-8') as f: train=[json.loads(line)['text'] for line in f]
     with (args.corpus/(args.split+'.jsonl')).open(encoding='utf-8') as f: evaluation=[json.loads(line) for line in f]
@@ -49,14 +54,16 @@ def main():
     result={'metadata':{'created_utc':datetime.now(timezone.utc).isoformat(), 'split':args.split,
        'train_sha256':manifest['files_sha256']['train.jsonl'], 'eval_sha256':manifest['files_sha256'][args.split+'.jsonl'],
        'tokenizers_version':tokenizers.__version__, 'python_version':platform.python_version(),
-       'train_documents':len(train),'evaluation_documents':len(evaluation),'vocab_limit':8000}}
+       'train_documents':len(train),'evaluation_documents':len(evaluation),'vocab_limit':args.vocab_size}}
     configs={
-      'bpe': (models.BPE(unk_token='[UNK]'), trainers.BpeTrainer(vocab_size=8000,special_tokens=['[UNK]'],initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
+      'bpe': (models.BPE(unk_token='[UNK]'), trainers.BpeTrainer(vocab_size=args.vocab_size,special_tokens=['[UNK]'],initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
       'wordpiece': (models.WordPiece(unk_token='[UNK]', max_input_chars_per_word=4096,
-                                     continuing_subword_prefix=WORDPIECE_CONTINUATION_PREFIX), wordpiece_trainer(8000)),
-      'unigram': (models.Unigram(), trainers.UnigramTrainer(vocab_size=8000,special_tokens=['[UNK]'],unk_token='[UNK]',initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
+                                     continuing_subword_prefix=WORDPIECE_CONTINUATION_PREFIX), wordpiece_trainer(args.vocab_size)),
+      'unigram': (models.Unigram(), trainers.UnigramTrainer(vocab_size=args.vocab_size,special_tokens=['[UNK]'],unk_token='[UNK]',initial_alphabet=pre_tokenizers.ByteLevel.alphabet())),
     }
     for name,(model,trainer) in configs.items():
+        if args.method and args.method != name:
+            continue
         tokenizer=Tokenizer(model);tokenizer.pre_tokenizer=pre_tokenizers.ByteLevel(add_prefix_space=False);tokenizer.decoder=decoder_for(name)
         start=time.perf_counter();tokenizer.train_from_iterator(train,trainer=trainer)
         if name == 'wordpiece': tokenizer=finalize_wordpiece(tokenizer)
