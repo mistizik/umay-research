@@ -116,15 +116,22 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def main():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archives', type=Path, default=ROOT / 'data/quarantine-mot-v1.11/releases')
     parser.add_argument('--corpus', type=Path, default=ROOT / 'data/corpus-20261206T094310Z')
-    parser.add_argument('--tokenizers', type=Path, default=ROOT / 'data/tokenizer-repro-20261207')
-    parser.add_argument('--fit-report', type=Path, default=ROOT / 'data/tokenizer-repro-20261207/sonuclar.json')
+    parser.add_argument('--tokenizers', type=Path, default=ROOT / 'data/tokenizer-repro-20261208-sentinel')
+    parser.add_argument('--fit-report', type=Path, help='defaults to sonuclar.json in --tokenizers')
     parser.add_argument('--sentencepiece-model', type=Path, default=ROOT / 'data/sentencepiece-unigram-repro-20261207/first.model')
     parser.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.fit_report is None:
+        args.fit_report = args.tokenizers / 'sonuclar.json'
+    return args
+
+
+def main():
+    args = parse_args()
     if not args.output.resolve().is_relative_to((ROOT / 'reports').resolve()):
         raise ValueError('output must stay under reports/')
     if args.output.exists():

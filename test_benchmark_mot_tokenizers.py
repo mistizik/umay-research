@@ -1,9 +1,25 @@
 import unittest
 
-from benchmark_mot_tokenizers import article_hash, bootstrap_difference, selected
+from pathlib import Path
+
+from benchmark_mot_tokenizers import ROOT, article_hash, bootstrap_difference, parse_args, selected
 
 
 class MotTokenizerDiagnosticTest(unittest.TestCase):
+    def test_verified_sentinel_and_paired_sidecar_are_defaults(self):
+        args = parse_args(["--output", "reports/new.json"])
+        self.assertEqual(args.tokenizers, ROOT / "data/tokenizer-repro-20261208-sentinel")
+        self.assertEqual(args.fit_report, args.tokenizers / "sonuclar.json")
+
+    def test_custom_tokenizers_use_their_own_sidecar(self):
+        args = parse_args(["--output", "reports/new.json", "--tokenizers", "custom"])
+        self.assertEqual(args.fit_report, Path("custom/sonuclar.json"))
+
+    def test_explicit_sidecar_takes_precedence(self):
+        args = parse_args(["--output", "reports/new.json", "--tokenizers", "custom",
+                           "--fit-report", "other.json"])
+        self.assertEqual(args.fit_report, Path("other.json"))
+
     def test_sampling_and_article_hash_are_stable(self):
         self.assertEqual(selected('same-article.json'), selected('same-article.json'))
         self.assertTrue(selected('same-article.json', modulus=1))

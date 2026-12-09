@@ -26,7 +26,7 @@ Makine raporu arşiv, tokenizer, fit-korpus split, kütüphane ve script hash'le
 Yeniden üretim (yaklaşık birkaç dakika; yerel MOT arşivleri ve sabit tokenizer dosyaları gerekir):
 
 ```sh
-nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ps.sentencepiece ])' --command python benchmark_mot_tokenizers.py --output reports/yeni-mot-tokenizer-tanisi.json
+nix shell --impure --expr 'let p = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}; in p.python314.withPackages (ps: [ ps.tokenizers ps.sentencepiece ])' --command python benchmark_mot_tokenizers.py --tokenizers data/tokenizer-repro-20261207 --output reports/yeni-mot-tokenizer-tanisi.json
 ```
 
 Tam metrikler ve hash'ler: [makinece okunur rapor](tokenizer-mot-v1.11-diagnostic-20261208-verified.json). Korpus kaynağı ve kabul sınırları: [MOT veri taraması](mot-v1.11-source-audit-20261208.md).
